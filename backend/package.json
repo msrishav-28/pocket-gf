@@ -1,0 +1,38 @@
+{
+  "name": "nsfw-ai-chatbot-backend",
+  "version": "1.0.0",
+  "description": "Backend API for NSFW AI Companion Chatbot",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.js",
+    "dev": "nodemon src/main.js",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "keywords": [
+    "ai",
+    "chatbot",
+    "ollama",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "redis": "^4.6.11",
+    "uuid": "^9.0.1",
+    "body-parser": "^1.20.2",
+    "express-ws": "^5.0.2",
+    "sqlite3": "^5.1.6",
+    "better-sqlite3": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
+  }
+}
