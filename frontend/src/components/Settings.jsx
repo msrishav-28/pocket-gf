@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, AlertCircle } from 'lucide-react';
+import { X, AlertCircle, Save, RotateCcw, Moon, Sun } from 'lucide-react';
 import clsx from 'clsx';
 import useStore from '../store';
 import * as api from '../services/api';
@@ -27,6 +27,8 @@ export function Settings() {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [nsfw, setNsfw] = useState(contentIntensity >= 4);
+  const [darkMode, setDarkMode] = useState(localStorage.getItem('darkMode') === 'true');
 
   const handleAgeVerification = async () => {
     if (window.confirm('Are you 18 or older? This is required to use this application.')) {
@@ -56,12 +58,35 @@ export function Settings() {
     try {
       setSaving(true);
       setContentIntensity(newIntensity);
+      setNsfw(newIntensity >= 4);
       await api.updateUserPreferences(userId, { content_intensity: newIntensity });
     } catch (err) {
       setError('Failed to save content intensity preference');
       console.error(err);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleNsfwToggle = async () => {
+    const newIntensity = nsfw ? 3 : 4;
+    await handleIntensityChange(newIntensity);
+  };
+
+  const handleDarkModeToggle = () => {
+    const newDarkMode = !darkMode;
+    setDarkMode(newDarkMode);
+    localStorage.setItem('darkMode', newDarkMode);
+    if (newDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  const handleResetPersonality = async () => {
+    if (window.confirm('Reset to default girlfriend personality?')) {
+      await handlePersonalityChange('girlfriend');
     }
   };
 
@@ -128,6 +153,30 @@ export function Settings() {
             </div>
           </div>
 
+          {/* NSFW Toggle */}
+          <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+            <div>
+              <p className="font-semibold text-sm">NSFW Content</p>
+              <p className="text-xs text-gray-600">Enable adult content</p>
+            </div>
+            <button
+              onClick={handleNsfwToggle}
+              disabled={saving}
+              className={clsx(
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                nsfw ? 'bg-purple-600' : 'bg-gray-300',
+                'disabled:opacity-50'
+              )}
+            >
+              <span
+                className={clsx(
+                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                  nsfw ? 'translate-x-6' : 'translate-x-1'
+                )}
+              />
+            </button>
+          </div>
+
           {/* Content Intensity */}
           <div>
             <h3 className="font-semibold mb-3">Content Intensity</h3>
@@ -159,6 +208,35 @@ export function Settings() {
                 </label>
               ))}
             </div>
+          </div>
+
+          {/* Dark Mode & Reset */}
+          <div className="flex gap-2">
+            <button
+              onClick={handleDarkModeToggle}
+              className={clsx(
+                'flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg font-medium',
+                'transition-colors duration-200',
+                darkMode ? 'bg-gray-800 text-white' : 'bg-gray-200 text-gray-800',
+                'hover:opacity-80'
+              )}
+            >
+              {darkMode ? <Moon size={16} /> : <Sun size={16} />}
+              <span className="text-sm">{darkMode ? 'Dark' : 'Light'}</span>
+            </button>
+            <button
+              onClick={handleResetPersonality}
+              disabled={saving}
+              className={clsx(
+                'flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg font-medium',
+                'transition-colors duration-200',
+                'bg-gray-200 text-gray-800 hover:bg-gray-300',
+                'disabled:opacity-50'
+              )}
+            >
+              <RotateCcw size={16} />
+              <span className="text-sm">Reset</span>
+            </button>
           </div>
 
           {/* Error message */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader } from 'lucide-react';
+import { AlertCircle, Loader, Pause, Play, Copy, Download, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import useStore from '../store';
 import ChatMessage from './ChatMessage';
@@ -31,7 +31,11 @@ export function ChatWindow() {
     clearError,
   } = useStore();
 
+  const [streamingMessage, setStreamingMessage] = useState('');
+  const [isPaused, setIsPaused] = useState(false);
+  const [showActions, setShowActions] = useState(null);
   const messagesEndRef = useRef(null);
+  const streamingRef = useRef(null);
   const [loadingMessages, setLoadingMessages] = useState(false);
 
   // Load conversation messages when conversation changes

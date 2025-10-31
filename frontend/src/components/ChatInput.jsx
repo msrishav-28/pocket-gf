@@ -1,9 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader } from 'lucide-react';
+import { Send, Loader, Zap, Heart, Lightbulb, Laugh } from 'lucide-react';
 import clsx from 'clsx';
+
+const QUICK_PROMPTS = [
+  { icon: Heart, label: 'Flirt', text: 'Say something flirty to me 😊' },
+  { icon: Laugh, label: 'Cheer', text: 'Cheer me up! 😄' },
+  { icon: Lightbulb, label: 'Secret', text: 'Tell me a secret 🤫' },
+  { icon: Zap, label: 'Spicy', text: 'Be playful and flirty 😉' },
+];
 
 export function ChatInput({ onSend, isLoading = false, disabled = false }) {
   const [message, setMessage] = useState('');
+  const [showQuickPrompts, setShowQuickPrompts] = useState(false);
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -31,9 +39,45 @@ export function ChatInput({ onSend, isLoading = false, disabled = false }) {
     }
   };
 
+  const handleQuickPrompt = (promptText) => {
+    setMessage(promptText);
+    setShowQuickPrompts(false);
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+      }
+    }, 0);
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 items-end">
-      <textarea
+    <div className="space-y-2">
+      {/* Quick Prompts */}
+      {showQuickPrompts && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4">
+          {QUICK_PROMPTS.map((prompt) => {
+            const Icon = prompt.icon;
+            return (
+              <button
+                key={prompt.label}
+                onClick={() => handleQuickPrompt(prompt.text)}
+                disabled={isLoading || disabled}
+                className={clsx(
+                  'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium',
+                  'transition-colors duration-200',
+                  'bg-primary-100 text-primary-700 hover:bg-primary-200',
+                  'disabled:opacity-50 disabled:cursor-not-allowed'
+                )}
+              >
+                <Icon size={16} />
+                <span>{prompt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="flex gap-2 items-end px-4">
+        <textarea
         ref={textareaRef}
         value={message}
         onChange={(e) => setMessage(e.target.value)}
@@ -72,7 +116,22 @@ export function ChatInput({ onSend, isLoading = false, disabled = false }) {
           </>
         )}
       </button>
+      <button
+        type="button"
+        onClick={() => setShowQuickPrompts(!showQuickPrompts)}
+        disabled={isLoading || disabled}
+        className={clsx(
+          'px-3 py-2 rounded-lg font-medium',
+          'transition-colors duration-200',
+          'bg-gray-200 text-gray-700 hover:bg-gray-300',
+          'disabled:opacity-50 disabled:cursor-not-allowed'
+        )}
+        title="Quick prompts"
+      >
+        ✨
+      </button>
     </form>
+    </div>
   );
 }
 
