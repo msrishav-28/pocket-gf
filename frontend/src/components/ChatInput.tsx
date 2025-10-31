@@ -1,21 +1,20 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import {
   VStack,
   HStack,
-  Textarea,
   Button,
   SimpleGrid,
   Icon,
   useColorMode,
 } from '@chakra-ui/react'
-import { Send, Heart, Laugh, Lightbulb, Zap } from 'lucide-react'
+import { Send, Heart, Laugh, Lightbulb, Zap, Sparkles } from 'lucide-react'
 import TextareaAutosize from 'react-textarea-autosize'
 
 const QUICK_PROMPTS = [
-  { label: 'Flirt', text: 'Say something flirty to me 😊', icon: Heart },
-  { label: 'Cheer', text: 'Cheer me up! 😄', icon: Laugh },
-  { label: 'Secret', text: 'Tell me a secret 🤫', icon: Lightbulb },
-  { label: 'Spicy', text: 'Be playful and flirty 😉', icon: Zap },
+  { label: 'Flirt', text: 'Say something flirty to me', icon: Heart },
+  { label: 'Cheer', text: 'Cheer me up', icon: Laugh },
+  { label: 'Secret', text: 'Tell me a secret', icon: Lightbulb },
+  { label: 'Spicy', text: 'Be playful and flirty', icon: Zap },
 ]
 
 interface ChatInputProps {
@@ -127,8 +126,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           title="Quick prompts"
           h="auto"
           minH="40px"
+          leftIcon={<Icon as={Sparkles} />}
         >
-          ✨
+          Prompts
         </Button>
       </HStack>
     </VStack>

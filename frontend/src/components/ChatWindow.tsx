@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react'
 import {
   VStack,
   Box,
-  Spinner,
   Center,
   Alert,
   AlertIcon,
@@ -10,6 +9,7 @@ import {
   AlertDescription,
   useColorMode,
 } from '@chakra-ui/react'
+import { MessageCircle } from 'lucide-react'
 import { useChatStore } from '../store/chatStore'
 import { useChat } from '../hooks/useChat'
 import ChatMessage from './ChatMessage'
@@ -100,7 +100,7 @@ export const ChatWindow: React.FC = () => {
         }}
       >
         <VStack spacing={4} textAlign="center">
-          <Box fontSize="3xl">👋</Box>
+          <Box as={MessageCircle} size={48} color="primary.600" />
           <Box fontSize="2xl" fontWeight="bold">
             Welcome
           </Box>
