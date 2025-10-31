@@ -4,14 +4,14 @@ A modular, privacy-first AI chatbot with uncensored conversational capabilities.
 
 ## Features
 
-- 🔒 **Privacy-First**: All conversations stored locally or on your controlled server
-- 🚀 **Modular Architecture**: Easily swap components (Ollama → cloud API, etc.)
-- 💬 **Context-Aware Memory**: Maintains conversation history with personality consistency
-- 🌐 **Progressive Web App**: Works offline, installable on desktop/mobile
-- 🎭 **Personality Customization**: Define custom AI personas or use presets
-- ⚡ **Streaming Responses**: Real-time message chunks via WebSocket
-- 🔐 **Age Verification**: Built-in content gates for NSFW material
-- 📱 **Multi-Device Sync**: Cloud sync for conversation continuity (optional)
+- **Privacy-First**: All conversations stored locally or on your controlled server
+- **Modular Architecture**: Easily swap components (Ollama to cloud API, etc.)
+- **Context-Aware Memory**: Maintains conversation history with personality consistency
+- **Progressive Web App**: Works offline, installable on desktop and mobile
+- **Personality Customization**: Define custom AI personas or use presets
+- **Streaming Responses**: Real-time message chunks via WebSocket
+- **Age Verification**: Built-in content gates for NSFW material
+- **Multi-Device Sync**: Cloud sync for conversation continuity (optional)
 
 ## Quick Start
 
@@ -128,11 +128,11 @@ VITE_API_URL=http://localhost:8000
 
 ## Security & Privacy
 
-- ✅ Local-first data storage
-- ✅ Age verification gates
-- ✅ Content intensity levels
-- ✅ Encrypted conversation storage
-- ✅ No third-party API calls
+- Local-first data storage
+- Age verification gates
+- Content intensity levels
+- Encrypted conversation storage
+- No third-party API calls
 
 ## Deployment
 
