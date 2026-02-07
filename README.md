@@ -1,169 +1,78 @@
-# NSFW AI Companion Chatbot
+# Pocket GF: Intimate Cosmos
 
-A modular, privacy-first AI chatbot with uncensored conversational capabilities. Built with a three-tier architecture: Ollama LLM backend, Express.js API layer, and React PWA frontend.
+![Next.js](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Three.js](https://img.shields.io/badge/threejs-black?style=for-the-badge&logo=three.js&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer-Motion?style=for-the-badge&logo=framer&logoColor=blue)
 
-## Features
+A modular, privacy-first AI companion application featuring a cinematic "Intimate Cosmos" design system. Built for immersion, emotional connection, and absolute privacy.
 
-- **Privacy-First**: All conversations stored locally or on your controlled server
-- **Modular Architecture**: Easily swap components (Ollama to cloud API, etc.)
-- **Context-Aware Memory**: Maintains conversation history with personality consistency
-- **Progressive Web App**: Works offline, installable on desktop and mobile
-- **Personality Customization**: Define custom AI personas or use presets
-- **Streaming Responses**: Real-time message chunks via WebSocket
-- **Age Verification**: Built-in content gates for NSFW material
-- **Multi-Device Sync**: Cloud sync for conversation continuity (optional)
+## ✨ Features
 
-## Quick Start
+- **Cinematic Experience**: Deep space aesthetics with 6,000+ interactive stars and liquid chrome physics.
+- **Privacy-First Architecture**: Local-first data storage with optional encrypted cloud sync.
+- **Emotional AI**:
+    - **4-Step Onboarding**: Personality selection, voice calibration, and sanctuary setup.
+    - **Voice Visualization**: Real-time waveform analysis with `Canvas` rendering.
+    - **Personality Intensity**: Fine-tune your companion's demeanor with magnetic sliders.
+- **Modern Tech Stack**: Built with Next.js 15 App Router, React 19, and TypeScript.
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Docker & Docker Compose
-- Node.js 18+ (for local development)
-- Python 3.10+ (for local development)
+- Node.js 18+
+- npm or yarn
 
-### Setup
+### Installation
 
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/nsfw-ai-companion-chatbot.git
-cd nsfw-ai-companion-chatbot
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/msrishav-28/pocket-gf.git
+    cd pocket-gf
+    ```
 
-# Start all services
-docker-compose up -d
+2.  Install dependencies:
+    ```bash
+    cd frontend
+    npm install
+    ```
 
-# Frontend available at: http://localhost:3000
-# API available at: http://localhost:8000
-# Ollama available at: http://localhost:11434
-```
+3.  Run the development server:
+    ```bash
+    npm run dev
+    ```
 
-### Local Development (without Docker)
+4.  Open [http://localhost:3000](http://localhost:3000) to begin the journey.
 
-```bash
-# Terminal 1: Start Ollama
-ollama serve
+## 🛠️ Technology Stack
 
-# Terminal 2: Start backend
-cd backend
-pip install -r requirements.txt
-python src/main.py
+- **Framework**: [Next.js 15](https://nextjs.org/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS 4.0](https://tailwindcss.com/)
+- **Animation**: [Framer Motion](https://www.framer.com/motion/)
+- **3D Graphics**: [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) / [Drei](https://github.com/pmndrs/drei)
+- **State Management**: React Hooks & Context API
 
-# Terminal 3: Start frontend
-cd frontend
-npm install
-npm run dev
-```
-
-## Project Structure
+## 📂 Project Structure
 
 ```
-nsfw-ai-companion-chatbot/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── docker-compose.yml
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── API.md
-│   └── DEPLOYMENT.md
-├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── src/
-│   │   ├── main.py
-│   │   ├── ollama_client.py
-│   │   ├── memory_manager.py
-│   │   ├── personality.py
-│   │   └── routes/
-│   └── tests/
-├── frontend/
-│   ├── Dockerfile
-│   ├── package.json
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── services/
-│   │   ├── store/
-│   │   └── App.jsx
-│   └── vite.config.js
-├── ollama/
-│   ├── Modelfile
-│   └── system_prompts/
-└── scripts/
-    ├── setup.sh
-    └── download_models.sh
+frontend/
+├── src/
+│   ├── app/              # Next.js App Router pages
+│   ├── components/       # React components
+│   │   ├── 3d/           # Three.js scenes (Space3DCanvas, StarField)
+│   │   ├── chat/         # Chat interface & Visualizers
+│   │   ├── interactive/  # KineticText, MagneticButton
+│   │   └── layout/       # Page transitions & structural containers
+│   └── lib/              # Utilities & Physics engines
 ```
 
-## Documentation
+## 🔒 Privacy
 
-- **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** - System design and component overview
-- **[API.md](docs/API.md)** - REST API endpoint documentation
-- **[DEPLOYMENT.md](docs/DEPLOYMENT.md)** - Production deployment guide
+Your data belongs to you. Conversations are stored locally by default. Cloud sync is opt-in and zero-knowledge encrypted.
 
-## Technology Stack
+## 📄 License
 
-- **LLM Backend**: Ollama + Dolphin-Mixtral or MythoMax
-- **API Layer**: Express.js (Node.js)
-- **Frontend**: React + Vite + TailwindCSS
-- **State Management**: Zustand
-- **Database**: SQLite (local) + Redis (sessions)
-- **Containerization**: Docker Compose
-
-## Configuration
-
-### Environment Variables
-
-Create `.env` files in backend and frontend directories:
-
-**backend/.env**
-```
-OLLAMA_BASE_URL=http://localhost:11434
-API_PORT=8000
-NODE_ENV=development
-```
-
-**frontend/.env**
-```
-VITE_API_URL=http://localhost:8000
-```
-
-## Security & Privacy
-
-- Local-first data storage
-- Age verification gates
-- Content intensity levels
-- Encrypted conversation storage
-- No third-party API calls
-
-## Deployment
-
-### Hybrid Approach (Recommended)
-
-- **Frontend**: Vercel/Netlify (free tier)
-- **API**: Cheap VPS ($5-10/month)
-- **Ollama**: Vast.ai GPU instance ($0.10-0.30/hour)
-
-See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed instructions.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see [LICENSE](LICENSE) file for details.
-
-## Disclaimer
-
-This project is intended for adult users (18+) only. Users are responsible for complying with local laws and regulations regarding AI-generated content. The creators assume no liability for misuse.
-
-## Support
-
-For issues, questions, or suggestions, please open an issue on GitHub.
-
----
-
-**Built with ❤️ for privacy-conscious developers**
+This project is licensed under the MIT License.

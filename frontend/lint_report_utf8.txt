@@ -1,0 +1,195 @@
+﻿
+> frontend@0.1.0 lint
+> eslint
+
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\app\cosmos\page.tsx
+  11:8  warning  'VoiceMessagePlayer' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\app\gallery\page.tsx
+  27:15  warning  'state' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  65:17  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\app\gallery\page.tsx:65:17
+  63 |         // Simple MST-ish connections for visual flair
+  64 |         for (let i = 0; i < memories.length - 1; i++) {
+> 65 |             if (Math.random() > 0.7) {
+     |                 ^^^^^^^^^^^^^ Cannot call impure function
+  66 |                 points.push(new THREE.Vector3(...memories[i].position));
+  67 |                 points.push(new THREE.Vector3(...memories[i + 1].position));
+  68 |             }  react-hooks/purity
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\app\sanctuary\page.tsx
+  57:123  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\Space3DCanvas.tsx
+  23:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx
+  22:28  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx:22:28
+  20 |             const i3 = i * 3;
+  21 |             // Gaussian distribution for deeper space feel
+> 22 |             const r = 20 + Math.random() * 80; // Radius between 20 and 100
+     |                            ^^^^^^^^^^^^^ Cannot call impure function
+  23 |             const theta = 2 * Math.PI * Math.random();
+  24 |             const phi = Math.acos(2 * Math.random() - 1);
+  25 |                                                react-hooks/purity
+  23:41  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx:23:41
+  21 |             // Gaussian distribution for deeper space feel
+  22 |             const r = 20 + Math.random() * 80; // Radius between 20 and 100
+> 23 |             const theta = 2 * Math.PI * Math.random();
+     |                                         ^^^^^^^^^^^^^ Cannot call impure function
+  24 |             const phi = Math.acos(2 * Math.random() - 1);
+  25 |
+  26 |             temp[i3] = r * Math.sin(phi) * Math.cos(theta);     react-hooks/purity
+  24:39  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx:24:39
+  22 |             const r = 20 + Math.random() * 80; // Radius between 20 and 100
+  23 |             const theta = 2 * Math.PI * Math.random();
+> 24 |             const phi = Math.acos(2 * Math.random() - 1);
+     |                                       ^^^^^^^^^^^^^ Cannot call impure function
+  25 |
+  26 |             temp[i3] = r * Math.sin(phi) * Math.cos(theta);
+  27 |             temp[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);  react-hooks/purity
+  30:24  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx:30:24
+  28 |             temp[i3 + 2] = r * Math.cos(phi);
+  29 |
+> 30 |             sizes[i] = Math.random() * 1.5;
+     |                        ^^^^^^^^^^^^^ Cannot call impure function
+  31 |             timeOffsets[i] = Math.random() * 100;
+  32 |         }
+  33 |         return { positions: temp, sizes, timeOffsets };                                                                                                                            react-hooks/purity
+  31:30  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\3d\StarField.tsx:31:30
+  29 |
+  30 |             sizes[i] = Math.random() * 1.5;
+> 31 |             timeOffsets[i] = Math.random() * 100;
+     |                              ^^^^^^^^^^^^^ Cannot call impure function
+  32 |         }
+  33 |         return { positions: temp, sizes, timeOffsets };
+  34 |     }, [count]);                                                                                                                                                   react-hooks/purity
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx
+  66:52  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx:66:52
+  64 |                             key={i}
+  65 |                             className="w-1 bg-white/40 rounded-full"
+> 66 |                             initial={{ height: 4 + Math.random() * 16 }}
+     |                                                    ^^^^^^^^^^^^^ Cannot call impure function
+  67 |                             animate={isPlaying ? {
+  68 |                                 height: [4 + Math.random() * 10, 12 + Math.random() * 18, 4 + Math.random() * 10]
+  69 |                             } : { height: 4 + Math.random() * 12 }}                             react-hooks/purity
+  68:46  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx:68:46
+  66 |                             initial={{ height: 4 + Math.random() * 16 }}
+  67 |                             animate={isPlaying ? {
+> 68 |                                 height: [4 + Math.random() * 10, 12 + Math.random() * 18, 4 + Math.random() * 10]
+     |                                              ^^^^^^^^^^^^^ Cannot call impure function
+  69 |                             } : { height: 4 + Math.random() * 12 }}
+  70 |                             transition={{
+  71 |                                 duration: 0.5,                                                   react-hooks/purity
+  68:71  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx:68:71
+  66 |                             initial={{ height: 4 + Math.random() * 16 }}
+  67 |                             animate={isPlaying ? {
+> 68 |                                 height: [4 + Math.random() * 10, 12 + Math.random() * 18, 4 + Math.random() * 10]
+     |                                                                       ^^^^^^^^^^^^^ Cannot call impure function
+  69 |                             } : { height: 4 + Math.random() * 12 }}
+  70 |                             transition={{
+  71 |                                 duration: 0.5,                          react-hooks/purity
+  68:95  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx:68:95
+  66 |                             initial={{ height: 4 + Math.random() * 16 }}
+  67 |                             animate={isPlaying ? {
+> 68 |                                 height: [4 + Math.random() * 10, 12 + Math.random() * 18, 4 + Math.random() * 10]
+     |                                                                                               ^^^^^^^^^^^^^ Cannot call impure function
+  69 |                             } : { height: 4 + Math.random() * 12 }}
+  70 |                             transition={{
+  71 |                                 duration: 0.5,  react-hooks/purity
+  69:47  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\chat\VoiceMessagePlayer.tsx:69:47
+  67 |                             animate={isPlaying ? {
+  68 |                                 height: [4 + Math.random() * 10, 12 + Math.random() * 18, 4 + Math.random() * 10]
+> 69 |                             } : { height: 4 + Math.random() * 12 }}
+     |                                               ^^^^^^^^^^^^^ Cannot call impure function
+  70 |                             transition={{
+  71 |                                 duration: 0.5,
+  72 |                                 repeat: Infinity,                                                                         react-hooks/purity
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\customization\AvatarCustomizer3D.tsx
+  4:25  warning  'useGLTF' is defined but never used   @typescript-eslint/no-unused-vars
+  4:34  warning  'Stage' is defined but never used     @typescript-eslint/no-unused-vars
+  5:18  warning  'useState' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\layout\GlassmorphicContainer.tsx
+  18:11  warning  'blurValue' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\layout\PageTransition.tsx
+  11:20  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\layout\PageTransition.tsx:11:20
+   9 | function FrozenRouter(props: { children: React.ReactNode }) {
+  10 |     const context = useContext(LayoutRouterContext ?? {});
+> 11 |     const frozen = useRef(context).current;
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  12 |
+  13 |     if (!frozen) {
+  14 |         return <>{props.children}</>;  react-hooks/refs
+  13:10  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\layout\PageTransition.tsx:13:10
+  11 |     const frozen = useRef(context).current;
+  12 |
+> 13 |     if (!frozen) {
+     |          ^^^^^^ Cannot access ref value during render
+  14 |         return <>{props.children}</>;
+  15 |     }
+  16 |
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`                   react-hooks/refs
+
+C:\Users\user\Documents\Github 2\pocket-gf\frontend\src\components\utility\FilmGrainOverlay.tsx
+  3:10  warning  'useEffect' is defined but never used  @typescript-eslint/no-unused-vars
+  3:21  warning  'useState' is defined but never used   @typescript-eslint/no-unused-vars
+
+Ô£û 23 problems (15 errors, 8 warnings)
+

@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Colors - Intimate Cosmos Palette */
+  --color-background: #0E0E0E;
+  --color-surface: #1A1A1A;
+  
+  --color-primary: #DC2626; /* Space Red */
+  --color-secondary: #8B5CF6; /* Cosmic Violet */
+  --color-tertiary: #10B981; /* Aurora Green */
+  
+  --color-glass-white: rgba(255, 255, 255, 0.1);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: rgba(255, 255, 255, 0.7);
+  --color-text-tertiary: rgba(255, 255, 255, 0.4);
+
+  /* Fonts */
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-plus-jakarta);
+  --font-utility: var(--font-inter);
+
+  /* Spacing Scale (Fibonacci-ish) */
+  --spacing-xs: 0.5rem;   /* 8px */
+  --spacing-sm: 0.75rem;  /* 12px */
+  --spacing-md: 1.25rem;  /* 20px */
+  --spacing-lg: 2rem;     /* 32px */
+  --spacing-xl: 3.25rem;  /* 52px */
+  --spacing-2xl: 5.25rem; /* 84px */
+  --spacing-3xl: 8.5rem;  /* 136px */
+
+  /* Data Visualization Colors */
+  --color-emotion-joy: #FBBF24;
+  --color-emotion-sadness: #60A5FA;
+  --color-emotion-excitement: #F87171;
+  --color-emotion-calm: #A78BFA;
+  --color-emotion-passion: #DC2626;
+
+  /* Elevations */
+  --shadow-glow: 0 0 40px rgba(220, 38, 38, 0.3);
+}
+
+:root {
+  --background: #0E0E0E;
+  --foreground: #FFFFFF;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Base Typography Styles */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Utility Text Class */
+.text-utility {
+  font-family: var(--font-utility), sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
