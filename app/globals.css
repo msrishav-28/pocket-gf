@@ -1,0 +1,397 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Anna Jóna — Blush Paper Design System Tokens */
+  --color-blush-paper: #fce1e3;
+  --color-coral-crimson: #db404f;
+  --color-midnight-ink: #0e1736;
+  --color-pure-white: #ffffff;
+  --color-soft-black: #000000;
+
+  /* Typography — Font Families */
+  --font-sansita: var(--font-sansita-loaded), 'Sansita', Georgia, serif;
+  --font-nunito-sans: var(--font-nunito-loaded), 'Nunito Sans', system-ui, sans-serif;
+  --font-clarkson: var(--font-clarkson-loaded), 'Lora', Georgia, serif;
+
+  /* Typography — Scale */
+  --text-body: 18px;
+  --leading-body: 1.5;
+  --tracking-body: 0px;
+
+  --text-body-lg: 25px;
+  --leading-body-lg: 1.5;
+  --tracking-body-lg: 0px;
+
+  --text-heading-sm: 28px;
+  --leading-heading-sm: 1.17;
+  --tracking-heading-sm: -0.56px;
+
+  --text-heading: 39px;
+  --leading-heading: 1.14;
+  --tracking-heading: -0.78px;
+
+  --text-heading-lg: 49px;
+  --leading-heading-lg: 1.11;
+  --tracking-heading-lg: -0.98px;
+
+  --text-display: 70px;
+  --leading-display: 1.06;
+  --tracking-display: -1.4px;
+
+  /* Spacing Scale (Base Unit: 6px) */
+  --spacing-unit: 6px;
+  --spacing-8: 8px;
+  --spacing-11: 11px;
+  --spacing-14: 14px;
+  --spacing-15: 15px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-58: 58px;
+  --spacing-86: 86px;
+  --spacing-95: 95px;
+  --spacing-115: 115px;
+  --spacing-144: 144px;
+  --spacing-173: 173px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --section-gap: 144px;
+  --card-padding: 48px;
+  --element-gap: 11px;
+
+  /* Sacred Border Radii */
+  --radius-images: 0px;
+  --radius-shapes: 90px;
+  --radius-buttons: 300px;
+
+  /* Surfaces */
+  --surface-blush-canvas: #fce1e3;
+  --surface-image-bleed: #ffffff;
+  --surface-midnight-plate: #0e1736;
+
+  /* Shadcn bridge tokens mapped to Blush Paper & Coral Crimson */
+  --background: #fce1e3;
+  --foreground: #db404f;
+  --card: #fce1e3;
+  --card-foreground: #db404f;
+  --popover: #fce1e3;
+  --popover-foreground: #db404f;
+  --primary: #db404f;
+  --primary-foreground: #ffffff;
+  --secondary: #f7d0d4;
+  --secondary-foreground: #db404f;
+  --muted: #f7d0d4;
+  --muted-foreground: #db404f;
+  --accent: #db404f;
+  --accent-foreground: #ffffff;
+  --destructive: #db404f;
+  --border: rgba(219, 64, 79, 0.22);
+  --input: rgba(219, 64, 79, 0.22);
+  --ring: #db404f;
+  --radius: 90px;
+}
+
+@theme inline {
+  --color-blush-paper: var(--color-blush-paper);
+  --color-coral-crimson: var(--color-coral-crimson);
+  --color-midnight-ink: var(--color-midnight-ink);
+  --color-pure-white: var(--color-pure-white);
+  --color-soft-black: var(--color-soft-black);
+  --font-sansita: var(--font-sansita);
+  --font-nunito-sans: var(--font-nunito-sans);
+  --font-clarkson: var(--font-clarkson);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: rgba(219, 64, 79, 0.2);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-blush-paper);
+    color: var(--color-coral-crimson);
+    font-family: var(--font-nunito-sans);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  body {
+    background-color: var(--color-blush-paper);
+    color: var(--color-coral-crimson);
+    font-family: var(--font-nunito-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    overflow-x: hidden;
+  }
+}
+
+/* Editorial Typography Classes */
+.font-display-sansita {
+  font-family: var(--font-sansita);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.font-body-nunito {
+  font-family: var(--font-nunito-sans);
+}
+
+.font-prose-clarkson {
+  font-family: var(--font-clarkson);
+}
+
+.type-display {
+  font-family: var(--font-sansita);
+  font-weight: 700;
+  font-size: clamp(2.85rem, 5.5vw, 4.375rem); /* 70px max */
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.type-heading-lg {
+  font-family: var(--font-sansita);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4vw, 3.0625rem); /* 49px max */
+  line-height: 1.11;
+  letter-spacing: -0.02em;
+}
+
+.type-heading {
+  font-family: var(--font-sansita);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 3.1vw, 2.4375rem); /* 39px max */
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+.type-heading-sm {
+  font-family: var(--font-sansita);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.3vw, 1.75rem); /* 28px max */
+  line-height: 1.17;
+  letter-spacing: -0.02em;
+}
+
+.type-body-lg {
+  font-family: var(--font-nunito-sans);
+  font-size: clamp(1.25rem, 1.8vw, 1.5625rem); /* 25px max */
+  line-height: 1.5;
+  letter-spacing: 0px;
+}
+
+.type-body {
+  font-family: var(--font-nunito-sans);
+  font-size: 1.125rem; /* 18px strict floor */
+  line-height: 1.5;
+  letter-spacing: 0px;
+}
+
+.type-prose-letter {
+  font-family: var(--font-clarkson);
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.68;
+}
+
+.type-numeral-outlier {
+  font-family: var(--font-nunito-sans);
+  font-weight: 700;
+  font-size: clamp(3.25rem, 5.5vw, 4.5rem); /* 72px outlier */
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* Sacred Geometry: Pill Button (300px) & Rounded Decorative Shape (90px) */
+.pill-button-coral {
+  border-radius: 300px;
+  padding: 8px 40px;
+  background-color: var(--color-coral-crimson);
+  color: var(--color-pure-white);
+  font-family: var(--font-nunito-sans);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.5;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    letter-spacing 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.pill-button-coral:hover {
+  transform: translateY(-2px) scale(1.015);
+  letter-spacing: 0.015em;
+}
+
+.pill-button-coral:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+.pill-button-outline {
+  border-radius: 300px;
+  padding: 8px 32px;
+  background-color: transparent;
+  color: var(--color-coral-crimson);
+  border: 1.5px solid var(--color-coral-crimson);
+  font-family: var(--font-nunito-sans);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.5;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.pill-button-outline:hover {
+  background-color: var(--color-coral-crimson);
+  color: var(--color-pure-white);
+}
+
+.shape-90 {
+  border-radius: 90px;
+}
+
+/* Editorial Inline Link (Coral Crimson, distinguished by underline weight) */
+.editorial-link {
+  color: var(--color-coral-crimson);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: text-decoration-thickness 0.25s ease, text-underline-offset 0.25s ease;
+  cursor: pointer;
+}
+
+.editorial-link:hover {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+
+/* Angled Full-Bleed Image Cuts (8-12 degrees slope) */
+.angled-bleed-both {
+  clip-path: polygon(0 9vw, 100% 0, 100% calc(100% - 9vw), 0 100%);
+}
+
+.angled-bleed-reverse {
+  clip-path: polygon(0 0, 100% 8.5vw, 100% 100%, 0 calc(100% - 8.5vw));
+}
+
+.angled-section-top {
+  clip-path: polygon(0 7vw, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Plasmamorphic / Liquid Blush-Glass Vessel (Paper-Flat without drop-shadow) */
+.plasmamorphic-blush-vessel {
+  background: radial-gradient(
+      120% 120% at 18% 12%,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(252, 225, 227, 0.78) 52%,
+      rgba(219, 64, 79, 0.09) 100%
+    );
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(219, 64, 79, 0.26);
+}
+
+.plasmamorphic-midnight-vessel {
+  background: radial-gradient(
+      130% 130% at 82% 15%,
+      rgba(219, 64, 79, 0.16) 0%,
+      rgba(14, 23, 54, 0.92) 58%,
+      rgba(14, 23, 54, 0.98) 100%
+    );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(252, 225, 227, 0.2);
+}
+
+/* Custom Range Input in Coral Crimson */
+input[type='range'].coral-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: rgba(219, 64, 79, 0.28);
+  outline: none;
+  border-radius: 300px;
+}
+
+input[type='range'].coral-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 300px;
+  background: #db404f;
+  cursor: pointer;
+  border: 3px solid #fce1e3;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+input[type='range'].coral-range::-webkit-slider-thumb:hover {
+  transform: scale(1.22);
+}
+
+/* Choreographed Reveal Animations */
+@keyframes inkUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) skewY(1.2deg);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewY(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pulseAura {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.04);
+  }
+}
+
+.animate-ink-unfold {
+  animation: inkUnfold 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pulse-aura {
+  animation: pulseAura 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ink-unfold,
+  .animate-pulse-aura {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
