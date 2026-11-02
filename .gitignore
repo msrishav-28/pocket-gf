@@ -21,8 +21,6 @@ build/
 .DS_Store
 
 # Build outputs
-/frontend/dist
-/frontend/.vite
 /backend/.pytest_cache
 
 # Logs

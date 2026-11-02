@@ -10,7 +10,7 @@ Main project documentation containing:
 - Feature list
 - Quick start instructions
 - Project structure
-- Technology stack
+- API and model-service configuration
 - Configuration guide
 - Security and privacy information
 - Deployment overview
@@ -20,7 +20,7 @@ Main project documentation containing:
 ### GETTING_STARTED.md
 Step-by-step setup guide with:
 - Prerequisites
-- Installation options (Docker, Local, Mistral API)
+- Local and Docker setup
 - Configuration instructions
 - First run walkthrough
 - Troubleshooting section
@@ -45,7 +45,7 @@ MIT License for the project.
 
 ### ARCHITECTURE.md
 System design documentation covering:
-- Three-tier architecture overview
+- API and model-service overview
 - Component descriptions
 - Data flow diagrams
 - Technology choices and rationale
@@ -83,7 +83,6 @@ nsfw-ai-companion-chatbot/
 │   ├── API.md                        # API reference
 │   └── DEPLOYMENT.md                 # Deployment guide
 ├── backend/                           # Backend source code
-├── frontend/                          # Frontend source code
 ├── scripts/                           # Utility scripts
 └── docker-compose.yml                # Docker configuration
 ```
@@ -99,7 +98,7 @@ nsfw-ai-companion-chatbot/
 1. Read CONTRIBUTING.md for development guidelines
 2. Review docs/ARCHITECTURE.md for system design
 3. Check docs/API.md for API endpoints
-4. Consult backend/README.md and frontend/README.md for component details
+4. Consult backend/README.md for service details
 
 ### For DevOps/Deployment
 1. Review docs/DEPLOYMENT.md for deployment strategies

@@ -34,7 +34,7 @@ What are the benefits of this feature?
 If you have ideas on how to implement this, describe them here.
 
 ## Additional Context
-Add any other context or screenshots about the feature request here.
+Add any other relevant context about the feature request here.
 
 ## Checklist
 - [ ] I have searched for similar feature requests

@@ -44,23 +44,6 @@ echo "✓ Backend setup complete"
 cd ..
 echo ""
 
-# Setup frontend
-echo "Setting up frontend..."
-cd frontend
-
-if [ ! -f ".env" ]; then
-    echo "Creating .env file..."
-    cp .env.example .env
-    echo "✓ Created frontend/.env"
-fi
-
-echo "Installing frontend dependencies..."
-npm install
-
-echo "✓ Frontend setup complete"
-cd ..
-echo ""
-
 # Create data directory
 echo "Creating data directory..."
 mkdir -p backend/data
@@ -77,8 +60,7 @@ echo "║   1. Install Ollama from https://ollama.ai                ║"
 echo "║   2. Run: ollama serve                                    ║"
 echo "║   3. In another terminal: ollama pull dolphin-mixtral     ║"
 echo "║   4. Run: npm run dev (in backend directory)              ║"
-echo "║   5. Run: npm run dev (in frontend directory)             ║"
-echo "║   6. Open http://localhost:3000 in your browser           ║"
+echo "║   5. Use the API at http://localhost:8000                 ║"
 echo "║                                                            ║"
 echo "║   Or use Docker Compose:                                  ║"
 echo "║   docker-compose up -d                                    ║"

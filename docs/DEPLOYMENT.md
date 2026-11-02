@@ -4,7 +4,6 @@
 
 ### Prerequisites
 - Node.js 18+
-- Python 3.10+
 - Docker & Docker Compose (optional)
 - Ollama installed locally
 
@@ -24,14 +23,7 @@ npm install
 npm run dev
 ```
 
-**3. Frontend Setup (new terminal)**
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-**4. Ollama Setup (new terminal)**
+**3. Ollama Setup (new terminal)**
 ```bash
 # Install Ollama from https://ollama.ai
 ollama serve
@@ -40,8 +32,7 @@ ollama serve
 ollama pull dolphin-mixtral
 ```
 
-**5. Access Application**
-- Frontend: http://localhost:3000
+**4. Check Services**
 - API: http://localhost:8000
 - Ollama: http://localhost:11434
 
@@ -80,11 +71,6 @@ NODE_ENV=production
 DATABASE_PATH=./data/conversations.db
 ```
 
-**frontend/.env**
-```
-VITE_API_URL=http://localhost:8000
-```
-
 ### Verify Deployment
 
 ```bash
@@ -94,8 +80,6 @@ curl http://localhost:8000/health
 # Check Ollama
 curl http://localhost:11434/api/tags
 
-# Access frontend
-open http://localhost:3000
 ```
 
 ---
@@ -106,24 +90,10 @@ open http://localhost:3000
 
 **Architecture:**
 ```
-Frontend (Vercel/Netlify) → API (VPS) → Ollama (GPU Instance)
+API (VPS) → Ollama (GPU Instance)
 ```
 
-#### Step 1: Deploy Frontend to Vercel
-
-```bash
-# Install Vercel CLI
-npm install -g vercel
-
-# Deploy
-cd frontend
-vercel
-
-# Configure environment
-# VITE_API_URL=https://api.yourdomain.com
-```
-
-#### Step 2: Deploy API to VPS
+#### Step 1: Deploy API to VPS
 
 **VPS Setup (Ubuntu 22.04):**
 
@@ -219,7 +189,7 @@ sudo certbot certonly --nginx -d api.yourdomain.com
 sudo certbot --nginx -d api.yourdomain.com
 ```
 
-#### Step 3: Deploy Ollama to GPU Instance
+#### Step 2: Deploy Ollama to GPU Instance
 
 **Option A: Vast.ai**
 
@@ -252,9 +222,7 @@ ollama pull dolphin-mixtral
 ```bash
 # Build and push Docker images
 docker build -t yourusername/nsfw-chatbot-backend ./backend
-docker build -t yourusername/nsfw-chatbot-frontend ./frontend
 docker push yourusername/nsfw-chatbot-backend
-docker push yourusername/nsfw-chatbot-frontend
 
 # Deploy using docker-compose on server
 docker-compose -f docker-compose.prod.yml up -d
@@ -282,16 +250,6 @@ services:
       - NODE_ENV=production
     depends_on:
       - ollama
-    restart: always
-
-  frontend:
-    image: yourusername/nsfw-chatbot-frontend:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - VITE_API_URL=https://api.yourdomain.com
-    depends_on:
-      - backend
     restart: always
 
 volumes:
@@ -509,11 +467,10 @@ systemctl restart nsfw-chatbot
 
 | Component | Provider | Cost |
 |-----------|----------|------|
-| Frontend | Vercel | Free-$20 |
 | API | DigitalOcean | $5-20 |
 | Ollama GPU | Vast.ai | $50-150 |
 | Domain | Namecheap | $1-10 |
-| **Total** | | **$56-200** |
+| **Total** | | **$56-180** |
 
 ### Cost Optimization
 

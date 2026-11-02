@@ -21,18 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Graceful error handling and logging
 - Docker support with Dockerfile
 
-#### Frontend
-- React 18 PWA with Vite build system
-- Real-time chat UI with message streaming
-- Sidebar with conversation management
-- Settings panel for personality and content intensity
-- Age verification gate
-- Service Worker for offline capability
-- Responsive design (mobile, tablet, desktop)
-- Zustand state management
-- TailwindCSS styling
-- Lucide React icons
-
 #### Documentation
 - Comprehensive README with quick start guide
 - Architecture documentation
@@ -45,7 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docker Compose orchestration
 - SQLite database schema
 - Environment configuration templates
-- PWA manifest and service worker
 
 ### Features
 
@@ -55,13 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Streaming Responses**: Real-time message chunks via WebSocket
 - **Personality Customization**: 5 presets + custom prompt support
 - **Content Control**: 5-tier intensity system
-- **Age Verification**: Built-in 18+ gate
-- **Offline Support**: PWA with Service Worker caching
-- **Multi-Device**: Responsive design for all screen sizes
 
 ### Security
 
-- Age verification requirement
 - No third-party API calls
 - Encrypted conversation storage (recommended)
 - User session isolation
@@ -70,9 +53,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
-- Vite for fast builds
-- Code splitting and lazy loading
-- Service Worker caching
 - WebSocket streaming for real-time feel
 - Database connection pooling
 - In-memory conversation cache
@@ -86,15 +66,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [ ] Advanced conversation search
 - [ ] Export conversations (PDF, JSON)
 - [ ] Conversation sharing (with encryption)
-- [ ] Custom model fine-tuning UI
 - [ ] Voice input/output integration
 - [ ] Image generation integration
 - [ ] Rate limiting and usage analytics
-- [ ] Admin dashboard
 
 ### [1.2.0] - Planned
 
-- [ ] Mobile app (React Native)
 - [ ] Plugin system for extensibility
 - [ ] Advanced RAG (Retrieval-Augmented Generation)
 - [ ] Multi-language support
@@ -142,7 +119,6 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 ### 1.0.0 (2024-01-15)
 - Initial release
-- Three-tier modular architecture
+- API-to-model service architecture
 - Full chat functionality with streaming
-- PWA support
 - Comprehensive documentation

@@ -24,9 +24,6 @@ Please describe the tests you ran to verify your changes:
 - [ ] Test B
 - [ ] Test C
 
-## Screenshots (if applicable)
-Add screenshots or GIFs showing the changes.
-
 ## Checklist
 - [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my own code

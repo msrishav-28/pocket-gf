@@ -496,7 +496,7 @@ curl http://localhost:8000/api/users/user-123/conversations
 
 ### JavaScript/Node.js
 
-See `frontend/src/services/api.js` for complete implementation.
+Use the REST and WebSocket examples above as a starting point for an API consumer.
 
 ### Python
 

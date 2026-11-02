@@ -23,12 +23,8 @@ A clear and concise description of what you expected to happen.
 ## Actual Behavior
 What actually happened instead.
 
-## Screenshots
-If applicable, add screenshots to help explain your problem.
-
 ## Environment
 - **OS**: [e.g., Windows 10, macOS 12, Ubuntu 22.04]
-- **Browser**: [e.g., Chrome 120, Firefox 121, Safari 17]
 - **Node.js Version**: [e.g., 18.x, 20.x]
 - **Backend Status**: [Running/Not Running]
 - **Ollama Status**: [Running/Not Running]

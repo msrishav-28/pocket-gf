@@ -39,17 +39,6 @@ npm run dev
 - API runs on http://localhost:8000
 - Check logs for errors
 
-### Frontend Development
-
-```bash
-cd frontend
-npm run dev
-```
-
-- Vite dev server with HMR
-- Frontend runs on http://localhost:3000
-- Fast refresh on file changes
-
 ### Making Changes
 
 1. **Follow existing code style**
@@ -124,7 +113,6 @@ Fixes issue where API crashes on Ollama unavailability.
 3. **Create a Pull Request** on GitHub with:
    - Clear title and description
    - Reference to related issues
-   - Screenshots/videos if applicable
    - List of changes made
 
 4. **Address feedback** from reviewers
@@ -152,20 +140,11 @@ cd backend
 npm test
 ```
 
-### Frontend Tests
-
-```bash
-cd frontend
-npm test
-```
-
 ### Manual Testing
 
-1. Test in development environment
-2. Test on multiple browsers (Chrome, Firefox, Safari)
-3. Test on mobile devices
-4. Test with different Ollama models
-5. Test error scenarios
+1. Test in the development environment
+2. Test with different Ollama models
+3. Test error scenarios
 
 ## Documentation
 
@@ -201,8 +180,8 @@ Include:
 - Steps to reproduce
 - Expected behavior
 - Actual behavior
-- Screenshots/logs
-- Environment (OS, browser, Node version)
+- Logs or error output
+- Environment (OS, Node version)
 
 ### Feature Requests
 
@@ -216,31 +195,16 @@ Include:
 
 ```
 nsfw-ai-companion-chatbot/
-├── backend/              # Express.js API
-│   ├── src/
-│   │   ├── main.js      # Entry point
-│   │   ├── ollama_client.js
-│   │   ├── memory_manager.js
-│   │   └── personality.js
-│   └── tests/
-├── frontend/            # React PWA
-│   ├── src/
-│   │   ├── components/
-│   │   ├── services/
-│   │   └── App.jsx
-│   └── public/
-├── docs/               # Documentation
-├── scripts/            # Setup and utility scripts
-└── docker-compose.yml
+├── backend/             # Express API and Ollama integration
+├── docs/                # API, architecture, and deployment documentation
+├── scripts/             # Setup and model utility scripts
+└── docker-compose.yml   # Container configuration
 ```
 
 ## Key Files to Know
 
 - **Backend Entry**: `backend/src/main.js`
 - **API Routes**: `backend/src/main.js` (routes defined inline)
-- **Frontend Entry**: `frontend/src/App.jsx`
-- **State Management**: `frontend/src/store.js`
-- **API Client**: `frontend/src/services/api.js`
 - **Personality System**: `backend/src/personality.js`
 
 ## Common Tasks
@@ -250,23 +214,12 @@ nsfw-ai-companion-chatbot/
 1. Define route in `backend/src/main.js`
 2. Add handler function
 3. Document in `docs/API.md`
-4. Add frontend API call in `frontend/src/services/api.js`
-5. Update frontend component to use endpoint
-
-### Adding a New Component
-
-1. Create file in `frontend/src/components/`
-2. Use functional component with hooks
-3. Export as default
-4. Import and use in parent component
-5. Add to Storybook (if available)
 
 ### Adding a New Personality
 
 1. Add to `PERSONALITIES` in `backend/src/personality.js`
-2. Add to UI options in `frontend/src/components/Settings.jsx`
-3. Test with different content intensities
-4. Document in README
+2. Test with different content intensities
+3. Document in README
 
 ### Fixing a Bug
 
@@ -279,12 +232,9 @@ nsfw-ai-companion-chatbot/
 
 ## Performance Guidelines
 
-- Keep bundle size under 500KB (gzipped)
-- Lazy load components when possible
 - Optimize database queries
 - Cache Ollama responses when appropriate
 - Use pagination for large lists
-- Minimize re-renders in React
 
 ## Security Guidelines
 
