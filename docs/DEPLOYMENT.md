@@ -11,8 +11,8 @@
 
 **1. Clone Repository**
 ```bash
-git clone https://github.com/yourusername/nsfw-ai-companion-chatbot.git
-cd nsfw-ai-companion-chatbot
+git clone https://github.com/msrishav-28/pocket-gf.git
+cd pocket-gf
 ```
 
 **2. Backend Setup**
@@ -44,8 +44,8 @@ ollama pull dolphin-mixtral
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/nsfw-ai-companion-chatbot.git
-cd nsfw-ai-companion-chatbot
+git clone https://github.com/msrishav-28/pocket-gf.git
+cd pocket-gf
 
 # Start all services
 docker-compose up -d
@@ -84,9 +84,18 @@ curl http://localhost:11434/api/tags
 
 ---
 
-## Production Deployment
+## Private single-owner deployment
 
-### Option 1: Hybrid Cloud (Recommended)
+The supported deployment model is one private instance for one owner, normally
+on the owner's own computer or private server. Do not expose Ollama, the
+database, Redis, or the API publicly without adding authentication, encrypted
+transport, and an owner-only access boundary.
+
+The legacy remote examples below are retained as reference material only.
+They are not recommended project architecture, are not a hosted service, and
+must not be used to create shared multi-user access.
+
+### Legacy remote reference (not recommended)
 
 **Architecture:**
 ```
@@ -106,8 +115,8 @@ curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
 sudo apt-get install -y nodejs
 
 # Clone repository
-git clone https://github.com/yourusername/nsfw-ai-companion-chatbot.git
-cd nsfw-ai-companion-chatbot/backend
+git clone https://github.com/msrishav-28/pocket-gf.git
+cd pocket-gf/backend
 
 # Install dependencies
 npm install --production
@@ -130,7 +139,7 @@ After=network.target
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/root/nsfw-ai-companion-chatbot/backend
+WorkingDirectory=/root/pocket-gf/backend
 ExecStart=/usr/bin/node src/main.js
 Restart=always
 RestartSec=10
@@ -215,14 +224,15 @@ ollama pull dolphin-mixtral
 4. Get public endpoint
 5. Update API `.env` with endpoint
 
-### Option 2: Full Docker Deployment
+### Optional private Docker deployment
 
-**Deploy to AWS ECS, Google Cloud Run, or DigitalOcean App Platform:**
+Use Docker only on infrastructure privately controlled by the individual
+owner of the installation. Do not publish the services to a public cloud
+endpoint by default:
 
 ```bash
 # Build and push Docker images
-docker build -t yourusername/nsfw-chatbot-backend ./backend
-docker push yourusername/nsfw-chatbot-backend
+docker build -t pocket-gf-backend ./backend
 
 # Deploy using docker-compose on server
 docker-compose -f docker-compose.prod.yml up -d
@@ -242,7 +252,7 @@ services:
     restart: always
 
   backend:
-    image: yourusername/nsfw-chatbot-backend:latest
+    image: pocket-gf-backend:latest
     ports:
       - "8000:8000"
     environment:
@@ -372,21 +382,12 @@ systemctl restart nsfw-chatbot
 
 ---
 
-## Scaling Considerations
-
-### Horizontal Scaling
-
-1. **Load Balancer**: Use Nginx or AWS ALB
-2. **API Instances**: Run multiple backend instances
-3. **Database**: Migrate to PostgreSQL for multi-instance support
-4. **Cache**: Add Redis for session management
-
-### Vertical Scaling
+## Resource considerations for one private instance
 
 1. Increase VPS resources (CPU, RAM)
 2. Use larger GPU for Ollama
 3. Optimize model quantization
-4. Implement caching layers
+4. Keep concurrency bounded; this deployment serves one owner
 
 ---
 

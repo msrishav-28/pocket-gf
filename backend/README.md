@@ -2,6 +2,10 @@
 
 Express.js backend for the NSFW AI Companion Chatbot.
 
+This backend is intended for one private owner per installation. Forks and
+other local installations are independent; it is not a hosted multi-user
+backend.
+
 ## Overview
 
 The backend handles:
@@ -291,11 +295,11 @@ Logs include:
 - Input validation
 - CORS configuration
 - Error message sanitization
-- User session isolation
+- Single-owner session isolation
 
-### Recommended for Production
+### Recommended before non-local access
 - HTTPS/TLS
-- Authentication (JWT)
+- An authenticated owner session
 - Rate limiting
 - Database encryption
 - Secrets management

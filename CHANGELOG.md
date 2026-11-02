@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive README with quick start guide
 - Architecture documentation
 - API documentation with examples
-- Deployment guide (local, Docker, hybrid cloud)
+- Deployment guide for local and private self-hosted use
 - Contributing guidelines
 - Setup and model download scripts
 
@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - No third-party API calls
 - Encrypted conversation storage (recommended)
-- User session isolation
+- Single-owner data isolation
 - Input validation
 - CORS configuration
 
@@ -61,14 +61,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [1.1.0] - Planned
 
-- [ ] Multi-user authentication (JWT)
-- [ ] Cloud sync for conversation history
 - [ ] Advanced conversation search
 - [ ] Export conversations (PDF, JSON)
-- [ ] Conversation sharing (with encryption)
 - [ ] Voice input/output integration
 - [ ] Image generation integration
-- [ ] Rate limiting and usage analytics
+- [ ] Rate limiting and local usage diagnostics
 
 ### [1.2.0] - Planned
 
@@ -76,9 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [ ] Advanced RAG (Retrieval-Augmented Generation)
 - [ ] Multi-language support
 - [ ] Conversation branching
-- [ ] Collaborative conversations
 - [ ] Advanced analytics (privacy-preserving)
-- [ ] Custom model marketplace
 
 ### [2.0.0] - Planned
 

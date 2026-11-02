@@ -14,8 +14,8 @@ Thank you for your interest in contributing! This document provides guidelines a
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/yourusername/nsfw-ai-companion-chatbot.git
-   cd nsfw-ai-companion-chatbot
+   git clone https://github.com/msrishav-28/pocket-gf.git
+   cd pocket-gf
    ```
 3. **Create a feature branch**:
    ```bash

@@ -1,5 +1,9 @@
 # System Architecture
 
+This repository describes a single-owner private installation. A fork may be
+used by another person, but each installation has its own data and owner; the
+project is not a shared hosted service.
+
 ## Overview
 
 Pocket GF consists of an Express API, an Ollama model service, and SQLite persistence.
@@ -15,7 +19,7 @@ Pocket GF consists of an Express API, an Ollama model service, and SQLite persis
 ┌────────────────▼─────────────────┐
 │        Model Service (Ollama)    │
 │  - Model listing and inference   │
-│  - Local or remote deployment    │
+│  - Private local deployment │
 └──────────────────────────────────┘
 ```
 
@@ -54,15 +58,18 @@ SQLite stores conversations, messages, and user preferences. The service also ma
 - Conversation data is stored by the API on its configured host.
 - The API communicates with Ollama using the configured service URL.
 - Configure deployment network access, CORS, authentication, and encryption according to the environment.
-- Do not treat user IDs as authentication; production deployments need an appropriate identity and authorization layer.
+- Treat the configured owner identity as application data only; it is not
+  authentication. A private instance still needs an owner session and
+  authorization before it is exposed beyond localhost.
 
 ## Deployment
 
 For local development, run the API on `http://localhost:8000` and Ollama on `http://localhost:11434`. Docker Compose is configured to run Ollama, Redis, and the API. See the [deployment guide](DEPLOYMENT.md) for deployment details.
 
-## Scaling Considerations
+## Deployment boundary
 
-- Run API instances behind a load balancer when required.
-- Evaluate database concurrency before running multiple API instances against SQLite.
-- Use suitable compute resources for the configured model.
-- Add caching or other infrastructure only when supported by measured needs.
+This project is intended for one owner on one private installation. Keep the
+API, database, Ollama, and Redis services on the local machine or a private
+network owned by that installation. Do not treat this repository as a hosted
+multi-user service. Use additional infrastructure only when a fork owner has
+an explicit personal need for it.

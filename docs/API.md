@@ -1,15 +1,22 @@
 # API Documentation
 
+This API belongs to one private installation and one owner. The `userId`
+fields in the legacy routes identify records within that installation; they
+do not provide shared multi-user accounts or authentication.
+
 ## Base URL
 
 ```
-http://localhost:8000  (Development)
-http://api.example.com (Production)
+http://localhost:8000  (private local instance)
 ```
 
 ## Authentication
 
-Currently, the API uses simple user ID-based identification. For production, implement proper authentication (JWT, OAuth, etc.).
+The current API uses a caller-supplied owner ID and is not authenticated.
+That is acceptable only for local development. Before exposing a private
+single-owner instance beyond localhost, add an owner session and enforce
+authorization on every resource. This project does not target shared
+multi-user accounts.
 
 ## Response Format
 

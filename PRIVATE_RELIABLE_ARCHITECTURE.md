@@ -18,7 +18,7 @@ decisions are approved.
 |---|---|---|
 | Backend API and services | Yes | Architecture target |
 | PostgreSQL schema and durable records | Yes | Architecture target |
-| Authentication and authorization | Yes | Required before integration |
+| Authentication and authorization | Yes | Required before remote access or frontend integration |
 | Ollama/model adapter | Yes | Private backend dependency |
 | Memory and conversation durability | Yes | Backend source of truth |
 | Backups, recovery, and observability | Yes | Required reliability controls |
@@ -40,14 +40,14 @@ experience be migrated onto an explicit contract.
 The recommended backend and deployment shape is:
 
 1. An application API with strict request schemas.
-2. A managed PostgreSQL database for durable users, characters, scenarios,
+2. A private PostgreSQL database for durable owner data, characters, scenarios,
    memories, conversations, messages, and audit records.
 3. Private Ollama networking; the browser never talks to Ollama directly.
 4. Private object storage for portraits, with database references rather than
    base64 images in JSON.
 5. A single trusted model-worker path with bounded concurrency.
 6. Encrypted transport, encrypted storage, no conversation content in logs,
-   and operator access separated from user access.
+   and owner access separated from service internals.
 7. Automated backups, point-in-time recovery, restore drills, and message
    idempotency so a crash cannot silently lose or duplicate a message.
 
@@ -155,21 +155,17 @@ secure deletion, and preventing sensitive data from appearing in logs:
 
 ### Recommended approach
 
-Use a proven identity provider or a small, well-maintained authentication
-library rather than inventing password and session handling.
-
-For a private single-owner deployment, the first version can support one
-explicit owner account. It must still use a real server-side session and
-authorization checks; a client-provided `userId` is not an identity.
-
-For multiple users, use:
+Use a small, well-maintained authentication library rather than inventing
+password and session handling. This project has one owner per deployment:
+forks and installations are independent private instances, not shared
+accounts or a hosted multi-user service.
 
 - Secure, HTTP-only, secure, same-site session cookies.
 - Short idle timeout and a maximum session lifetime.
 - Server-side session invalidation.
-- Password reset only through a controlled flow.
-- Passkeys/WebAuthn as the preferred strong authentication method.
-- MFA for administrator/operator access.
+- A controlled local owner-account recovery flow.
+- Passkeys/WebAuthn or MFA only if the owner exposes the instance beyond the
+  local machine.
 - Reauthentication before export, deletion, or account/security changes.
 
 NIST SP 800-63B-4 requires protected session secrets, secure transport,
@@ -300,7 +296,7 @@ ID. It should not send base64 portraits inside every character object.
 #### `audit_events`
 
 Record security- and data-lifecycle events such as login, failed login,
-export, deletion, portrait replacement, and operator access. Do not store
+export, deletion, portrait replacement, and privileged maintenance access. Do not store
 conversation contents in the audit record.
 
 ## Message durability protocol
@@ -672,7 +668,7 @@ the model call.
 - Rate limits and generation budgets.
 - Security headers.
 - Upload validation.
-- Operator access boundary.
+- Owner-only maintenance boundary.
 - Dependency and asset cleanup.
 - Production runbook.
 
@@ -699,7 +695,7 @@ Do not start by wiring the current chat modal to `/api/chat`.
 
 Start with a short architecture decision record covering:
 
-- Single-owner versus multi-user.
+- Confirm single-owner scope for this deployment.
 - PostgreSQL deployment.
 - Canonical character model.
 - Memory ownership.

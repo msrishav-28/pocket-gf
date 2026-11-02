@@ -60,12 +60,10 @@ REST API reference including:
 - Example requests and responses
 
 ### DEPLOYMENT.md
-Production deployment guide with:
-- Deployment strategies
+Private single-owner deployment guide with:
+- Local and private self-hosted deployment
 - Environment configuration
 - Docker deployment
-- Cloud deployment options
-- Scaling considerations
 - Monitoring and logging
 
 ## Project Structure
@@ -92,7 +90,7 @@ nsfw-ai-companion-chatbot/
 ### For New Users
 1. Start with README.md for project overview
 2. Follow GETTING_STARTED.md for setup
-3. Refer to docs/DEPLOYMENT.md for production setup
+3. Refer to docs/DEPLOYMENT.md for private setup
 
 ### For Developers
 1. Read CONTRIBUTING.md for development guidelines
@@ -100,8 +98,8 @@ nsfw-ai-companion-chatbot/
 3. Check docs/API.md for API endpoints
 4. Consult backend/README.md for service details
 
-### For DevOps/Deployment
-1. Review docs/DEPLOYMENT.md for deployment strategies
+### For Private Deployment
+1. Review docs/DEPLOYMENT.md for local/private deployment
 2. Check docker-compose.yml for containerization
 3. Review environment configuration in GETTING_STARTED.md
 
