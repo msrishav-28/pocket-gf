@@ -1,50 +1,38 @@
-## Description
-Please include a summary of the changes and related context.
+## Outcome and tracked work
 
-## Type of Change
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to change)
-- [ ] Documentation update
-- [ ] Performance improvement
-- [ ] Refactoring
+- Ledger task ID(s):
+- Related issue(s):
+- What the user can do or observe after this change:
+- Why this change is needed:
 
-## Related Issues
-Fixes #(issue number)
-Related to #(issue number)
+## Scope and decisions
 
-## Changes Made
-- Change 1
-- Change 2
-- Change 3
+Describe the final behavior, affected boundaries, and any intentional change to the agreed plan. Record material decisions in the task ledger. Explain data, sign-in, cost, privacy, or deployment consequences where relevant.
 
-## Testing
-Please describe the tests you ran to verify your changes:
-- [ ] Test A
-- [ ] Test B
-- [ ] Test C
+## Verification evidence
 
-## Checklist
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests passed locally with my changes
-- [ ] Any dependent changes have been merged and published
+List actual commands or user-visible checks, environment, and outcomes. Include failure-path evidence relevant to the change. Distinguish automated fixtures from live-provider checks.
 
-## Breaking Changes
-If this PR introduces breaking changes, describe them here:
+| Check | Environment | Result / evidence |
+| --- | --- | --- |
+|  |  |  |
 
-## Migration Guide
-If applicable, provide a migration guide for users:
+Required checks not run, skipped, or blocked, and why:
 
-## Performance Impact
-Describe any performance implications:
+## Review and handoff
 
-## Security Considerations
-Describe any security implications:
+- [ ] The task was recorded IN_PROGRESS before implementation, with owner and UTC start time.
+- [ ] The change satisfies the task's acceptance criteria; incomplete work remains explicitly tracked.
+- [ ] Relevant authorization, persistence, privacy, and failure paths were verified.
+- [ ] The approved visual identity and accessible scrollbar-free interactions are preserved where affected.
+- [ ] Documentation and the ledger reflect actual behavior and actual check results.
+- [ ] No secrets or private conversation data are included in code, logs, fixtures, or attachments.
+- [ ] Any DONE task has completion time and evidence; remaining work has an accurate handoff.
 
-## Additional Notes
-Add any other context here.
+For documentation-only changes, provide integrity, link, and scope checks rather than claiming application tests ran.
+
+## Recovery and remaining limitations
+
+Describe how to reverse the change when relevant, and identify genuine remaining risks or blockers.
+
+Repository references: [working instructions](../AGENTS.md), [project plan](../PROJECT_PLAN.md), [task ledger](../TASK_LEDGER.md).

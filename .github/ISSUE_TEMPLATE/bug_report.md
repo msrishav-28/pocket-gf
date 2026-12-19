@@ -1,48 +1,43 @@
 ---
 name: Bug Report
-about: Report a bug to help us improve
+about: Report observed behavior with reproducible evidence
 title: '[BUG] '
 labels: bug
 assignees: ''
-
 ---
 
-## Description
-A clear and concise description of what the bug is.
+## Observed problem
 
-## Steps to Reproduce
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '...'
-3. Scroll down to '...'
-4. See error
+What did you do, what did you expect, and what actually happened?
 
-## Expected Behavior
-A clear and concise description of what you expected to happen.
+## Reproduction
 
-## Actual Behavior
-What actually happened instead.
+1.
+2.
+3.
 
 ## Environment
-- **OS**: [e.g., Windows 10, macOS 12, Ubuntu 22.04]
-- **Node.js Version**: [e.g., 18.x, 20.x]
-- **Backend Status**: [Running/Not Running]
-- **Ollama Status**: [Running/Not Running]
-- **Ollama Model**: [e.g., dolphin-mixtral]
 
-## Error Messages
-```
-Paste any error messages or logs here
-```
+- Installation: local / Vercel preview / Vercel production
+- App version or commit, if known:
+- Browser/device:
+- Selected provider/model, if relevant:
+- Date/time and timezone:
 
-## Additional Context
-Add any other context about the problem here.
+## Evidence
 
-## Possible Solution
-If you have an idea of what might be causing this, or how to fix it, please describe it here.
+Include safe reproduction details or sanitized screenshots/errors. Do not include credentials, session tokens, private conversations, or personal records.
 
-## Checklist
-- [ ] I have searched for similar issues
-- [ ] I have provided all relevant information
-- [ ] I have included error messages/logs
-- [ ] I have tested with the latest version
+## Impact
+
+Explain which action is blocked, whether records appear lost or duplicated, and whether retry changes the outcome.
+
+## Tracking and verification
+
+- Related ledger task ID, if known:
+- Checks already performed and actual results:
+- Checks not run or blocked:
+
+Maintainers: reproduce the issue, link or add a ledger task with acceptance criteria, record the start before implementation, and retain regression evidence before marking it DONE.
+
+Repository references: [working instructions](../../AGENTS.md), [project plan](../../PROJECT_PLAN.md), [task ledger](../../TASK_LEDGER.md).

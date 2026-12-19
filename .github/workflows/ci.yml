@@ -1,133 +1,53 @@
-name: CI/CD Pipeline
+name: CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
 
 jobs:
-  backend-test:
+  verify:
     runs-on: ubuntu-latest
-    
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
-        cache-dependency-path: backend/package-lock.json
-    
-    - name: Install backend dependencies
-      run: |
-        cd backend
-        npm ci
-    
-    - name: Lint backend
-      run: |
-        cd backend
-        npm run lint --if-present
-    
-    - name: Test backend
-      run: |
-        cd backend
-        npm test --if-present
+    timeout-minutes: 20
 
-  docker-build:
-    runs-on: ubuntu-latest
-    needs: [backend-test]
-    
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v2
-    
-    - name: Build backend image
-      uses: docker/build-push-action@v4
-      with:
-        context: ./backend
-        push: false
-        tags: nsfw-chatbot-backend:latest
-    
-  security-scan:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@master
-      with:
-        scan-type: 'fs'
-        scan-ref: '.'
-        format: 'sarif'
-        output: 'trivy-results.sarif'
-    
-    - name: Upload Trivy results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v2
-      with:
-        sarif_file: 'trivy-results.sarif'
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  dependency-check:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Check backend dependencies
-      run: |
-        cd backend
-        npm audit --audit-level=moderate || true
-    
-  code-quality:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Use Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18.x'
-    
-    - name: Install dependencies
-      run: |
-        cd backend && npm ci
-    
-    - name: Run SonarCloud scan
-      uses: SonarSource/sonarcloud-github-action@master
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      with:
-        args: >
-          -Dsonar.projectKey=nsfw-ai-companion-chatbot
-          -Dsonar.organization=your-org
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
 
-  notify-success:
-    runs-on: ubuntu-latest
-    needs: [backend-test, docker-build, security-scan]
-    if: success()
-    
-    steps:
-    - name: Notify success
-      run: echo "✅ All CI checks passed!"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
 
-  notify-failure:
-    runs-on: ubuntu-latest
-    needs: [backend-test, docker-build, security-scan]
-    if: failure()
-    
-    steps:
-    - name: Notify failure
-      run: echo "❌ CI checks failed!"
-      continue-on-error: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit and integration tests
+        run: pnpm test
+
+      - name: Build production bundle
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright baseline checks
+        env:
+          APP_URL: 'http://127.0.0.1:3199'
+          DATABASE_URL: 'postgresql://synthetic:synthetic@127.0.0.1:5432/lheure_corail_ci_synthetic'
+          BETTER_AUTH_SECRET: 'synthetic-ci-secret-value-at-least-32-characters-long'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: pnpm test:e2e -- --project=chromium

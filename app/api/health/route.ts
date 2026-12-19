@@ -1,0 +1,109 @@
+import { ConfigurationError, readServerEnvironment, type ServerEnvironment } from '../../../lib/config/environment.ts'
+import { getServerPool, type DbExecutor } from '../../../lib/data/pool.ts'
+import { OwnerRepo } from '../../../lib/data/repositories/owner-repo.ts'
+import { SettingsRepo } from '../../../lib/data/repositories/settings-repo.ts'
+
+const REQUIRED_MIGRATIONS = [
+  '000001-initial-domain',
+  '000002-better-auth-and-owner-profile',
+  '000003-generations-suggestions-and-settings',
+  '000004-optional-backups-metadata',
+  '000005-session-two-factor-assurance',
+  '000006-portrait-delete-outbox',
+  '000007-openrouter-provider-pinning',
+] as const
+
+async function listAppliedMigrations(db: DbExecutor): Promise<string[]> {
+  const tableCheck = await db.query<{ exists: boolean }>(
+    `SELECT to_regclass('public.schema_migrations') IS NOT NULL AS exists`,
+  )
+  if (!tableCheck.rows[0]?.exists) return []
+  const result = await db.query<{ name: string }>(
+    `SELECT name FROM schema_migrations ORDER BY id ASC`,
+  )
+  return result.rows.map((row) => row.name)
+}
+
+export async function GET(): Promise<Response> {
+  let env: ServerEnvironment
+  try {
+    env = readServerEnvironment(process.env)
+  } catch (error) {
+    const status = error instanceof ConfigurationError ? 'invalid' : 'unavailable'
+    return Response.json(
+      {
+        ok: false,
+        status: 'degraded',
+        checks: {
+          config: status,
+          db: 'unknown',
+          storage: 'unknown',
+          provider: 'unknown',
+        },
+      },
+      {
+        status: 503,
+        headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+      },
+    )
+  }
+
+  let dbStatus: 'ready' | 'unavailable' = 'unavailable'
+  let migrationsApplied = 0
+  let providerStatus: 'configured' | 'unconfigured' | 'unknown' = 'unknown'
+
+  try {
+    const pool = getServerPool(env.databaseUrl)
+    await pool.query('SELECT 1')
+    const migrations = await listAppliedMigrations(pool)
+    migrationsApplied = migrations.length
+    const appliedSet = new Set(migrations)
+    dbStatus = REQUIRED_MIGRATIONS.every((name) => appliedSet.has(name)) ? 'ready' : 'unavailable'
+
+    const owner = await OwnerRepo.getOwner(pool)
+    if (!owner) {
+      providerStatus = 'unconfigured'
+    } else {
+      const settings = await SettingsRepo.getSettings(pool, owner.id)
+      if (settings.activeProvider === 'ollama') {
+        providerStatus = settings.ollamaModel ? 'configured' : 'unconfigured'
+      } else {
+        const hasKey = Boolean(process.env.OPENROUTER_API_KEY?.trim())
+        providerStatus =
+          settings.openrouterEnabled
+          && Boolean(settings.openrouterModel)
+          && hasKey
+          && Number(settings.openrouterPrepaidCap) > 0
+            ? 'configured'
+            : 'unconfigured'
+      }
+    }
+  } catch {
+    dbStatus = 'unavailable'
+  }
+
+  const storageDriver = process.env.STORAGE_DRIVER === 'vercel' ? 'vercel' : 'local'
+  const storageStatus =
+    storageDriver === 'vercel'
+      ? (process.env.BLOB_READ_WRITE_TOKEN?.trim() ? 'configured' : 'unconfigured')
+      : 'configured'
+
+  const ok = dbStatus === 'ready'
+  return Response.json(
+    {
+      ok,
+      status: ok ? 'ready' : 'degraded',
+      checks: {
+        config: 'valid',
+        db: dbStatus,
+        migrationsApplied,
+        storage: storageStatus,
+        provider: providerStatus,
+      },
+    },
+    {
+      status: ok ? 200 : 503,
+      headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+    },
+  )
+}

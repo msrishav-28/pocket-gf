@@ -61,3 +61,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 .cache/
+.data/
+*.lhcbak
+playwright-report/
+test-results/

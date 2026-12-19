@@ -1,0 +1,64 @@
+import { NextResponse } from 'next/server'
+import { requireOwnerSession } from '../../../lib/auth/session.ts'
+import { readServerEnvironment } from '../../../lib/config/environment.ts'
+import { getServerPool } from '../../../lib/data/pool.ts'
+import { SettingsRepo } from '../../../lib/data/repositories/settings-repo.ts'
+import {
+  DomainError,
+  UpdateProviderSettingsSchema,
+  parseInput,
+  type ProviderSettingsRecord,
+} from '../../../lib/domain/contracts.ts'
+import { toErrorResponse } from '../../../lib/http/errors.ts'
+
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' } as const
+
+function buildProviderStatus(settings: ProviderSettingsRecord) {
+  const openrouterKeyConfigured = Boolean(process.env.OPENROUTER_API_KEY?.trim())
+  const openrouterCapPositive = Number(settings.openrouterPrepaidCap) > 0
+  return {
+    ollamaConfigured: Boolean(settings.ollamaModel?.trim()),
+    openrouterKeyConfigured,
+    openrouterReady: openrouterKeyConfigured && settings.openrouterEnabled && openrouterCapPositive,
+  }
+}
+
+export async function GET(request: Request): Promise<Response> {
+  try {
+    const session = await requireOwnerSession(request)
+    const env = readServerEnvironment(process.env)
+    const pool = getServerPool(env.databaseUrl)
+
+    const settings = await SettingsRepo.getSettings(pool, session.ownerId)
+    return NextResponse.json(
+      { settings, providerStatus: buildProviderStatus(settings) },
+      { status: 200, headers: NO_STORE_HEADERS },
+    )
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function PATCH(request: Request): Promise<Response> {
+  try {
+    const session = await requireOwnerSession(request)
+    const env = readServerEnvironment(process.env)
+    const pool = getServerPool(env.databaseUrl)
+
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      throw new DomainError('INVALID_INPUT', 'Request body must be valid JSON.')
+    }
+
+    const parsed = parseInput(UpdateProviderSettingsSchema, body)
+    const settings = await SettingsRepo.updateSettings(pool, session.ownerId, parsed)
+    return NextResponse.json(
+      { settings, providerStatus: buildProviderStatus(settings) },
+      { status: 200, headers: NO_STORE_HEADERS },
+    )
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}

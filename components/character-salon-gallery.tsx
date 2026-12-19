@@ -9,12 +9,8 @@ import {
 import {
   Feather,
   Sliders,
-  Sparkles,
-  Heart,
   Flame,
   Clock,
-  MapPin,
-  BookOpen,
   Plus,
 } from 'lucide-react'
 
@@ -53,11 +49,36 @@ export function CharacterSalonGallery({
 }: CharacterSalonGalleryProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | ArchetypeId>('all')
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [failedPortraits, setFailedPortraits] = useState<Record<string, boolean>>({})
 
   const filteredCharacters =
     activeFilter === 'all'
       ? characters
       : characters.filter((c) => c.archetype === activeFilter)
+
+  const handleFilterTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    const total = ARCHETYPE_FILTERS.length
+    let nextIndex = -1
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % total
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + total) % total
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = total - 1
+    }
+    if (nextIndex < 0) return
+    event.preventDefault()
+    const nextItem = ARCHETYPE_FILTERS[nextIndex]
+    onClickSound(0.9 + nextIndex * 0.04)
+    setActiveFilter(nextItem.id)
+    const targetTab = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]
+    targetTab?.focus()
+  }
 
   return (
     <section
@@ -158,6 +179,7 @@ export function CharacterSalonGallery({
                 role="tab"
                 aria-selected={isActive}
                 type="button"
+                onKeyDown={(e) => handleFilterTabKeyDown(e, idx)}
                 onClick={() => {
                   onClickSound(0.9 + idx * 0.04)
                   setActiveFilter(item.id)
@@ -185,6 +207,10 @@ export function CharacterSalonGallery({
 
             // Staggered editorial offset on even columns for magazine rhythm
             const staggerClass = idx % 2 === 1 ? 'md:mt-[58px]' : ''
+            const portraitSrc = muse.portrait.trim()
+            const portraitKey = `${muse.id}:${portraitSrc}`
+            const showPortraitFallback = !portraitSrc || Boolean(failedPortraits[portraitKey])
+            const isLcpCandidate = idx === 0
 
             return (
               <article
@@ -250,11 +276,44 @@ export function CharacterSalonGallery({
                     }}
                   />
 
-                  <img
-                    src={muse.portrait}
-                    alt={`${muse.name} — ${muse.epithet}`}
-                    className="h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.045]"
-                  />
+                  {showPortraitFallback ? (
+                    <div
+                      role="img"
+                      aria-label={`${muse.name} — ${muse.epithet} (portrait unavailable)`}
+                      className="flex h-full w-full flex-col items-center justify-center px-[32px] text-center"
+                      style={{
+                        background:
+                          'radial-gradient(120% 100% at 30% 20%, #fff2f3 0%, #fce1e3 58%, rgba(219, 64, 79, 0.14) 100%)',
+                      }}
+                    >
+                      <span className="type-numeral-outlier text-[#db404f]/35">
+                        {muse.index}
+                      </span>
+                      <span className="font-display-sansita mt-[8px] text-[28px] text-[#db404f]">
+                        {muse.name}
+                      </span>
+                      <span className="type-prose-letter mt-[6px] italic text-[#db404f]/80">
+                        Portrait awaiting upload
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={portraitSrc}
+                      alt={`${muse.name} — ${muse.epithet}`}
+                      width={1408}
+                      height={768}
+                      loading={isLcpCandidate ? 'eager' : 'lazy'}
+                      decoding="async"
+                      fetchPriority={isLcpCandidate ? 'high' : 'auto'}
+                      onError={() =>
+                        setFailedPortraits((prev) => ({
+                          ...prev,
+                          [portraitKey]: true,
+                        }))
+                      }
+                      className="h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.045]"
+                    />
+                  )}
 
                   {/* Top-Right Floating Pill inside Portrait: Default Intensity Tier */}
                   <div className="plasmamorphic-blush-vessel absolute top-[28px] right-[28px] z-20 flex items-center gap-[8px] rounded-[300px] px-[20px] py-[6px] text-[18px] font-bold text-[#db404f]">

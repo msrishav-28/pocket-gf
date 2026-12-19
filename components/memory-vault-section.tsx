@@ -1,102 +1,287 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
-  CharacterMemory,
-  CharacterMuse,
-  MemoryCategory,
-} from '@/lib/characters-data'
+  MEMORY_CATEGORIES,
+  type CharacterRecord,
+  type ConversationRecord,
+  type MemoryCategory,
+  type MemoryDraft,
+  type MemoryRecord,
+  type MemorySuggestionRecord,
+} from '@/lib/domain/contracts'
+import type {
+  PinMemoryInput,
+  StarterStoryPreview,
+  UpdateMemoryInput,
+} from '@/lib/client/api'
+import { BlushSelect, type BlushSelectOption } from '@/components/ui/blush-select'
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
+import { MemorySuggestionsPanel } from '@/components/memory-suggestions-panel'
 import {
-  Pin,
-  Trash2,
-  Edit3,
-  Plus,
-  Check,
-  X,
-  Sparkles,
+  AlertCircle,
   BookMarked,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CopyPlus,
+  Edit3,
   Feather,
+  History,
+  Pin,
+  Plus,
+  Trash2,
 } from 'lucide-react'
 
 interface MemoryVaultSectionProps {
-  activeCharacter: CharacterMuse
-  onAddMemory: (memory: Omit<CharacterMemory, 'id' | 'timestamp'>) => void
-  onUpdateMemory: (memory: CharacterMemory) => void
-  onDeleteMemory: (memoryId: string) => void
-  onTogglePinMemory: (memoryId: string) => void
+  activeCharacter: CharacterRecord
+  activeConversation: ConversationRecord | null
+  memories: readonly MemoryRecord[]
+  starterStoryPreview: StarterStoryPreview | null
+  suggestions: readonly MemorySuggestionRecord[]
+  isLoadingMemories: boolean
+  isGeneratingSuggestions: boolean
+  suggestionsError: string | null
+  busySuggestionId: string | null
+  memoryError: string | null
+  onCreateMemory: (draft: MemoryDraft) => Promise<void>
+  onUpdateMemory: (memoryId: string, input: UpdateMemoryInput) => Promise<void>
+  onTogglePinMemory: (memoryId: string, input: PinMemoryInput) => Promise<void>
+  onDeleteMemory: (memoryId: string) => Promise<void>
+  onRequestSuggestions: () => Promise<void>
+  onApproveSuggestion: (suggestionId: string) => Promise<void>
+  onRejectSuggestion: (suggestionId: string) => Promise<void>
+  onCopyStarterMemories: (memories: readonly MemoryDraft[]) => Promise<void>
+  onStartConversationWithOptions: (options: { includeStarterMemories: boolean }) => Promise<void>
   onOpenCorrespondence: () => void
+  onOpenHistoryDrawer: () => void
+  onDirtyChange?: (isDirty: boolean) => void
 }
 
-const MEMORY_CATEGORIES: MemoryCategory[] = [
-  'Core Bond',
-  'Shared Secret',
-  'Sensory Preference',
-  'Boundary & Desire',
-  'Recent Episode',
-]
+const MEMORY_CATEGORY_OPTIONS: readonly BlushSelectOption<MemoryCategory>[] = MEMORY_CATEGORIES.map((cat) => ({
+  value: cat,
+  label: cat,
+}))
+
+function formatMemoryDate(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 export function MemoryVaultSection({
   activeCharacter,
-  onAddMemory,
+  activeConversation,
+  memories,
+  starterStoryPreview,
+  suggestions,
+  isLoadingMemories,
+  isGeneratingSuggestions,
+  suggestionsError,
+  busySuggestionId,
+  memoryError,
+  onCreateMemory,
   onUpdateMemory,
-  onDeleteMemory,
   onTogglePinMemory,
+  onDeleteMemory,
+  onRequestSuggestions,
+  onApproveSuggestion,
+  onRejectSuggestion,
+  onCopyStarterMemories,
+  onStartConversationWithOptions,
   onOpenCorrespondence,
+  onOpenHistoryDrawer,
+  onDirtyChange,
 }: MemoryVaultSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | MemoryCategory>('All')
+
+  const scopeKey = activeConversation?.id ?? 'none'
+
+  // Create form state
   const [newContent, setNewContent] = useState('')
   const [newCategory, setNewCategory] = useState<MemoryCategory>('Shared Secret')
   const [newWeight, setNewWeight] = useState(92)
   const [newPinned, setNewPinned] = useState(true)
+  const [isCreatingMemory, setIsCreatingMemory] = useState(false)
+  const [createErrorState, setCreateErrorState] = useState<{ scope: string; message: string } | null>(null)
 
+  // Inline edit state (scoped to conversation, preserved on save/conflict failure)
+  const [editingScope, setEditingScope] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingContent, setEditingContent] = useState('')
   const [editingCategory, setEditingCategory] = useState<MemoryCategory>('Core Bond')
   const [editingWeight, setEditingWeight] = useState(90)
+  const [isSavingEdit, setIsSavingEdit] = useState(false)
+  const [editErrorState, setEditErrorState] = useState<{ scope: string; message: string } | null>(null)
+
+  // Pin busy state
+  const [pinBusyId, setPinBusyId] = useState<string | null>(null)
+
+  // Delete confirmation dialog state (CR-031)
+  const [memoryPendingDelete, setMemoryPendingDelete] = useState<MemoryRecord | null>(null)
+  const [isDeletingMemory, setIsDeletingMemory] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  // Starter-story preview/copy state
+  const [showStarterPreview, setShowStarterPreview] = useState(false)
+  const [isCopyingStarter, setIsCopyingStarter] = useState(false)
+  const [starterActionErrorState, setStarterActionErrorState] = useState<{ scope: string; message: string } | null>(null)
+  const [isStartingConversation, setIsStartingConversation] = useState(false)
+
+  const activeEditingId = editingScope === scopeKey ? editingId : null
+  const createError = createErrorState?.scope === scopeKey ? createErrorState.message : null
+  const editError = editErrorState?.scope === scopeKey ? editErrorState.message : null
+  const starterActionError =
+    starterActionErrorState?.scope === scopeKey ? starterActionErrorState.message : null
+
+  // Notify parent of unsaved memory form / inline edit drafts
+  useEffect(() => {
+    onDirtyChange?.(newContent.trim().length > 0 || activeEditingId !== null)
+  }, [newContent, activeEditingId, onDirtyChange])
+
+  const firstName = activeCharacter.name.split(' ')[0] || activeCharacter.name
 
   const filteredMemories =
     selectedCategory === 'All'
-      ? activeCharacter.memories
-      : activeCharacter.memories.filter((m) => m.category === selectedCategory)
+      ? memories
+      : memories.filter((m) => m.category === selectedCategory)
 
-  const pinnedCount = activeCharacter.memories.filter((m) => m.pinned).length
+  const pinnedCount = memories.filter((m) => m.pinned).length
   const averageResonance =
-    activeCharacter.memories.length > 0
-      ? Math.round(
-          activeCharacter.memories.reduce((acc, m) => acc + m.emotionalWeight, 0) /
-            activeCharacter.memories.length
-        )
+    memories.length > 0
+      ? Math.round(memories.reduce((acc, m) => acc + m.emotionalWeight, 0) / memories.length)
       : 0
 
-  const handleCreateMemory = (e: React.FormEvent) => {
+  const handleCreateMemory = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newContent.trim()) return
-    onAddMemory({
-      category: newCategory,
-      content: newContent.trim(),
-      pinned: newPinned,
-      emotionalWeight: newWeight,
-    })
-    setNewContent('')
+    const clean = newContent.trim()
+    if (!clean || !activeConversation || isCreatingMemory) return
+
+    setIsCreatingMemory(true)
+    setCreateErrorState(null)
+    try {
+      await onCreateMemory({
+        category: newCategory,
+        content: clean,
+        pinned: newPinned,
+        emotionalWeight: newWeight,
+      })
+      setNewContent('')
+    } catch (error: unknown) {
+      setCreateErrorState({
+        scope: scopeKey,
+        message: error instanceof Error ? error.message : 'Unable to save memory.',
+      })
+    } finally {
+      setIsCreatingMemory(false)
+    }
   }
 
-  const startEditing = (mem: CharacterMemory) => {
+  const startEditing = (mem: MemoryRecord) => {
+    setEditingScope(scopeKey)
     setEditingId(mem.id)
     setEditingContent(mem.content)
     setEditingCategory(mem.category)
     setEditingWeight(mem.emotionalWeight)
+    setEditErrorState(null)
   }
 
-  const saveEdit = (mem: CharacterMemory) => {
-    if (!editingContent.trim()) return
-    onUpdateMemory({
-      ...mem,
-      content: editingContent.trim(),
-      category: editingCategory,
-      emotionalWeight: editingWeight,
-    })
-    setEditingId(null)
+  const saveEdit = async (mem: MemoryRecord) => {
+    const clean = editingContent.trim()
+    if (!clean || isSavingEdit) return
+
+    setIsSavingEdit(true)
+    setEditErrorState(null)
+    try {
+      await onUpdateMemory(mem.id, {
+        category: editingCategory,
+        content: clean,
+        pinned: mem.pinned,
+        emotionalWeight: editingWeight,
+        revision: mem.revision,
+      })
+      setEditingId(null)
+      setEditingScope(null)
+    } catch (error: unknown) {
+      // Preserve draft on failure or 409 conflict
+      setEditErrorState({
+        scope: scopeKey,
+        message: error instanceof Error ? error.message : 'Unable to update memory.',
+      })
+    } finally {
+      setIsSavingEdit(false)
+    }
   }
+
+  const handleTogglePin = async (mem: MemoryRecord) => {
+    if (pinBusyId) return
+    setPinBusyId(mem.id)
+    try {
+      await onTogglePinMemory(mem.id, {
+        pinned: !mem.pinned,
+        revision: mem.revision,
+      })
+    } finally {
+      setPinBusyId(null)
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!memoryPendingDelete || isDeletingMemory) return
+    setIsDeletingMemory(true)
+    setDeleteError(null)
+    try {
+      await onDeleteMemory(memoryPendingDelete.id)
+      if (editingId === memoryPendingDelete.id) {
+        setEditingId(null)
+      }
+      setMemoryPendingDelete(null)
+    } catch (error: unknown) {
+      setDeleteError(error instanceof Error ? error.message : 'Unable to delete memory.')
+    } finally {
+      setIsDeletingMemory(false)
+    }
+  }
+
+  const handleCopyStarter = async () => {
+    if (!starterStoryPreview || starterStoryPreview.memories.length === 0 || isCopyingStarter) return
+    setIsCopyingStarter(true)
+    setStarterActionErrorState(null)
+    try {
+      await onCopyStarterMemories(starterStoryPreview.memories)
+    } catch (error: unknown) {
+      setStarterActionErrorState({
+        scope: scopeKey,
+        message: error instanceof Error ? error.message : 'Unable to copy starter memories.',
+      })
+    } finally {
+      setIsCopyingStarter(false)
+    }
+  }
+
+  const handleStartNewThread = async (includeStarterMemories: boolean) => {
+    if (isStartingConversation) return
+    setIsStartingConversation(true)
+    setStarterActionErrorState(null)
+    try {
+      await onStartConversationWithOptions({ includeStarterMemories })
+    } catch (error: unknown) {
+      setStarterActionErrorState({
+        scope: scopeKey,
+        message: error instanceof Error ? error.message : 'Unable to start conversation.',
+      })
+    } finally {
+      setIsStartingConversation(false)
+    }
+  }
+
+  const starterMemories = starterStoryPreview?.memories ?? []
 
   return (
     <section
@@ -115,13 +300,35 @@ export function MemoryVaultSection({
             </div>
 
             <h2 className="type-display text-[#fce1e3]">
-              What {activeCharacter.name.split(' ')[0]} never forgets.
+              What {firstName} never forgets.
             </h2>
 
-            <p className="type-body mt-[24px] text-[#fce1e3]/90">
-              Every whispered promise, boundary, and late-night confession is preserved in{' '}
-              {activeCharacter.name}&apos;s long-term context. Inspect, rewrite, pin, or burn
-              any memory below—she will immediately carry these truths into your next letter.
+            {/* Active Conversation Title Callout (CR-015) */}
+            <div className="mt-[20px] flex flex-wrap items-center gap-[12px]">
+              {activeConversation ? (
+                <span className="rounded-[300px] border border-[#fce1e3]/35 bg-[#fce1e3]/12 px-[20px] py-[6px] text-[18px] font-bold text-[#fce1e3]">
+                  Active Conversation: {activeConversation.title}
+                </span>
+              ) : (
+                <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#fce1e3]/8 px-[20px] py-[6px] text-[18px] font-bold text-[#fce1e3]/85">
+                  No active conversation yet for {firstName}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={onOpenHistoryDrawer}
+                className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#db404f]/60 px-[18px] py-[6px] text-[18px] font-bold text-[#fce1e3] transition-colors hover:bg-[#db404f] hover:text-[#ffffff]"
+              >
+                <History className="h-[17px] w-[17px]" />
+                <span>Manage Conversations</span>
+              </button>
+            </div>
+
+            <p className="type-body mt-[20px] text-[#fce1e3]/90">
+              Memories belong strictly to this conversation. Inspect, edit, pin, or burn any
+              truth below—{firstName} carries only this conversation&apos;s approved memories into
+              her next reply.
             </p>
           </div>
 
@@ -129,7 +336,7 @@ export function MemoryVaultSection({
           <div className="flex flex-wrap items-baseline gap-[40px]">
             <div>
               <span className="type-numeral-outlier text-[#db404f]">
-                {String(activeCharacter.memories.length).padStart(2, '0')}
+                {String(memories.length).padStart(2, '0')}
               </span>
               <p className="type-body font-bold text-[#fce1e3]">
                 Inscribed Memories ({pinnedCount} Indelible)
@@ -147,8 +354,125 @@ export function MemoryVaultSection({
           </div>
         </div>
 
+        {memoryError && (
+          <div
+            role="alert"
+            className="mt-[28px] flex items-center gap-[10px] rounded-[28px] border border-[#db404f] bg-[#db404f]/20 px-[24px] py-[14px] text-[18px] font-semibold text-[#fce1e3]"
+          >
+            <AlertCircle className="h-[20px] w-[20px] shrink-0" />
+            <span>{memoryError}</span>
+          </div>
+        )}
+
+        {/* Fictional Starter Context Preview & Copy Bar (for new or seed conversations) */}
+        {starterMemories.length > 0 && (
+          <div className="plasmamorphic-midnight-vessel mt-[40px] rounded-[36px] p-[24px] md:p-[32px]">
+            <div className="flex flex-wrap items-center justify-between gap-[16px]">
+              <div>
+                <span className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/25 bg-[#fce1e3]/10 px-[14px] py-[4px] text-[15px] font-bold text-[#fce1e3]">
+                  <BookOpen className="h-[15px] w-[15px] text-[#db404f]" />
+                  <span>{starterStoryPreview?.label || 'Fictional starter context'}</span>
+                </span>
+                <p className="type-body mt-[10px] text-[#fce1e3]/90">
+                  New conversations start as a clean slate by default. You can preview{' '}
+                  {firstName}&apos;s {starterMemories.length} fictional starter memories or copy
+                  them explicitly.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-[12px]">
+                <button
+                  type="button"
+                  aria-expanded={showStarterPreview}
+                  onClick={() => setShowStarterPreview((prev) => !prev)}
+                  className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/35 px-[20px] py-[8px] text-[18px] font-bold text-[#fce1e3] transition-colors hover:border-[#db404f]"
+                >
+                  <span>{showStarterPreview ? 'Hide Preview' : 'Preview Starter Context'}</span>
+                  {showStarterPreview ? (
+                    <ChevronUp className="h-[18px] w-[18px]" />
+                  ) : (
+                    <ChevronDown className="h-[18px] w-[18px]" />
+                  )}
+                </button>
+
+                {activeConversation ? (
+                  <button
+                    type="button"
+                    disabled={isCopyingStarter}
+                    onClick={() => void handleCopyStarter()}
+                    className="pill-button-coral disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <CopyPlus className="h-[18px] w-[18px]" />
+                    <span>
+                      {isCopyingStarter
+                        ? 'Copying…'
+                        : 'Copy Starter Memories to This Thread'}
+                    </span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isStartingConversation}
+                      onClick={() => void handleStartNewThread(false)}
+                      className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/40 px-[20px] py-[8px] text-[18px] font-bold text-[#fce1e3] hover:bg-[#fce1e3] hover:text-[#0e1736] disabled:opacity-60"
+                    >
+                      <span>Start Fresh Thread</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isStartingConversation}
+                      onClick={() => void handleStartNewThread(true)}
+                      className="pill-button-coral disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <CopyPlus className="h-[18px] w-[18px]" />
+                      <span>
+                        {isStartingConversation
+                          ? 'Starting…'
+                          : 'Start Thread with Starter Context'}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {starterActionError && (
+              <div
+                role="alert"
+                className="mt-[14px] rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[18px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+              >
+                {starterActionError}
+              </div>
+            )}
+
+            {showStarterPreview && (
+              <ul className="mt-[20px] grid grid-cols-1 gap-[14px] md:grid-cols-2">
+                {starterMemories.map((item, idx) => (
+                  <li
+                    key={`${item.category}-${idx}`}
+                    className="rounded-[24px] border border-[#fce1e3]/20 bg-[#fce1e3]/8 p-[18px]"
+                  >
+                    <div className="flex items-center justify-between gap-[10px]">
+                      <span className="rounded-[300px] bg-[#db404f] px-[12px] py-[2px] text-[15px] font-bold text-[#ffffff]">
+                        {item.category}
+                      </span>
+                      <span className="text-[15px] font-semibold text-[#fce1e3]/80">
+                        {item.pinned ? 'Pinned · ' : ''}Resonance {item.emotionalWeight}%
+                      </span>
+                    </div>
+                    <p className="mt-[10px] font-prose-clarkson italic text-[17px] leading-[1.55] text-[#fce1e3]">
+                      &ldquo;{item.content}&rdquo;
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
         {/* Category Filter Pills */}
-        <div className="mt-[58px] flex flex-wrap items-center gap-[11px]">
+        <div className="mt-[48px] flex flex-wrap items-center gap-[11px]">
           {(['All', ...MEMORY_CATEGORIES] as const).map((cat) => {
             const active = selectedCategory === cat
             return (
@@ -172,8 +496,8 @@ export function MemoryVaultSection({
         <div className="mt-[48px] grid grid-cols-1 gap-[48px] lg:grid-cols-12">
           {/* Left 5 Cols: Inscribe a New Long-Term Memory */}
           <form
-            onSubmit={handleCreateMemory}
-            className="plasmamorphic-midnight-vessel shape-90 flex flex-col justify-between gap-[28px] p-[40px] md:p-[48px] lg:col-span-5"
+            onSubmit={(e) => void handleCreateMemory(e)}
+            className="plasmamorphic-midnight-vessel shape-90 flex flex-col justify-between gap-[28px] p-[28px] md:p-[48px] lg:col-span-5"
           >
             <div className="flex flex-col gap-[20px]">
               <div className="flex items-center justify-between">
@@ -184,26 +508,19 @@ export function MemoryVaultSection({
               </div>
 
               <p className="type-body text-[#fce1e3]/85">
-                Plant a shared history, a secret nickname, or a private desire directly into{' '}
-                {activeCharacter.name.split(' ')[0]}&apos;s permanent recollection.
+                {activeConversation
+                  ? `Plant a shared history, secret nickname, or private desire into "${activeConversation.title}".`
+                  : `Start or select a conversation with ${firstName} to inscribe memories.`}
               </p>
 
-              <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
-                  Memory Category
-                </span>
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value as MemoryCategory)}
-                  className="rounded-[300px] border border-[#fce1e3]/30 bg-[#0e1736] px-[24px] py-[11px] text-[18px] font-bold text-[#fce1e3] outline-none focus:border-[#db404f]"
-                >
-                  {MEMORY_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <BlushSelect
+                label="Memory Category"
+                variant="midnight"
+                value={newCategory}
+                options={MEMORY_CATEGORY_OPTIONS}
+                onChange={(val) => setNewCategory(val)}
+                disabled={!activeConversation || isCreatingMemory}
+              />
 
               <label className="flex flex-col gap-[8px]">
                 <span className="type-body font-bold text-[#db404f]">
@@ -212,9 +529,11 @@ export function MemoryVaultSection({
                 <textarea
                   rows={4}
                   value={newContent}
+                  maxLength={6000}
+                  disabled={!activeConversation || isCreatingMemory}
                   onChange={(e) => setNewContent(e.target.value)}
-                  placeholder={`e.g. She knows that whenever you call her "${activeCharacter.name.split(' ')[0]}, mon coeur," she loses all composure...`}
-                  className="rounded-[40px] border border-[#fce1e3]/30 bg-[#0e1736]/80 p-[24px] font-prose-clarkson text-[18px] text-[#fce1e3] placeholder:text-[#fce1e3]/45 outline-none focus:border-[#db404f]"
+                  placeholder={`e.g. She knows that whenever you call her "${firstName}, mon coeur," she loses all composure...`}
+                  className="no-scrollbar rounded-[40px] border border-[#fce1e3]/30 bg-[#0e1736]/80 p-[24px] font-prose-clarkson text-[18px] text-[#fce1e3] placeholder:text-[#fce1e3]/45 outline-none focus:border-[#db404f] disabled:opacity-55"
                 />
               </label>
 
@@ -226,8 +545,9 @@ export function MemoryVaultSection({
                 <input
                   id="memory-weight-slider"
                   type="range"
-                  min={20}
+                  min={1}
                   max={100}
+                  disabled={!activeConversation || isCreatingMemory}
                   value={newWeight}
                   onChange={(e) => setNewWeight(Number(e.target.value))}
                   className="coral-range"
@@ -238,38 +558,82 @@ export function MemoryVaultSection({
                 <input
                   type="checkbox"
                   checked={newPinned}
+                  disabled={!activeConversation || isCreatingMemory}
                   onChange={(e) => setNewPinned(e.target.checked)}
                   className="h-[20px] w-[20px] accent-[#db404f]"
                 />
                 <span>Pin as Indelible Core Context (Never Evicted)</span>
               </label>
+
+              {createError && (
+                <div
+                  role="alert"
+                  className="rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+                >
+                  {createError}
+                </div>
+              )}
             </div>
 
-            <button type="submit" className="pill-button-coral w-full">
+            <button
+              type="submit"
+              disabled={!activeConversation || isCreatingMemory || !newContent.trim()}
+              className="pill-button-coral w-full disabled:cursor-not-allowed disabled:opacity-55"
+            >
               <Plus className="h-[18px] w-[18px]" />
-              <span>Seal Memory into Her Ledger</span>
+              <span>{isCreatingMemory ? 'Sealing Memory…' : 'Seal Memory into Ledger'}</span>
             </button>
           </form>
 
           {/* Right 7 Cols: Interactive List of Stored Memories */}
           <div className="flex flex-col gap-[28px] lg:col-span-7">
-            {filteredMemories.length === 0 ? (
-              <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[58px] text-center">
+            {!activeConversation ? (
+              <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[40px] text-center md:p-[58px]">
+                <p className="type-heading-sm text-[#fce1e3]">
+                  Begin a conversation to unlock this ledger.
+                </p>
+                <p className="type-body mt-[11px] max-w-[460px] text-[#fce1e3]/80">
+                  Each thread with {activeCharacter.name} keeps its own private memory vault so
+                  stories never bleed into one another.
+                </p>
+                <div className="mt-[24px] flex flex-wrap justify-center gap-[12px]">
+                  <button
+                    type="button"
+                    disabled={isStartingConversation}
+                    onClick={() => void handleStartNewThread(false)}
+                    className="pill-button-coral disabled:opacity-60"
+                  >
+                    <Feather className="h-[18px] w-[18px]" />
+                    <span>
+                      {isStartingConversation ? 'Opening…' : `Start Fresh Conversation`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            ) : isLoadingMemories ? (
+              <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[48px] text-center">
+                <p className="type-body text-[#fce1e3]/85">
+                  Loading memories for {activeConversation.title}…
+                </p>
+              </div>
+            ) : filteredMemories.length === 0 ? (
+              <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[40px] text-center md:p-[58px]">
                 <p className="type-heading-sm text-[#fce1e3]">
                   No memories in this category yet.
                 </p>
                 <p className="type-body mt-[11px] max-w-[460px] text-[#fce1e3]/80">
-                  Inscribe a new memory on the left or unseal a conversation with{' '}
-                  {activeCharacter.name} to form new shared moments.
+                  Inscribe a new memory on the left, request on-demand suggestions below, or open{' '}
+                  {activeCharacter.name}&apos;s correspondence chamber.
                 </p>
               </div>
             ) : (
               filteredMemories.map((mem, index) => {
-                const isEditing = editingId === mem.id
+                const isEditing = activeEditingId === mem.id
+                const isPinBusy = pinBusyId === mem.id
                 return (
                   <article
                     key={mem.id}
-                    className="plasmamorphic-midnight-vessel rounded-[48px] p-[36px] md:p-[40px] transition-all"
+                    className="plasmamorphic-midnight-vessel rounded-[48px] p-[28px] transition-all md:p-[40px]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-[11px]">
                       <div className="flex flex-wrap items-center gap-[11px]">
@@ -279,8 +643,11 @@ export function MemoryVaultSection({
                         <span className="rounded-[300px] bg-[#db404f] px-[18px] py-[4px] text-[18px] font-bold text-[#ffffff]">
                           {mem.category}
                         </span>
+                        <span className="rounded-[300px] border border-[#fce1e3]/25 px-[12px] py-[2px] text-[15px] font-semibold text-[#fce1e3]/80">
+                          {mem.source === 'story' ? 'Starter' : 'Manual'}
+                        </span>
                         <span className="type-body text-[#fce1e3]/75">
-                          {mem.timestamp}
+                          {formatMemoryDate(mem.updatedAt || mem.createdAt)}
                         </span>
                       </div>
 
@@ -288,13 +655,14 @@ export function MemoryVaultSection({
                       <div className="flex items-center gap-[11px]">
                         <button
                           type="button"
-                          onClick={() => onTogglePinMemory(mem.id)}
+                          disabled={isPinBusy}
+                          onClick={() => void handleTogglePin(mem)}
                           title={
                             mem.pinned
                               ? 'Pinned as Indelible Core Context'
                               : 'Pin Memory'
                           }
-                          className={`inline-flex items-center gap-[6px] rounded-[300px] px-[15px] py-[6px] text-[18px] font-bold transition-colors ${
+                          className={`inline-flex items-center gap-[6px] rounded-[300px] px-[15px] py-[6px] text-[18px] font-bold transition-colors disabled:opacity-55 ${
                             mem.pinned
                               ? 'bg-[#fce1e3] text-[#0e1736]'
                               : 'border border-[#fce1e3]/30 text-[#fce1e3] hover:border-[#db404f]'
@@ -317,7 +685,10 @@ export function MemoryVaultSection({
 
                         <button
                           type="button"
-                          onClick={() => onDeleteMemory(mem.id)}
+                          onClick={() => {
+                            setDeleteError(null)
+                            setMemoryPendingDelete(mem)
+                          }}
                           aria-label="Delete memory"
                           className="rounded-[300px] border border-[#db404f]/50 px-[15px] py-[6px] text-[18px] font-bold text-[#db404f] hover:bg-[#db404f] hover:text-[#ffffff]"
                         >
@@ -329,27 +700,23 @@ export function MemoryVaultSection({
                     {/* Memory Body or Inline Editor */}
                     {isEditing ? (
                       <div className="mt-[24px] flex flex-col gap-[15px]">
-                        <div className="flex flex-wrap gap-[15px]">
-                          <select
+                        <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2">
+                          <BlushSelect
+                            ariaLabel="Edit memory category"
+                            variant="midnight"
                             value={editingCategory}
-                            onChange={(e) =>
-                              setEditingCategory(e.target.value as MemoryCategory)
-                            }
-                            className="rounded-[300px] border border-[#fce1e3]/40 bg-[#0e1736] px-[20px] py-[8px] text-[18px] font-bold text-[#fce1e3]"
-                          >
-                            {MEMORY_CATEGORIES.map((c) => (
-                              <option key={c} value={c}>
-                                {c}
-                              </option>
-                            ))}
-                          </select>
+                            options={MEMORY_CATEGORY_OPTIONS}
+                            onChange={(val) => setEditingCategory(val)}
+                            disabled={isSavingEdit}
+                          />
 
                           <div className="flex items-center gap-[11px] text-[18px] font-bold text-[#fce1e3]">
                             <span>Weight: {editingWeight}%</span>
                             <input
                               type="range"
-                              min={20}
+                              min={1}
                               max={100}
+                              disabled={isSavingEdit}
                               value={editingWeight}
                               onChange={(e) => setEditingWeight(Number(e.target.value))}
                               className="coral-range w-[140px]"
@@ -360,23 +727,40 @@ export function MemoryVaultSection({
                         <textarea
                           rows={3}
                           value={editingContent}
+                          maxLength={6000}
+                          disabled={isSavingEdit}
                           onChange={(e) => setEditingContent(e.target.value)}
-                          className="rounded-[32px] border border-[#db404f] bg-[#0e1736] p-[20px] font-prose-clarkson text-[18px] text-[#fce1e3] outline-none"
+                          className="no-scrollbar rounded-[32px] border border-[#db404f] bg-[#0e1736] p-[20px] font-prose-clarkson text-[18px] text-[#fce1e3] outline-none"
                         />
 
-                        <div className="flex items-center gap-[11px]">
+                        {editError && (
+                          <div
+                            role="alert"
+                            className="rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+                          >
+                            {editError}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-[11px]">
                           <button
                             type="button"
-                            onClick={() => saveEdit(mem)}
-                            className="pill-button-coral"
+                            disabled={isSavingEdit || !editingContent.trim()}
+                            onClick={() => void saveEdit(mem)}
+                            className="pill-button-coral disabled:cursor-not-allowed disabled:opacity-55"
                           >
                             <Check className="h-[18px] w-[18px]" />
-                            <span>Save Inscription</span>
+                            <span>{isSavingEdit ? 'Saving…' : 'Save Inscription'}</span>
                           </button>
                           <button
                             type="button"
-                            onClick={() => setEditingId(null)}
-                            className="rounded-[300px] border border-[#fce1e3]/40 px-[24px] py-[8px] text-[18px] font-bold text-[#fce1e3]"
+                            disabled={isSavingEdit}
+                            onClick={() => {
+                              setEditingId(null)
+                              setEditingScope(null)
+                              setEditErrorState(null)
+                            }}
+                            className="rounded-[300px] border border-[#fce1e3]/40 px-[24px] py-[8px] text-[18px] font-bold text-[#fce1e3] disabled:opacity-55"
                           >
                             Cancel
                           </button>
@@ -405,11 +789,26 @@ export function MemoryVaultSection({
               })
             )}
 
+            {/* On-Demand AI Memory Suggestions Panel */}
+            {activeConversation && (
+              <MemorySuggestionsPanel
+                conversationTitle={activeConversation.title}
+                suggestions={suggestions}
+                isGenerating={isGeneratingSuggestions}
+                errorMessage={suggestionsError}
+                onRequestSuggestions={() => void onRequestSuggestions()}
+                onApprove={(suggestionId) => void onApproveSuggestion(suggestionId)}
+                onReject={(suggestionId) => void onRejectSuggestion(suggestionId)}
+                busySuggestionId={busySuggestionId}
+              />
+            )}
+
             {/* CTA to Test Memories Live in Correspondence */}
             <div className="mt-[15px] flex flex-wrap items-center justify-between gap-[15px] pt-[15px]">
               <p className="type-body text-[#fce1e3]/85">
-                All {activeCharacter.memories.length} memories are actively bound to{' '}
-                {activeCharacter.name}&apos;s voice.
+                {activeConversation
+                  ? `${memories.length} approved ${memories.length === 1 ? 'memory is' : 'memories are'} bound to "${activeConversation.title}".`
+                  : `Open the chamber to begin a new conversation with ${activeCharacter.name}.`}
               </p>
               <button
                 type="button"
@@ -423,6 +822,32 @@ export function MemoryVaultSection({
           </div>
         </div>
       </div>
+
+      {/* Confirmed Memory Deletion Dialog (CR-031) */}
+      <ConfirmDeleteDialog
+        isOpen={memoryPendingDelete !== null}
+        title="Burn inscribed memory?"
+        description={`Are you sure you want to permanently remove this memory from "${activeConversation?.title ?? 'this conversation'}"?`}
+        affectedItems={
+          memoryPendingDelete
+            ? [
+                `Category: ${memoryPendingDelete.category} (Resonance ${memoryPendingDelete.emotionalWeight}%)`,
+                `Excerpt: "${memoryPendingDelete.content.slice(0, 140)}${memoryPendingDelete.content.length > 140 ? '…' : ''}"`,
+              ]
+            : []
+        }
+        retentionNote="Removed memories are immediately excluded from future AI replies and cannot be restored."
+        confirmLabel="Burn Memory"
+        isDeleting={isDeletingMemory}
+        errorMessage={deleteError}
+        onCancel={() => {
+          if (!isDeletingMemory) {
+            setMemoryPendingDelete(null)
+            setDeleteError(null)
+          }
+        }}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </section>
   )
 }

@@ -1,43 +1,31 @@
 ---
 name: Feature Request
-about: Suggest an idea for this project
+about: Propose a user outcome and its acceptance criteria
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''
-
 ---
 
-## Description
-Is your feature request related to a problem? Please describe.
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## User outcome
 
-## Proposed Solution
-Describe the solution you'd like.
-A clear and concise description of what you want to happen.
+What should someone be able to do, and why does it matter?
 
-## Alternative Solutions
-Describe any alternative solutions or features you've considered.
+## Relationship to the agreed release
 
-## Use Cases
-Describe the use cases for this feature.
-- Use case 1
-- Use case 2
-- Use case 3
+- Related phase or ledger task ID, if known:
+- Is this already covered by the project plan?
+- Does it change the approved scope, visual identity, privacy, costs, or installation model?
 
-## Benefits
-What are the benefits of this feature?
-- Benefit 1
-- Benefit 2
-- Benefit 3
+## Acceptance criteria
 
-## Implementation Details
-If you have ideas on how to implement this, describe them here.
+Describe observable success and relevant empty, failed, or forbidden behavior.
 
-## Additional Context
-Add any other relevant context about the feature request here.
+## Tradeoffs and constraints
 
-## Checklist
-- [ ] I have searched for similar feature requests
-- [ ] This feature is not already implemented
-- [ ] This feature aligns with project goals
-- [ ] I have provided clear use cases
+Explain material consequences, alternatives considered, and information still needed. Do not include secrets or private records.
+
+## Tracking
+
+Maintainers: record any agreed plan change and add a task with dependencies and acceptance criteria before implementation. A request is not evidence of approval or completion.
+
+Repository references: [working instructions](../../AGENTS.md), [project plan](../../PROJECT_PLAN.md), [task ledger](../../TASK_LEDGER.md).

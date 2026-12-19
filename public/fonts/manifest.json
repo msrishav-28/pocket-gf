@@ -1,0 +1,944 @@
+{
+  "source": "Exact WOFF2 assets emitted by the successful pre-change Next.js webpack build under P0-002",
+  "sourceCss": "0caf862309951f89.css",
+  "files": [
+    {
+      "file": "b1fea0d06889a409-s.woff2",
+      "bytes": 10384,
+      "sha256": "6b1b31ad8330f701c3aa4cb9529f06062989fbef3791b04eed835f311786bc6b"
+    },
+    {
+      "file": "43c350648fd14a8b-s.p.woff2",
+      "bytes": 13828,
+      "sha256": "0d291ed441e1396b859b5e936c7361c97fd1553dcdf75f6b8d0c960cfd64102e"
+    },
+    {
+      "file": "9ed764c31fb41908-s.woff2",
+      "bytes": 10224,
+      "sha256": "57e54eec1c02976fff3eaeaca17550a6f5a8f9833c45a09d3437be3645992ff1"
+    },
+    {
+      "file": "98eeb2e184c418f7-s.p.woff2",
+      "bytes": 13516,
+      "sha256": "8c16f55bf28d206baece0de0eb8816f723d757b054b86ef08542e8ceaf5a746e"
+    },
+    {
+      "file": "cf4c3d81b8a5f424-s.woff2",
+      "bytes": 10492,
+      "sha256": "c3ecca39cf0091481eb1bcfae136f80b85c37c5485c1c2c770232ee8275d9ec7"
+    },
+    {
+      "file": "ef82272427080bd9-s.p.woff2",
+      "bytes": 14188,
+      "sha256": "8ca3006e9bfbb2d180032815390f32d204aa8f6017c4d520bed468790d7baa4e"
+    },
+    {
+      "file": "7f0240321a3eff5d-s.woff2",
+      "bytes": 9208,
+      "sha256": "353053c80707165525b3ea16e44d525f1feeb7e826331ef399aadb6c809497a5"
+    },
+    {
+      "file": "2e26256c9954d9e9-s.p.woff2",
+      "bytes": 11948,
+      "sha256": "d764f196b620e2c4f99f75b4af4dbbf3b7f2b3e67cc01a982cde1a4b45f26d09"
+    },
+    {
+      "file": "02029e1e8c4aae19-s.woff2",
+      "bytes": 9104,
+      "sha256": "e68dbadf726198d69f797cf022a1b8fe838e4ecf4a8d31198168bcece672375f"
+    },
+    {
+      "file": "4e015ec2e492d98a-s.p.woff2",
+      "bytes": 11772,
+      "sha256": "829a6bb3e652c5e239437ff403d823e3e2507d85b546c2e410007809429175d9"
+    },
+    {
+      "file": "8a5a4feae1b8e924-s.woff2",
+      "bytes": 9464,
+      "sha256": "d8514faa75e1336d1dd444d99ad1ae10f0992844b9e288b586d7b64108112230"
+    },
+    {
+      "file": "a843f7d47ad56376-s.p.woff2",
+      "bytes": 12116,
+      "sha256": "56b76a78492774a57d0a3004210c7dbec6cf764dc8948b8096c75db7f2b8d318"
+    },
+    {
+      "file": "3100a8542a3f85a9-s.woff2",
+      "bytes": 22884,
+      "sha256": "40fed8ac41292fbfc490cb66354717328c077bfaa456de92481f6881606e6bed"
+    },
+    {
+      "file": "9aba033e3e6a5e00-s.woff2",
+      "bytes": 17340,
+      "sha256": "690be14cdf1cd31971049731f64b1cac954bfc27b943989b765baa5e748132dd"
+    },
+    {
+      "file": "6fd65d4810b2abff-s.woff2",
+      "bytes": 11532,
+      "sha256": "60a5f3ea811b6f80a993a64904854d8f8d779da39731101939efcee38f7ae31d"
+    },
+    {
+      "file": "540288c96e294bf4-s.woff2",
+      "bytes": 30372,
+      "sha256": "09721a1353c30adc977de1f7aa619788e7bd185e599d4988dbee8bd644a6ff1b"
+    },
+    {
+      "file": "f88638ee8cb7eeb2-s.p.woff2",
+      "bytes": 32924,
+      "sha256": "bd5645075f4726964b723cf66fabe0087fb785ee5d6b002beba89e7a802c4646"
+    },
+    {
+      "file": "aa1b27f9e325731f-s.woff2",
+      "bytes": 21708,
+      "sha256": "75aa065e44a7cce68028f92a3060a3118aed66039c32ea3a513d56f6695788ec"
+    },
+    {
+      "file": "c126d80dc21dff90-s.woff2",
+      "bytes": 16408,
+      "sha256": "9e1158cec6ca181cd36f97a820a57a46afd8aeedbb75f022716a6e69ee34ec1d"
+    },
+    {
+      "file": "e850464f9dfbb75b-s.woff2",
+      "bytes": 10340,
+      "sha256": "1b991b83028cf4a39319d76efca132e53fb8bc2b24564172fa1593c8e9e16fe5"
+    },
+    {
+      "file": "357067f10075d686-s.woff2",
+      "bytes": 27880,
+      "sha256": "2e164aa29c01fb0886b5b97cb392f24a400c17eab75a064272c2c5efe2b01e38"
+    },
+    {
+      "file": "68180864d7f93f02-s.p.woff2",
+      "bytes": 30948,
+      "sha256": "39184f4d011106f5bfbe3813d3a8c3673663f04a45a9c9f55b1ed15f4d5b1cc9"
+    },
+    {
+      "file": "05a58683eb2ffca7-s.woff2",
+      "bytes": 27316,
+      "sha256": "ca80630d7ba2c4d56f6ec30bb18c81efe40edc73a6b50c49fd5478930c5027ec"
+    },
+    {
+      "file": "c80eef6a0c97798e-s.woff2",
+      "bytes": 22900,
+      "sha256": "2bc6e7fc39e8daceb443cdeff292d0583baf1a1448b58f00e5af45e0f1d9a1f6"
+    },
+    {
+      "file": "d2f466e69dd54845-s.woff2",
+      "bytes": 31408,
+      "sha256": "8d920db0d8c74908a280d6efaf2f420abb04465248e19ceba774f952da865e55"
+    },
+    {
+      "file": "99bbede094da1c3f-s.woff2",
+      "bytes": 18860,
+      "sha256": "e5eb1d4b136ecfdc29517f61148d32633dbf85f15a42b1e49d3b560c94db6668"
+    },
+    {
+      "file": "714ad00c3d008517-s.woff2",
+      "bytes": 9280,
+      "sha256": "d9ecb5d18c451290be1d70eca1cb2d90f8fd013c7a3a416c2002551d614ea80d"
+    },
+    {
+      "file": "4f19a67e08e18f3c-s.woff2",
+      "bytes": 21120,
+      "sha256": "9568adfab37a5b030e75c6651f833406bf541ff7621ea8c6059249b39edb258c"
+    },
+    {
+      "file": "110cbef534704ef8-s.p.woff2",
+      "bytes": 40648,
+      "sha256": "3d536d49566e82a7905c8b0096758005f6616029ac08528d1f4789c1100dff6a"
+    },
+    {
+      "file": "03b436aa846269de-s.woff2",
+      "bytes": 23588,
+      "sha256": "d0d358cfccfcf0e30607d8a0dc7ace0809087f338d7f1f34a2447de0daaac375"
+    },
+    {
+      "file": "0086f8992871c45b-s.woff2",
+      "bytes": 21252,
+      "sha256": "66e1b8c7c49c283589ec901674bff3688ba36320cad4c29ee9ccf4d03a3a2820"
+    },
+    {
+      "file": "ab00a911ac2adf48-s.woff2",
+      "bytes": 29236,
+      "sha256": "8fd95cb66c53d5f263707bab5364437456ffc2d5bb780e7ace86cd56d581823e"
+    },
+    {
+      "file": "36008747766f78c6-s.woff2",
+      "bytes": 17280,
+      "sha256": "367df5ed02b082e3fad9615c54f56aa2b5388331257acb22be60c7c0a608e647"
+    },
+    {
+      "file": "6d38f9d4e0f4772b-s.woff2",
+      "bytes": 8908,
+      "sha256": "a9149daf82ca5fef1c12bdee492749f493c2e2e431376a72fb9f035e67064573"
+    },
+    {
+      "file": "08aedeceaf1dcd57-s.woff2",
+      "bytes": 20176,
+      "sha256": "55606fbc76dc232c5beb8ef584d7b4f7f76e31a9f27877112e75484356462781"
+    },
+    {
+      "file": "5c0c2bcbaa4149ca-s.p.woff2",
+      "bytes": 37792,
+      "sha256": "6b102ab35aa1f2b315788bb4853434ed1e52137603bf7a3da71a682276748d45"
+    }
+  ],
+  "faces": [
+    {
+      "file": "b1fea0d06889a409-s.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 10384,
+      "sha256": "6b1b31ad8330f701c3aa4cb9529f06062989fbef3791b04eed835f311786bc6b"
+    },
+    {
+      "file": "43c350648fd14a8b-s.p.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 13828,
+      "sha256": "0d291ed441e1396b859b5e936c7361c97fd1553dcdf75f6b8d0c960cfd64102e"
+    },
+    {
+      "file": "9ed764c31fb41908-s.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "800",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 10224,
+      "sha256": "57e54eec1c02976fff3eaeaca17550a6f5a8f9833c45a09d3437be3645992ff1"
+    },
+    {
+      "file": "98eeb2e184c418f7-s.p.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "800",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 13516,
+      "sha256": "8c16f55bf28d206baece0de0eb8816f723d757b054b86ef08542e8ceaf5a746e"
+    },
+    {
+      "file": "cf4c3d81b8a5f424-s.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "900",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 10492,
+      "sha256": "c3ecca39cf0091481eb1bcfae136f80b85c37c5485c1c2c770232ee8275d9ec7"
+    },
+    {
+      "file": "ef82272427080bd9-s.p.woff2",
+      "family": "Sansita",
+      "style": "italic",
+      "weight": "900",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 14188,
+      "sha256": "8ca3006e9bfbb2d180032815390f32d204aa8f6017c4d520bed468790d7baa4e"
+    },
+    {
+      "file": "7f0240321a3eff5d-s.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 9208,
+      "sha256": "353053c80707165525b3ea16e44d525f1feeb7e826331ef399aadb6c809497a5"
+    },
+    {
+      "file": "2e26256c9954d9e9-s.p.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 11948,
+      "sha256": "d764f196b620e2c4f99f75b4af4dbbf3b7f2b3e67cc01a982cde1a4b45f26d09"
+    },
+    {
+      "file": "02029e1e8c4aae19-s.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "800",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 9104,
+      "sha256": "e68dbadf726198d69f797cf022a1b8fe838e4ecf4a8d31198168bcece672375f"
+    },
+    {
+      "file": "4e015ec2e492d98a-s.p.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "800",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 11772,
+      "sha256": "829a6bb3e652c5e239437ff403d823e3e2507d85b546c2e410007809429175d9"
+    },
+    {
+      "file": "8a5a4feae1b8e924-s.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "900",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 9464,
+      "sha256": "d8514faa75e1336d1dd444d99ad1ae10f0992844b9e288b586d7b64108112230"
+    },
+    {
+      "file": "a843f7d47ad56376-s.p.woff2",
+      "family": "Sansita",
+      "style": "normal",
+      "weight": "900",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 12116,
+      "sha256": "56b76a78492774a57d0a3004210c7dbec6cf764dc8948b8096c75db7f2b8d318"
+    },
+    {
+      "file": "3100a8542a3f85a9-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 22884,
+      "sha256": "40fed8ac41292fbfc490cb66354717328c077bfaa456de92481f6881606e6bed"
+    },
+    {
+      "file": "9aba033e3e6a5e00-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 17340,
+      "sha256": "690be14cdf1cd31971049731f64b1cac954bfc27b943989b765baa5e748132dd"
+    },
+    {
+      "file": "6fd65d4810b2abff-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 11532,
+      "sha256": "60a5f3ea811b6f80a993a64904854d8f8d779da39731101939efcee38f7ae31d"
+    },
+    {
+      "file": "540288c96e294bf4-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 30372,
+      "sha256": "09721a1353c30adc977de1f7aa619788e7bd185e599d4988dbee8bd644a6ff1b"
+    },
+    {
+      "file": "f88638ee8cb7eeb2-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 32924,
+      "sha256": "bd5645075f4726964b723cf66fabe0087fb785ee5d6b002beba89e7a802c4646"
+    },
+    {
+      "file": "3100a8542a3f85a9-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 22884,
+      "sha256": "40fed8ac41292fbfc490cb66354717328c077bfaa456de92481f6881606e6bed"
+    },
+    {
+      "file": "9aba033e3e6a5e00-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 17340,
+      "sha256": "690be14cdf1cd31971049731f64b1cac954bfc27b943989b765baa5e748132dd"
+    },
+    {
+      "file": "6fd65d4810b2abff-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 11532,
+      "sha256": "60a5f3ea811b6f80a993a64904854d8f8d779da39731101939efcee38f7ae31d"
+    },
+    {
+      "file": "540288c96e294bf4-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 30372,
+      "sha256": "09721a1353c30adc977de1f7aa619788e7bd185e599d4988dbee8bd644a6ff1b"
+    },
+    {
+      "file": "f88638ee8cb7eeb2-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 32924,
+      "sha256": "bd5645075f4726964b723cf66fabe0087fb785ee5d6b002beba89e7a802c4646"
+    },
+    {
+      "file": "3100a8542a3f85a9-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 22884,
+      "sha256": "40fed8ac41292fbfc490cb66354717328c077bfaa456de92481f6881606e6bed"
+    },
+    {
+      "file": "9aba033e3e6a5e00-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 17340,
+      "sha256": "690be14cdf1cd31971049731f64b1cac954bfc27b943989b765baa5e748132dd"
+    },
+    {
+      "file": "6fd65d4810b2abff-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 11532,
+      "sha256": "60a5f3ea811b6f80a993a64904854d8f8d779da39731101939efcee38f7ae31d"
+    },
+    {
+      "file": "540288c96e294bf4-s.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 30372,
+      "sha256": "09721a1353c30adc977de1f7aa619788e7bd185e599d4988dbee8bd644a6ff1b"
+    },
+    {
+      "file": "f88638ee8cb7eeb2-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "italic",
+      "weight": "700",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 32924,
+      "sha256": "bd5645075f4726964b723cf66fabe0087fb785ee5d6b002beba89e7a802c4646"
+    },
+    {
+      "file": "aa1b27f9e325731f-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 21708,
+      "sha256": "75aa065e44a7cce68028f92a3060a3118aed66039c32ea3a513d56f6695788ec"
+    },
+    {
+      "file": "c126d80dc21dff90-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 16408,
+      "sha256": "9e1158cec6ca181cd36f97a820a57a46afd8aeedbb75f022716a6e69ee34ec1d"
+    },
+    {
+      "file": "e850464f9dfbb75b-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 10340,
+      "sha256": "1b991b83028cf4a39319d76efca132e53fb8bc2b24564172fa1593c8e9e16fe5"
+    },
+    {
+      "file": "357067f10075d686-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 27880,
+      "sha256": "2e164aa29c01fb0886b5b97cb392f24a400c17eab75a064272c2c5efe2b01e38"
+    },
+    {
+      "file": "68180864d7f93f02-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 30948,
+      "sha256": "39184f4d011106f5bfbe3813d3a8c3673663f04a45a9c9f55b1ed15f4d5b1cc9"
+    },
+    {
+      "file": "aa1b27f9e325731f-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 21708,
+      "sha256": "75aa065e44a7cce68028f92a3060a3118aed66039c32ea3a513d56f6695788ec"
+    },
+    {
+      "file": "c126d80dc21dff90-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 16408,
+      "sha256": "9e1158cec6ca181cd36f97a820a57a46afd8aeedbb75f022716a6e69ee34ec1d"
+    },
+    {
+      "file": "e850464f9dfbb75b-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 10340,
+      "sha256": "1b991b83028cf4a39319d76efca132e53fb8bc2b24564172fa1593c8e9e16fe5"
+    },
+    {
+      "file": "357067f10075d686-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 27880,
+      "sha256": "2e164aa29c01fb0886b5b97cb392f24a400c17eab75a064272c2c5efe2b01e38"
+    },
+    {
+      "file": "68180864d7f93f02-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 30948,
+      "sha256": "39184f4d011106f5bfbe3813d3a8c3673663f04a45a9c9f55b1ed15f4d5b1cc9"
+    },
+    {
+      "file": "aa1b27f9e325731f-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 21708,
+      "sha256": "75aa065e44a7cce68028f92a3060a3118aed66039c32ea3a513d56f6695788ec"
+    },
+    {
+      "file": "c126d80dc21dff90-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 16408,
+      "sha256": "9e1158cec6ca181cd36f97a820a57a46afd8aeedbb75f022716a6e69ee34ec1d"
+    },
+    {
+      "file": "e850464f9dfbb75b-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 10340,
+      "sha256": "1b991b83028cf4a39319d76efca132e53fb8bc2b24564172fa1593c8e9e16fe5"
+    },
+    {
+      "file": "357067f10075d686-s.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 27880,
+      "sha256": "2e164aa29c01fb0886b5b97cb392f24a400c17eab75a064272c2c5efe2b01e38"
+    },
+    {
+      "file": "68180864d7f93f02-s.p.woff2",
+      "family": "Nunito Sans",
+      "style": "normal",
+      "weight": "700",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 30948,
+      "sha256": "39184f4d011106f5bfbe3813d3a8c3673663f04a45a9c9f55b1ed15f4d5b1cc9"
+    },
+    {
+      "file": "05a58683eb2ffca7-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 27316,
+      "sha256": "ca80630d7ba2c4d56f6ec30bb18c81efe40edc73a6b50c49fd5478930c5027ec"
+    },
+    {
+      "file": "c80eef6a0c97798e-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 22900,
+      "sha256": "2bc6e7fc39e8daceb443cdeff292d0583baf1a1448b58f00e5af45e0f1d9a1f6"
+    },
+    {
+      "file": "d2f466e69dd54845-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 31408,
+      "sha256": "8d920db0d8c74908a280d6efaf2f420abb04465248e19ceba774f952da865e55"
+    },
+    {
+      "file": "99bbede094da1c3f-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 18860,
+      "sha256": "e5eb1d4b136ecfdc29517f61148d32633dbf85f15a42b1e49d3b560c94db6668"
+    },
+    {
+      "file": "714ad00c3d008517-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 9280,
+      "sha256": "d9ecb5d18c451290be1d70eca1cb2d90f8fd013c7a3a416c2002551d614ea80d"
+    },
+    {
+      "file": "4f19a67e08e18f3c-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 21120,
+      "sha256": "9568adfab37a5b030e75c6651f833406bf541ff7621ea8c6059249b39edb258c"
+    },
+    {
+      "file": "110cbef534704ef8-s.p.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 40648,
+      "sha256": "3d536d49566e82a7905c8b0096758005f6616029ac08528d1f4789c1100dff6a"
+    },
+    {
+      "file": "05a58683eb2ffca7-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 27316,
+      "sha256": "ca80630d7ba2c4d56f6ec30bb18c81efe40edc73a6b50c49fd5478930c5027ec"
+    },
+    {
+      "file": "c80eef6a0c97798e-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 22900,
+      "sha256": "2bc6e7fc39e8daceb443cdeff292d0583baf1a1448b58f00e5af45e0f1d9a1f6"
+    },
+    {
+      "file": "d2f466e69dd54845-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 31408,
+      "sha256": "8d920db0d8c74908a280d6efaf2f420abb04465248e19ceba774f952da865e55"
+    },
+    {
+      "file": "99bbede094da1c3f-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 18860,
+      "sha256": "e5eb1d4b136ecfdc29517f61148d32633dbf85f15a42b1e49d3b560c94db6668"
+    },
+    {
+      "file": "714ad00c3d008517-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 9280,
+      "sha256": "d9ecb5d18c451290be1d70eca1cb2d90f8fd013c7a3a416c2002551d614ea80d"
+    },
+    {
+      "file": "4f19a67e08e18f3c-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 21120,
+      "sha256": "9568adfab37a5b030e75c6651f833406bf541ff7621ea8c6059249b39edb258c"
+    },
+    {
+      "file": "110cbef534704ef8-s.p.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "500",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 40648,
+      "sha256": "3d536d49566e82a7905c8b0096758005f6616029ac08528d1f4789c1100dff6a"
+    },
+    {
+      "file": "05a58683eb2ffca7-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 27316,
+      "sha256": "ca80630d7ba2c4d56f6ec30bb18c81efe40edc73a6b50c49fd5478930c5027ec"
+    },
+    {
+      "file": "c80eef6a0c97798e-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 22900,
+      "sha256": "2bc6e7fc39e8daceb443cdeff292d0583baf1a1448b58f00e5af45e0f1d9a1f6"
+    },
+    {
+      "file": "d2f466e69dd54845-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 31408,
+      "sha256": "8d920db0d8c74908a280d6efaf2f420abb04465248e19ceba774f952da865e55"
+    },
+    {
+      "file": "99bbede094da1c3f-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 18860,
+      "sha256": "e5eb1d4b136ecfdc29517f61148d32633dbf85f15a42b1e49d3b560c94db6668"
+    },
+    {
+      "file": "714ad00c3d008517-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 9280,
+      "sha256": "d9ecb5d18c451290be1d70eca1cb2d90f8fd013c7a3a416c2002551d614ea80d"
+    },
+    {
+      "file": "4f19a67e08e18f3c-s.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 21120,
+      "sha256": "9568adfab37a5b030e75c6651f833406bf541ff7621ea8c6059249b39edb258c"
+    },
+    {
+      "file": "110cbef534704ef8-s.p.woff2",
+      "family": "Lora",
+      "style": "italic",
+      "weight": "600",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 40648,
+      "sha256": "3d536d49566e82a7905c8b0096758005f6616029ac08528d1f4789c1100dff6a"
+    },
+    {
+      "file": "03b436aa846269de-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 23588,
+      "sha256": "d0d358cfccfcf0e30607d8a0dc7ace0809087f338d7f1f34a2447de0daaac375"
+    },
+    {
+      "file": "0086f8992871c45b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 21252,
+      "sha256": "66e1b8c7c49c283589ec901674bff3688ba36320cad4c29ee9ccf4d03a3a2820"
+    },
+    {
+      "file": "ab00a911ac2adf48-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 29236,
+      "sha256": "8fd95cb66c53d5f263707bab5364437456ffc2d5bb780e7ace86cd56d581823e"
+    },
+    {
+      "file": "36008747766f78c6-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 17280,
+      "sha256": "367df5ed02b082e3fad9615c54f56aa2b5388331257acb22be60c7c0a608e647"
+    },
+    {
+      "file": "6d38f9d4e0f4772b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 8908,
+      "sha256": "a9149daf82ca5fef1c12bdee492749f493c2e2e431376a72fb9f035e67064573"
+    },
+    {
+      "file": "08aedeceaf1dcd57-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 20176,
+      "sha256": "55606fbc76dc232c5beb8ef584d7b4f7f76e31a9f27877112e75484356462781"
+    },
+    {
+      "file": "5c0c2bcbaa4149ca-s.p.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 37792,
+      "sha256": "6b102ab35aa1f2b315788bb4853434ed1e52137603bf7a3da71a682276748d45"
+    },
+    {
+      "file": "03b436aa846269de-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 23588,
+      "sha256": "d0d358cfccfcf0e30607d8a0dc7ace0809087f338d7f1f34a2447de0daaac375"
+    },
+    {
+      "file": "0086f8992871c45b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 21252,
+      "sha256": "66e1b8c7c49c283589ec901674bff3688ba36320cad4c29ee9ccf4d03a3a2820"
+    },
+    {
+      "file": "ab00a911ac2adf48-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 29236,
+      "sha256": "8fd95cb66c53d5f263707bab5364437456ffc2d5bb780e7ace86cd56d581823e"
+    },
+    {
+      "file": "36008747766f78c6-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 17280,
+      "sha256": "367df5ed02b082e3fad9615c54f56aa2b5388331257acb22be60c7c0a608e647"
+    },
+    {
+      "file": "6d38f9d4e0f4772b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 8908,
+      "sha256": "a9149daf82ca5fef1c12bdee492749f493c2e2e431376a72fb9f035e67064573"
+    },
+    {
+      "file": "08aedeceaf1dcd57-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 20176,
+      "sha256": "55606fbc76dc232c5beb8ef584d7b4f7f76e31a9f27877112e75484356462781"
+    },
+    {
+      "file": "5c0c2bcbaa4149ca-s.p.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "500",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 37792,
+      "sha256": "6b102ab35aa1f2b315788bb4853434ed1e52137603bf7a3da71a682276748d45"
+    },
+    {
+      "file": "03b436aa846269de-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0460-052f,u+1c80-1c8a,u+20b4,u+2de0-2dff,u+a640-a69f,u+fe2e-fe2f",
+      "bytes": 23588,
+      "sha256": "d0d358cfccfcf0e30607d8a0dc7ace0809087f338d7f1f34a2447de0daaac375"
+    },
+    {
+      "file": "0086f8992871c45b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0301,u+0400-045f,u+0490-0491,u+04b0-04b1,u+2116",
+      "bytes": 21252,
+      "sha256": "66e1b8c7c49c283589ec901674bff3688ba36320cad4c29ee9ccf4d03a3a2820"
+    },
+    {
+      "file": "ab00a911ac2adf48-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0302-0303,u+0305,u+0307-0308,u+0310,u+0312,u+0315,u+031a,u+0326-0327,u+032c,u+032f-0330,u+0332-0333,u+0338,u+033a,u+0346,u+034d,u+0391-03a1,u+03a3-03a9,u+03b1-03c9,u+03d1,u+03d5-03d6,u+03f0-03f1,u+03f4-03f5,u+2016-2017,u+2034-2038,u+203c,u+2040,u+2043,u+2047,u+2050,u+2057,u+205f,u+2070-2071,u+2074-209f,u+20d0-20dc,u+20e1,u+20e5-20ef,u+2100-2112,u+2114-2115,u+2117-2121,u+2123-214f,u+2190,u+2192,u+2194-21ae,u+21b0-21e5,u+21f1-21f2,u+21f4-2211,u+2213-2214,u+2216-22ff,u+2308-230b,u+2310,u+2319,u+231c-2321,u+2336-237a,u+237c,u+2395,u+239b-23b7,u+23d0,u+23dc-23e1,u+2474-2475,u+25af,u+25b3,u+25b7,u+25bd,u+25c1,u+25ca,u+25cc,u+25fb,u+266d-266f,u+27c0-27ff,u+2900-2aff,u+2b0e-2b11,u+2b30-2b4c,u+2bfe,u+3030,u+ff5b,u+ff5d,u+1d400-1d7ff,u+1ee??",
+      "bytes": 29236,
+      "sha256": "8fd95cb66c53d5f263707bab5364437456ffc2d5bb780e7ace86cd56d581823e"
+    },
+    {
+      "file": "36008747766f78c6-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0001-000c,u+000e-001f,u+007f-009f,u+20dd-20e0,u+20e2-20e4,u+2150-218f,u+2190,u+2192,u+2194-2199,u+21af,u+21e6-21f0,u+21f3,u+2218-2219,u+2299,u+22c4-22c6,u+2300-243f,u+2440-244a,u+2460-24ff,u+25a0-27bf,u+28??,u+2921-2922,u+2981,u+29bf,u+29eb,u+2b??,u+4dc0-4dff,u+fff9-fffb,u+10140-1018e,u+10190-1019c,u+101a0,u+101d0-101fd,u+102e0-102fb,u+10e60-10e7e,u+1d2c0-1d2d3,u+1d2e0-1d37f,u+1f0??,u+1f100-1f1ae,u+1f1e6-1f1ff,u+1f30d-1f30f,u+1f315,u+1f31c,u+1f31e,u+1f320-1f32c,u+1f336,u+1f378,u+1f37d,u+1f382,u+1f393-1f39f,u+1f3a7-1f3a8,u+1f3ac-1f3af,u+1f3c2,u+1f3c4-1f3c6,u+1f3ca-1f3ce,u+1f3d4-1f3e0,u+1f3ed,u+1f3f1-1f3f3,u+1f3f5-1f3f7,u+1f408,u+1f415,u+1f41f,u+1f426,u+1f43f,u+1f441-1f442,u+1f444,u+1f446-1f449,u+1f44c-1f44e,u+1f453,u+1f46a,u+1f47d,u+1f4a3,u+1f4b0,u+1f4b3,u+1f4b9,u+1f4bb,u+1f4bf,u+1f4c8-1f4cb,u+1f4d6,u+1f4da,u+1f4df,u+1f4e3-1f4e6,u+1f4ea-1f4ed,u+1f4f7,u+1f4f9-1f4fb,u+1f4fd-1f4fe,u+1f503,u+1f507-1f50b,u+1f50d,u+1f512-1f513,u+1f53e-1f54a,u+1f54f-1f5fa,u+1f610,u+1f650-1f67f,u+1f687,u+1f68d,u+1f691,u+1f694,u+1f698,u+1f6ad,u+1f6b2,u+1f6b9-1f6ba,u+1f6bc,u+1f6c6-1f6cf,u+1f6d3-1f6d7,u+1f6e0-1f6ea,u+1f6f0-1f6f3,u+1f6f7-1f6fc,u+1f700-1f80b,u+1f810-1f847,u+1f850-1f859,u+1f860-1f887,u+1f890-1f8ad,u+1f8b0-1f8bb,u+1f8c0-1f8c1,u+1f8d0-1f8d8,u+1f900-1f90b,u+1f93b,u+1f946,u+1f984,u+1f996,u+1f9e9,u+1fa00-1fa6f,u+1fa70-1fa7c,u+1fa80-1fac6,u+1fac8,u+1facc-1fadd,u+1fadf-1faeb,u+1faef-1fafa,u+1fb??",
+      "bytes": 17280,
+      "sha256": "367df5ed02b082e3fad9615c54f56aa2b5388331257acb22be60c7c0a608e647"
+    },
+    {
+      "file": "6d38f9d4e0f4772b-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0102-0103,u+0110-0111,u+0128-0129,u+0168-0169,u+01a0-01a1,u+01af-01b0,u+0300-0301,u+0303-0304,u+0308-0309,u+0323,u+0329,u+1ea0-1ef9,u+20ab",
+      "bytes": 8908,
+      "sha256": "a9149daf82ca5fef1c12bdee492749f493c2e2e431376a72fb9f035e67064573"
+    },
+    {
+      "file": "08aedeceaf1dcd57-s.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+0100-02ba,u+02bd-02c5,u+02c7-02cc,u+02ce-02d7,u+02dd-02ff,u+0304,u+0308,u+0329,u+1d00-1dbf,u+1e00-1e9f,u+1ef2-1eff,u+2020,u+20a0-20ab,u+20ad-20c4,u+2113,u+2c60-2c7f,u+a720-a7ff",
+      "bytes": 20176,
+      "sha256": "55606fbc76dc232c5beb8ef584d7b4f7f76e31a9f27877112e75484356462781"
+    },
+    {
+      "file": "5c0c2bcbaa4149ca-s.p.woff2",
+      "family": "Lora",
+      "style": "normal",
+      "weight": "600",
+      "unicodeRange": "u+00??,u+0131,u+0152-0153,u+02bb-02bc,u+02c6,u+02da,u+02dc,u+0304,u+0308,u+0329,u+2000-206f,u+20ac,u+2122,u+2191,u+2193,u+2212,u+2215,u+feff,u+fffd",
+      "bytes": 37792,
+      "sha256": "6b102ab35aa1f2b315788bb4853434ed1e52137603bf7a3da71a682276748d45"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-pmOnFail: ignore
-
+allowBuilds:
+  '@embedded-postgres/windows-x64': true
 minimumReleaseAgeExclude:
   - '@next/*'
   - next

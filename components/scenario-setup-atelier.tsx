@@ -2,30 +2,46 @@
 
 import React, { useRef, useState } from 'react'
 import {
-  ArchetypeId,
-  CharacterMuse,
-  CharacterTraits,
-  INTENSITY_TIERS,
-  SCENARIO_PRESETS,
-} from '@/lib/characters-data'
+  type ArchetypeId,
+  type CharacterDraft,
+  type CharacterRecord,
+  type CharacterTraits,
+  type ConversationRecord,
+  type Scene,
+} from '@/lib/domain/contracts'
+import { INTENSITY_TIERS, SCENARIO_PRESETS } from '@/lib/characters-data'
+import { api, getPortraitAssetUrl } from '@/lib/client/api'
+import { BlushSelect, type BlushSelectOption } from '@/components/ui/blush-select'
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import {
-  Upload,
-  Flame,
-  Sparkles,
-  Feather,
-  Plus,
-  X,
-  Check,
+  AlertCircle,
   Camera,
+  Check,
+  Feather,
   RotateCcw,
+  Save,
+  Sparkles,
+  Trash2,
+  X,
 } from 'lucide-react'
 
+export type AtelierSaveState = 'clean' | 'dirty' | 'saving' | 'saved' | 'error'
+
 interface ScenarioSetupAtelierProps {
-  characters: CharacterMuse[]
-  activeCharacter: CharacterMuse
-  onSelectCharacter: (character: CharacterMuse) => void
-  onUpdateCharacter: (updated: CharacterMuse) => void
-  onCreateNewCharacter: (newChar: CharacterMuse) => void
+  characters: readonly CharacterRecord[]
+  activeCharacter: CharacterRecord
+  activeConversation: ConversationRecord | null
+  onSelectCharacter: (characterId: string) => void
+  onUpdateCharacterDraft: (updated: CharacterRecord) => void
+  onCreateNewCharacter: (draft: CharacterDraft) => Promise<void>
+  onDeleteCharacter: (characterId: string) => Promise<void>
+  onSaveAtelier: () => Promise<void>
+  onDiscardAtelierChanges: () => void
+  saveState: AtelierSaveState
+  saveErrorMessage: string | null
+  isDirty: boolean
+  conversationTitle: string
+  onChangeConversationTitle: (val: string) => void
   intensity: number
   onChangeIntensity: (level: number) => void
   scenarioTitle: string
@@ -40,7 +56,7 @@ interface ScenarioSetupAtelierProps {
   onCancelNewMuse: () => void
 }
 
-const ARCHETYPE_OPTIONS: { id: ArchetypeId; label: string }[] = [
+const ARCHETYPE_OPTIONS: readonly { id: ArchetypeId; label: string }[] = [
   { id: 'traditional', label: 'Traditional' },
   { id: 'shy', label: 'Shy' },
   { id: 'outgoing', label: 'Outgoing' },
@@ -51,12 +67,61 @@ const ARCHETYPE_OPTIONS: { id: ArchetypeId; label: string }[] = [
   { id: 'edgy', label: 'Edgy' },
 ]
 
+const ARCHETYPE_SELECT_OPTIONS: readonly BlushSelectOption<ArchetypeId>[] = ARCHETYPE_OPTIONS.map((opt) => ({
+  value: opt.id,
+  label: opt.label,
+}))
+
+const ARCHETYPE_LABEL_MAP: Record<ArchetypeId, string> = {
+  traditional: 'Traditional',
+  shy: 'Shy',
+  outgoing: 'Outgoing',
+  sexy: 'Sexy',
+  seductive: 'Seductive',
+  playful: 'Playful',
+  horny: 'Horny',
+  edgy: 'Edgy',
+}
+
+function getPortraitSrc(portrait: CharacterDraft['portrait']): string {
+  if (portrait.kind === 'seed') {
+    return `/images/char-${portrait.key}.png`
+  }
+  return getPortraitAssetUrl(portrait.assetId)
+}
+
+const DEFAULT_NEW_MUSE_QUOTE =
+  'I left the door on the latch because I knew you would hear the cello from the courtyard. Put your glass down and come sit behind me.'
+
+const DEFAULT_NEW_MUSE_TRAITS: CharacterTraits = {
+  devotion: 85,
+  boldness: 88,
+  passion: 92,
+  command: 74,
+}
+
+const DEFAULT_NEW_MUSE_SCENE: Scene = {
+  title: SCENARIO_PRESETS[2].title,
+  setting: SCENARIO_PRESETS[2].setting,
+  userRole: SCENARIO_PRESETS[2].userRole,
+  intensity: 3,
+}
+
 export function ScenarioSetupAtelier({
   characters,
   activeCharacter,
+  activeConversation,
   onSelectCharacter,
-  onUpdateCharacter,
+  onUpdateCharacterDraft,
   onCreateNewCharacter,
+  onDeleteCharacter,
+  onSaveAtelier,
+  onDiscardAtelierChanges,
+  saveState,
+  saveErrorMessage,
+  isDirty,
+  conversationTitle,
+  onChangeConversationTitle,
   intensity,
   onChangeIntensity,
   scenarioTitle,
@@ -72,43 +137,153 @@ export function ScenarioSetupAtelier({
 }: ScenarioSetupAtelierProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [newTraitInput, setNewTraitInput] = useState('')
+  const errorScope = `${isCreatingNewMuse ? 'new' : 'edit'}:${activeCharacter.id}`
+  const [traitErrorState, setTraitErrorState] = useState<{ scope: string; message: string } | null>(null)
   const [isDraggingOver, setIsDraggingOver] = useState(false)
-  const [savedNotice, setSavedNotice] = useState(false)
 
-  // State for minting a custom muse when isCreatingNewMuse is active
+  // Portrait upload state (CR-016: preserves previous portrait on failure)
+  const [isUploadingPortrait, setIsUploadingPortrait] = useState(false)
+  const [portraitErrorState, setPortraitErrorState] = useState<{ scope: string; message: string } | null>(null)
+
+  // Separate draft state for minting a custom muse when isCreatingNewMuse is active (CR-014)
   const [draftName, setDraftName] = useState('Camille Laurent')
-  const [draftAge, setDraftAge] = useState(26)
+  const [draftAgeInput, setDraftAgeInput] = useState('26')
   const [draftArchetype, setDraftArchetype] = useState<ArchetypeId>('seductive')
   const [draftEpithet, setDraftEpithet] = useState('The Late-Night Cellist in Suite 4')
-  const [draftPortrait, setDraftPortrait] = useState('/images/char-delphine.png')
-  const [draftQuote, setDraftQuote] = useState(
-    'I left the door on the latch because I knew you would hear the cello from the courtyard. Put your glass down and come sit behind me.'
-  )
+  const [draftPortrait, setDraftPortrait] = useState<CharacterDraft['portrait']>({
+    kind: 'seed',
+    key: 'delphine',
+  })
+  const [draftQuote, setDraftQuote] = useState(DEFAULT_NEW_MUSE_QUOTE)
+  const [draftTraits, setDraftTraits] = useState<CharacterTraits>(DEFAULT_NEW_MUSE_TRAITS)
+  const [draftTraitPills, setDraftTraitPills] = useState<string[]>([
+    'Seductive',
+    'Bespoke',
+    'Intimate',
+    'Unfiltered',
+  ])
+  const [draftScene, setDraftScene] = useState<Scene>(DEFAULT_NEW_MUSE_SCENE)
+  const [isSubmittingNewMuse, setIsSubmittingNewMuse] = useState(false)
+  const [newMuseErrorState, setNewMuseErrorState] = useState<{ scope: string; message: string } | null>(null)
+
+  // Delete confirmation dialog state (CR-031)
+  const [isDeleteMuseOpen, setIsDeleteMuseOpen] = useState(false)
+  const [isDeletingMuse, setIsDeletingMuse] = useState(false)
+  const [deleteMuseError, setDeleteMuseError] = useState<string | null>(null)
+
+  const portraitError = portraitErrorState?.scope === errorScope ? portraitErrorState.message : null
+  const traitError = traitErrorState?.scope === errorScope ? traitErrorState.message : null
+  const newMuseError = newMuseErrorState?.scope === errorScope ? newMuseErrorState.message : null
+
+  const parsedDraftAge = Number(draftAgeInput)
+  const isDraftAgeValid =
+    draftAgeInput.trim().length > 0 &&
+    Number.isInteger(parsedDraftAge) &&
+    parsedDraftAge >= 21 &&
+    parsedDraftAge <= 32767
+
+  const effectiveArchetype = isCreatingNewMuse ? draftArchetype : activeCharacter.archetype
+  const effectiveTraits = isCreatingNewMuse ? draftTraits : activeCharacter.traits
+  const effectiveTraitPills = isCreatingNewMuse ? draftTraitPills : activeCharacter.profile.traitPills
+  const effectivePortrait = isCreatingNewMuse ? draftPortrait : activeCharacter.portrait
+  const effectiveDisplayName = isCreatingNewMuse ? draftName.trim() || 'New Muse' : activeCharacter.name
+  const effectiveFirstName = effectiveDisplayName.split(' ')[0] || effectiveDisplayName
+
+  const effectiveIntensity = isCreatingNewMuse ? draftScene.intensity : intensity
+  const effectiveScenarioTitle = isCreatingNewMuse ? draftScene.title : scenarioTitle
+  const effectiveScenarioSetting = isCreatingNewMuse ? draftScene.setting : scenarioSetting
+  const effectiveUserRole = isCreatingNewMuse ? draftScene.userRole : userRole
 
   const currentTier =
-    INTENSITY_TIERS.find((t) => t.level === intensity) || INTENSITY_TIERS[2]
+    INTENSITY_TIERS.find((t) => t.level === effectiveIntensity) || INTENSITY_TIERS[2]
 
-  const handlePortraitFile = (file: File) => {
-    if (!file || !file.type.startsWith('image/')) return
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string
-      if (!dataUrl) return
+  const isSubmittingNewMuseRef = useRef(false)
+  const unsavedUploadedAssetIdsRef = useRef<Set<string>>(new Set())
+
+  const discardPendingUploadedPortraits = (keepAssetId?: string) => {
+    for (const assetId of Array.from(unsavedUploadedAssetIdsRef.current)) {
+      if (keepAssetId && assetId === keepAssetId) continue
+      unsavedUploadedAssetIdsRef.current.delete(assetId)
+      void api.deletePortrait(assetId).catch(() => {})
+    }
+  }
+
+  const handlePortraitFile = async (file: File) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setPortraitErrorState({
+        scope: errorScope,
+        message: 'Please select a JPEG, PNG, or WebP portrait image.',
+      })
+      return
+    }
+
+    setPortraitErrorState(null)
+    setIsUploadingPortrait(true)
+
+    try {
+      const previousPortrait = isCreatingNewMuse ? draftPortrait : activeCharacter.portrait
+      const { portrait } = await api.uploadPortrait(file)
+      unsavedUploadedAssetIdsRef.current.add(portrait.id)
+      if (
+        previousPortrait.kind === 'private' &&
+        previousPortrait.assetId !== portrait.id &&
+        unsavedUploadedAssetIdsRef.current.has(previousPortrait.assetId)
+      ) {
+        unsavedUploadedAssetIdsRef.current.delete(previousPortrait.assetId)
+        void api.deletePortrait(previousPortrait.assetId).catch(() => {})
+      }
       onClickSound(1.25)
+      const nextPortrait: CharacterDraft['portrait'] = {
+        kind: 'private',
+        assetId: portrait.id,
+      }
       if (isCreatingNewMuse) {
-        setDraftPortrait(dataUrl)
+        setDraftPortrait(nextPortrait)
       } else {
-        onUpdateCharacter({
+        onUpdateCharacterDraft({
           ...activeCharacter,
-          portrait: dataUrl,
+          portrait: nextPortrait,
         })
       }
+    } catch (error: unknown) {
+      // CR-016: preserve previous portrait on upload failure
+      setPortraitErrorState({
+        scope: errorScope,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Unable to upload portrait. Previous portrait preserved.',
+      })
+    } finally {
+      setIsUploadingPortrait(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
     }
-    reader.readAsDataURL(file)
+  }
+
+  const handleArchetypeChange = (nextArchetype: ArchetypeId) => {
+    onClickSound(1.04)
+    if (isCreatingNewMuse) {
+      setDraftArchetype(nextArchetype)
+      return
+    }
+    onUpdateCharacterDraft({
+      ...activeCharacter,
+      archetype: nextArchetype,
+    })
   }
 
   const handleTraitSlider = (key: keyof CharacterTraits, value: number) => {
-    onUpdateCharacter({
+    if (isCreatingNewMuse) {
+      setDraftTraits((prev) => ({
+        ...prev,
+        [key]: value,
+      }))
+      return
+    }
+    onUpdateCharacterDraft({
       ...activeCharacter,
       traits: {
         ...activeCharacter.traits,
@@ -120,77 +295,201 @@ export function ScenarioSetupAtelier({
   const handleAddTraitPill = () => {
     const clean = newTraitInput.trim()
     if (!clean) return
-    onClickSound(1.1)
-    if (!activeCharacter.traitPills.includes(clean)) {
-      onUpdateCharacter({
-        ...activeCharacter,
-        traitPills: [...activeCharacter.traitPills, clean],
+    if (clean.length > 60) {
+      setTraitErrorState({
+        scope: errorScope,
+        message: 'Each nuance pill must be 60 characters or fewer.',
       })
+      return
+    }
+    if (effectiveTraitPills.length >= 16) {
+      setTraitErrorState({
+        scope: errorScope,
+        message: 'A muse can carry up to 16 persona nuances.',
+      })
+      return
+    }
+
+    setTraitErrorState(null)
+    onClickSound(1.1)
+
+    if (!effectiveTraitPills.includes(clean)) {
+      if (isCreatingNewMuse) {
+        setDraftTraitPills((prev) => [...prev, clean])
+      } else {
+        onUpdateCharacterDraft({
+          ...activeCharacter,
+          profile: {
+            ...activeCharacter.profile,
+            traitPills: [...activeCharacter.profile.traitPills, clean],
+          },
+        })
+      }
     }
     setNewTraitInput('')
   }
 
   const handleRemoveTraitPill = (pillToRemove: string) => {
+    if (effectiveTraitPills.length <= 1) {
+      setTraitErrorState({
+        scope: errorScope,
+        message: 'Keep at least one persona nuance pill.',
+      })
+      return
+    }
+    setTraitErrorState(null)
     onClickSound(0.88)
-    onUpdateCharacter({
+
+    if (isCreatingNewMuse) {
+      setDraftTraitPills((prev) => prev.filter((p) => p !== pillToRemove))
+      return
+    }
+
+    onUpdateCharacterDraft({
       ...activeCharacter,
-      traitPills: activeCharacter.traitPills.filter((p) => p !== pillToRemove),
+      profile: {
+        ...activeCharacter.profile,
+        traitPills: activeCharacter.profile.traitPills.filter((p) => p !== pillToRemove),
+      },
     })
   }
 
-  const handleCompleteNewMuse = () => {
-    if (!draftName.trim()) return
-    onClickSound(1.3)
-    const nextIndex = String(characters.length + 1).padStart(2, '0')
-    const archLabel =
-      ARCHETYPE_OPTIONS.find((a) => a.id === draftArchetype)?.label || 'Seductive'
+  const handleIntensitySelect = (level: number) => {
+    if (isCreatingNewMuse) {
+      setDraftScene((prev) => ({ ...prev, intensity: level }))
+    } else {
+      onChangeIntensity(level)
+    }
+  }
 
-    const created: CharacterMuse = {
-      id: `custom-${Date.now()}`,
-      index: nextIndex,
-      name: draftName.trim(),
-      age: Number(draftAge) || 25,
-      archetype: draftArchetype,
-      archetypeLabel: archLabel,
-      epithet: draftEpithet.trim() || 'A Private Muse on Blush Paper',
-      location: scenarioTitle || 'The Candlelit Parlour',
-      hour: '11:30 PM · Late Hour',
-      portrait: draftPortrait,
-      quote: draftQuote.trim(),
-      editorialBio: `${draftName.trim()} embodies the ${archLabel.toLowerCase()} archetype—crafted in the private atelier with bespoke traits, scenario staging, and indelible memory.`,
-      voiceSignature: 'Intimate, unhurried, and attuned to your every word.',
-      defaultIntensity: intensity,
-      defaultScenarioTitle: scenarioTitle,
-      defaultScenarioSetting: scenarioSetting,
-      defaultUserRole: userRole,
-      openingMessage: `*I look up as you step into ${scenarioTitle}, the warm glow catching my eyes.*\n\n"${draftQuote.trim()}"`,
-      traits: {
-        devotion: 85,
-        boldness: 88,
-        passion: 92,
-        command: 74,
-      },
-      traitPills: [archLabel, 'Bespoke', 'Intimate', 'Unfiltered'],
-      sensoryNotes: {
-        scent: 'Warm amber, crushed rose & cedarwood',
-        soundtrack: 'Late-night vinyl & soft rain',
-        libation: 'Vintage red wine in cut crystal',
-        attire: 'Silk draped loosely over warm skin',
-      },
-      memories: [
-        {
-          id: `mem-${Date.now()}`,
-          category: 'Core Bond',
-          content: `Inscribed in the private salon as your ${archLabel.toLowerCase()} muse in ${scenarioTitle}.`,
-          timestamp: 'Inscribed · Just now',
-          pinned: true,
-          emotionalWeight: 95,
-        },
-      ],
+  const handleScenarioTitleChange = (val: string) => {
+    if (isCreatingNewMuse) {
+      setDraftScene((prev) => ({ ...prev, title: val }))
+    } else {
+      onChangeScenarioTitle(val)
+    }
+  }
+
+  const handleUserRoleChange = (val: string) => {
+    if (isCreatingNewMuse) {
+      setDraftScene((prev) => ({ ...prev, userRole: val }))
+    } else {
+      onChangeUserRole(val)
+    }
+  }
+
+  const handleScenarioSettingChange = (val: string) => {
+    if (isCreatingNewMuse) {
+      setDraftScene((prev) => ({ ...prev, setting: val }))
+    } else {
+      onChangeScenarioSetting(val)
+    }
+  }
+
+  const handleCompleteNewMuse = async () => {
+    const cleanName = draftName.trim()
+    const cleanEpithet = draftEpithet.trim() || 'A Private Muse on Blush Paper'
+    const cleanQuote = draftQuote.trim()
+    const cleanSceneTitle = draftScene.title.trim() || 'The Candlelit Parlour'
+    const cleanSceneSetting =
+      draftScene.setting.trim() || 'Warm amber lamplight and velvet quiet across a private room.'
+    const cleanUserRole = draftScene.userRole.trim() || 'Her Confidant'
+
+    if (!cleanName) {
+      setNewMuseErrorState({ scope: errorScope, message: 'Muse name is required.' })
+      return
+    }
+    if (!isDraftAgeValid) {
+      setNewMuseErrorState({
+        scope: errorScope,
+        message: 'Muse age must be a whole number of 21 or older.',
+      })
+      return
+    }
+    if (!cleanQuote) {
+      setNewMuseErrorState({
+        scope: errorScope,
+        message: 'Opening letter confession cannot be empty.',
+      })
+      return
     }
 
-    onCreateNewCharacter(created)
+    setNewMuseErrorState(null)
+    setIsSubmittingNewMuse(true)
+    onClickSound(1.3)
+
+    const archLabel = ARCHETYPE_LABEL_MAP[draftArchetype]
+    const draftPayload: CharacterDraft = {
+      name: cleanName,
+      age: parsedDraftAge,
+      archetype: draftArchetype,
+      traits: { ...draftTraits },
+      profile: {
+        epithet: cleanEpithet,
+        location: cleanSceneTitle,
+        hour: '11:30 PM · Late Hour',
+        quote: cleanQuote,
+        editorialBio: `${cleanName} embodies the ${archLabel.toLowerCase()} archetype—crafted in the private atelier with bespoke traits, scenario staging, and conversation-scoped memory.`,
+        voiceSignature: 'Intimate, unhurried, and attuned to your every word.',
+        openingMessage: `*I look up as you step into ${cleanSceneTitle}, the warm glow catching my eyes.*\n\n"${cleanQuote}"`,
+        traitPills: draftTraitPills.length > 0 ? [...draftTraitPills] : [archLabel, 'Bespoke'],
+        sensoryNotes: {
+          scent: 'Warm amber, crushed rose & cedarwood',
+          soundtrack: 'Late-night vinyl & soft rain',
+          libation: 'Vintage red wine in cut crystal',
+          attire: 'Silk draped loosely over warm skin',
+        },
+        defaultScene: {
+          title: cleanSceneTitle,
+          setting: cleanSceneSetting,
+          userRole: cleanUserRole,
+          intensity: draftScene.intensity,
+        },
+      },
+      portrait: draftPortrait,
+    }
+
+    try {
+      if (isSubmittingNewMuseRef.current) return
+      isSubmittingNewMuseRef.current = true
+      await onCreateNewCharacter(draftPayload)
+      if (draftPayload.portrait.kind === 'private') {
+        unsavedUploadedAssetIdsRef.current.delete(draftPayload.portrait.assetId)
+      }
+      setDraftName('Camille Laurent')
+      setDraftAgeInput('26')
+      setDraftArchetype('seductive')
+      setDraftEpithet('The Late-Night Cellist in Suite 4')
+      setDraftPortrait({ kind: 'seed', key: 'delphine' })
+      setDraftQuote(DEFAULT_NEW_MUSE_QUOTE)
+      setDraftTraits(DEFAULT_NEW_MUSE_TRAITS)
+      setDraftTraitPills(['Seductive', 'Bespoke', 'Intimate', 'Unfiltered'])
+      setDraftScene(DEFAULT_NEW_MUSE_SCENE)
+    } catch (error: unknown) {
+      setNewMuseErrorState({
+        scope: errorScope,
+        message: error instanceof Error ? error.message : 'Unable to create custom muse.',
+      })
+    } finally {
+      isSubmittingNewMuseRef.current = false
+      setIsSubmittingNewMuse(false)
+    }
   }
+
+  const handleConfirmDeleteMuse = async () => {
+    setIsDeletingMuse(true)
+    setDeleteMuseError(null)
+    try {
+      await onDeleteCharacter(activeCharacter.id)
+      setIsDeleteMuseOpen(false)
+    } catch (error: unknown) {
+      setDeleteMuseError(error instanceof Error ? error.message : 'Unable to delete muse.')
+    } finally {
+      setIsDeletingMuse(false)
+    }
+  }
+
+  const canDeleteActiveMuse = !isCreatingNewMuse && characters.length > 1
 
   return (
     <section
@@ -212,15 +511,15 @@ export function ScenarioSetupAtelier({
         </div>
 
         <p className="type-body max-w-[440px] text-[#db404f]">
-          Configure every nuance before the first word is spoken: upload a custom portrait,
-          dial the roleplay intensity from poetic restraint to unrestrained fever, and sculpt
-          her psychological traits.
+          Configure every nuance before the first word is spoken: upload a private portrait,
+          dial the roleplay intensity from poetic restraint to unrestrained fever, and save
+          her psychological temperament.
         </p>
       </div>
 
       {/* Muse Selector Strip */}
       <div className="mt-[48px] flex flex-wrap items-center gap-[11px]">
-        {characters.map((c) => {
+        {characters.map((c, idx) => {
           const active = !isCreatingNewMuse && c.id === activeCharacter.id
           return (
             <button
@@ -229,7 +528,7 @@ export function ScenarioSetupAtelier({
               onClick={() => {
                 onClickSound(1.0)
                 if (isCreatingNewMuse) onCancelNewMuse()
-                onSelectCharacter(c)
+                onSelectCharacter(c.id)
               }}
               className={
                 active
@@ -238,17 +537,17 @@ export function ScenarioSetupAtelier({
               }
             >
               <span>
-                {c.index} · {c.name.split(' ')[0]}
+                {String(idx + 1).padStart(2, '0')} · {c.name.split(' ')[0]}
               </span>
-              <span className="opacity-75">({c.archetypeLabel})</span>
+              <span className="opacity-75">({ARCHETYPE_LABEL_MAP[c.archetype]})</span>
             </button>
           )
         })}
       </div>
 
-      {/* Optional Custom Muse Creation Banner */}
+      {/* Optional Custom Muse Creation Banner (CR-014 isolated draft state) */}
       {isCreatingNewMuse && (
-        <div className="plasmamorphic-blush-vessel shape-90 mt-[40px] p-[40px] md:p-[48px]">
+        <div className="plasmamorphic-blush-vessel shape-90 mt-[40px] p-[28px] md:p-[48px]">
           <div className="flex flex-wrap items-center justify-between gap-[15px]">
             <div>
               <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
@@ -260,7 +559,14 @@ export function ScenarioSetupAtelier({
             </div>
             <button
               type="button"
-              onClick={onCancelNewMuse}
+              onClick={() => {
+                if (draftPortrait.kind === 'private' && unsavedUploadedAssetIdsRef.current.has(draftPortrait.assetId)) {
+                  unsavedUploadedAssetIdsRef.current.delete(draftPortrait.assetId)
+                  void api.deletePortrait(draftPortrait.assetId).catch(() => {})
+                }
+                setDraftPortrait({ kind: 'seed', key: 'delphine' })
+                onCancelNewMuse()
+              }}
               className="editorial-link type-body font-bold"
             >
               Cancel &amp; Return to {activeCharacter.name}
@@ -274,38 +580,38 @@ export function ScenarioSetupAtelier({
                 <input
                   type="text"
                   value={draftName}
+                  maxLength={100}
                   onChange={(e) => setDraftName(e.target.value)}
                   className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
                 />
               </label>
 
-              <div className="grid grid-cols-2 gap-[15px]">
+              <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2">
                 <label className="flex flex-col gap-[8px]">
                   <span className="type-body font-bold text-[#db404f]">Age (21+)</span>
                   <input
                     type="number"
                     min={21}
-                    max={65}
-                    value={draftAge}
-                    onChange={(e) => setDraftAge(Number(e.target.value))}
+                    max={120}
+                    value={draftAgeInput}
+                    aria-invalid={!isDraftAgeValid}
+                    onChange={(e) => setDraftAgeInput(e.target.value)}
                     className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
                   />
+                  {!isDraftAgeValid && (
+                    <span className="text-[16px] font-semibold text-[#db404f]" role="alert">
+                      Adult installation: age must be 21 or older.
+                    </span>
+                  )}
                 </label>
 
-                <label className="flex flex-col gap-[8px]">
-                  <span className="type-body font-bold text-[#db404f]">Archetype</span>
-                  <select
-                    value={draftArchetype}
-                    onChange={(e) => setDraftArchetype(e.target.value as ArchetypeId)}
-                    className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[24px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
-                  >
-                    {ARCHETYPE_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <BlushSelect
+                  label="Archetype"
+                  variant="blush"
+                  value={draftArchetype}
+                  options={ARCHETYPE_SELECT_OPTIONS}
+                  onChange={(val) => setDraftArchetype(val)}
+                />
               </div>
 
               <label className="flex flex-col gap-[8px]">
@@ -313,6 +619,7 @@ export function ScenarioSetupAtelier({
                 <input
                   type="text"
                   value={draftEpithet}
+                  maxLength={200}
                   onChange={(e) => setDraftEpithet(e.target.value)}
                   className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] text-[#db404f] outline-none focus:border-[#db404f]"
                 />
@@ -327,19 +634,35 @@ export function ScenarioSetupAtelier({
                 <textarea
                   rows={4}
                   value={draftQuote}
+                  maxLength={8000}
                   onChange={(e) => setDraftQuote(e.target.value)}
-                  className="rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/70 p-[24px] font-prose-clarkson italic text-[18px] text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="no-scrollbar rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/70 p-[24px] font-prose-clarkson italic text-[18px] text-[#db404f] outline-none focus:border-[#db404f]"
                 />
               </label>
+
+              {newMuseError && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-[10px] rounded-[24px] border border-[#db404f] bg-[#db404f]/10 px-[20px] py-[12px] text-[18px] font-semibold text-[#db404f]"
+                >
+                  <AlertCircle className="h-[18px] w-[18px] shrink-0" />
+                  <span>{newMuseError}</span>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-[15px]">
                 <button
                   type="button"
-                  onClick={handleCompleteNewMuse}
-                  className="pill-button-coral"
+                  disabled={isSubmittingNewMuse || isUploadingPortrait || !isDraftAgeValid || !draftName.trim()}
+                  onClick={() => void handleCompleteNewMuse()}
+                  className="pill-button-coral disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Sparkles className="h-[18px] w-[18px]" />
-                  <span>Add {draftName} to the Salon</span>
+                  <span>
+                    {isSubmittingNewMuse
+                      ? 'Inscribing Muse…'
+                      : `Add ${draftName.trim() || 'Muse'} to the Salon`}
+                  </span>
                 </button>
               </div>
             </div>
@@ -362,53 +685,63 @@ export function ScenarioSetupAtelier({
               e.preventDefault()
               setIsDraggingOver(false)
               const file = e.dataTransfer.files?.[0]
-              if (file) handlePortraitFile(file)
+              if (file) void handlePortraitFile(file)
             }}
             className={`shape-90 relative aspect-[4/5] w-full overflow-hidden bg-[#ffffff] transition-transform duration-500 ${
               isDraggingOver ? 'scale-[1.02] ring-4 ring-[#db404f]' : ''
             }`}
           >
             <img
-              src={isCreatingNewMuse ? draftPortrait : activeCharacter.portrait}
-              alt={activeCharacter.name}
+              src={getPortraitSrc(effectivePortrait)}
+              alt={effectiveDisplayName}
               className="h-full w-full object-cover object-center"
             />
 
             {/* Upload Trigger Overlay inside 90px Vessel */}
-            <div className="plasmamorphic-blush-vessel absolute inset-x-[15px] bottom-[15px] rounded-[90px] p-[28px]">
+            <div className="plasmamorphic-blush-vessel absolute inset-x-[15px] bottom-[15px] rounded-[90px] p-[24px] md:p-[28px]">
               <div className="flex flex-col gap-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="type-heading-sm text-[#db404f]">
-                    {isCreatingNewMuse ? draftName : activeCharacter.name}
+                <div className="flex items-center justify-between gap-[10px]">
+                  <span className="type-heading-sm truncate text-[#db404f]">
+                    {effectiveDisplayName}
                   </span>
-                  <span className="rounded-[300px] bg-[#db404f] px-[15px] py-[4px] text-[18px] font-bold text-[#ffffff]">
-                    {isCreatingNewMuse ? draftArchetype : activeCharacter.archetypeLabel}
+                  <span className="shrink-0 rounded-[300px] bg-[#db404f] px-[15px] py-[4px] text-[18px] font-bold text-[#ffffff]">
+                    {ARCHETYPE_LABEL_MAP[effectiveArchetype]}
                   </span>
                 </div>
 
                 <p className="type-body text-[#db404f]">
-                  Drop any image here or upload a custom portrait to re-cast her visual
-                  presence.
+                  Drop any JPEG, PNG, or WebP here or upload a private portrait to re-cast her
+                  visual presence.
                 </p>
+
+                {portraitError && (
+                  <p
+                    role="alert"
+                    className="rounded-[20px] border border-[#db404f] bg-[#ffffff]/85 px-[14px] py-[8px] text-[16px] font-semibold text-[#db404f]"
+                  >
+                    {portraitError}
+                  </p>
+                )}
 
                 <div className="mt-[6px] flex flex-wrap items-center gap-[11px]">
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0]
-                      if (file) handlePortraitFile(file)
+                      if (file) void handlePortraitFile(file)
                     }}
                   />
                   <button
                     type="button"
+                    disabled={isUploadingPortrait}
                     onClick={() => fileInputRef.current?.click()}
-                    className="pill-button-coral"
+                    className="pill-button-coral disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Camera className="h-[18px] w-[18px]" />
-                    <span>Upload Portrait</span>
+                    <span>{isUploadingPortrait ? 'Uploading Portrait…' : 'Upload Portrait'}</span>
                   </button>
                 </div>
               </div>
@@ -422,27 +755,21 @@ export function ScenarioSetupAtelier({
                 Psychological &amp; Sensual Temperament
               </h3>
               <p className="type-body mt-[8px] text-[#db404f]">
-                Adjust how {activeCharacter.name.split(' ')[0]} balances devotion, boldness,
-                craving, and dominance during your scene.
+                Adjust how {effectiveFirstName} balances devotion, boldness, craving, and
+                dominance during future replies.
               </p>
             </div>
 
-            {/* Archetype Switcher for Active Muse */}
+            {/* Archetype Switcher */}
             <div className="flex flex-wrap gap-[8px]">
               {ARCHETYPE_OPTIONS.map((arch) => {
-                const isCurr = activeCharacter.archetype === arch.id
+                const isCurr = effectiveArchetype === arch.id
                 return (
                   <button
                     key={arch.id}
                     type="button"
-                    onClick={() => {
-                      onClickSound(1.04)
-                      onUpdateCharacter({
-                        ...activeCharacter,
-                        archetype: arch.id,
-                        archetypeLabel: arch.label,
-                      })
-                    }}
+                    aria-pressed={isCurr}
+                    onClick={() => handleArchetypeChange(arch.id)}
                     className={
                       isCurr
                         ? 'rounded-[300px] bg-[#db404f] px-[20px] py-[6px] text-[18px] font-bold text-[#ffffff]'
@@ -459,10 +786,10 @@ export function ScenarioSetupAtelier({
             <div className="flex flex-col gap-[24px]">
               {(
                 [
-                  ['devotion', 'Devotion & Tenderness', activeCharacter.traits.devotion],
-                  ['boldness', 'Uninhibited Boldness', activeCharacter.traits.boldness],
-                  ['passion', 'Sensual Craving & Heat', activeCharacter.traits.passion],
-                  ['command', 'Command & Initiative', activeCharacter.traits.command],
+                  ['devotion', 'Devotion & Tenderness', effectiveTraits.devotion],
+                  ['boldness', 'Uninhibited Boldness', effectiveTraits.boldness],
+                  ['passion', 'Sensual Craving & Heat', effectiveTraits.passion],
+                  ['command', 'Command & Initiative', effectiveTraits.command],
                 ] as const
               ).map(([key, label, val]) => (
                 <div key={key} className="flex flex-col gap-[8px]">
@@ -473,12 +800,10 @@ export function ScenarioSetupAtelier({
                   <input
                     id={`slider-${key}`}
                     type="range"
-                    min={5}
+                    min={0}
                     max={100}
                     value={val}
-                    onChange={(e) => {
-                      handleTraitSlider(key, Number(e.target.value))
-                    }}
+                    onChange={(e) => handleTraitSlider(key, Number(e.target.value))}
                     onMouseUp={() => onClickSound(0.95 + val / 500)}
                     className="coral-range"
                   />
@@ -492,7 +817,7 @@ export function ScenarioSetupAtelier({
                 Active Persona Nuances
               </span>
               <div className="flex flex-wrap gap-[8px]">
-                {activeCharacter.traitPills.map((pill) => (
+                {effectiveTraitPills.map((pill) => (
                   <span
                     key={pill}
                     className="inline-flex items-center gap-[8px] rounded-[300px] bg-[#db404f] px-[18px] py-[6px] text-[18px] font-bold text-[#ffffff]"
@@ -510,10 +835,17 @@ export function ScenarioSetupAtelier({
                 ))}
               </div>
 
+              {traitError && (
+                <p role="alert" className="text-[16px] font-semibold text-[#db404f]">
+                  {traitError}
+                </p>
+              )}
+
               <div className="mt-[8px] flex gap-[11px]">
                 <input
                   type="text"
                   value={newTraitInput}
+                  maxLength={60}
                   onChange={(e) => setNewTraitInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (
@@ -543,7 +875,7 @@ export function ScenarioSetupAtelier({
         {/* RIGHT COLUMN (7 cols): Roleplay Intensity Dial & Scenario Stage Director */}
         <div className="flex flex-col gap-[48px] lg:col-span-7">
           {/* 1. ROLEPLAY INTENSITY DIAL (Tiers I - V) */}
-          <div className="plasmamorphic-blush-vessel shape-90 p-[40px] md:p-[48px]">
+          <div className="plasmamorphic-blush-vessel shape-90 p-[28px] md:p-[48px]">
             <div className="flex flex-wrap items-baseline justify-between gap-[11px]">
               <div>
                 <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
@@ -570,7 +902,7 @@ export function ScenarioSetupAtelier({
               className="mt-[28px] grid grid-cols-1 gap-[11px] sm:grid-cols-5"
             >
               {INTENSITY_TIERS.map((tier) => {
-                const selected = tier.level === intensity
+                const selected = tier.level === effectiveIntensity
                 return (
                   <button
                     key={tier.level}
@@ -579,7 +911,7 @@ export function ScenarioSetupAtelier({
                     aria-checked={selected}
                     onClick={() => {
                       onClickSound(0.85 + tier.level * 0.08)
-                      onChangeIntensity(tier.level)
+                      handleIntensitySelect(tier.level)
                     }}
                     className={
                       selected
@@ -615,20 +947,22 @@ export function ScenarioSetupAtelier({
               <h3 className="type-heading text-[#db404f]">
                 Scenario &amp; Sensory Stage
               </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  onClickSound(0.9)
-                  onChangeScenarioTitle(activeCharacter.defaultScenarioTitle)
-                  onChangeScenarioSetting(activeCharacter.defaultScenarioSetting)
-                  onChangeUserRole(activeCharacter.defaultUserRole)
-                  onChangeIntensity(activeCharacter.defaultIntensity)
-                }}
-                className="editorial-link type-body inline-flex items-center gap-[8px] font-bold"
-              >
-                <RotateCcw className="h-[16px] w-[16px]" />
-                <span>Restore {activeCharacter.name.split(' ')[0]}&apos;s Signature Scene</span>
-              </button>
+              {!isCreatingNewMuse && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClickSound(0.9)
+                    onChangeScenarioTitle(activeCharacter.profile.defaultScene.title)
+                    onChangeScenarioSetting(activeCharacter.profile.defaultScene.setting)
+                    onChangeUserRole(activeCharacter.profile.defaultScene.userRole)
+                    onChangeIntensity(activeCharacter.profile.defaultScene.intensity)
+                  }}
+                  className="editorial-link type-body inline-flex items-center gap-[8px] font-bold"
+                >
+                  <RotateCcw className="h-[16px] w-[16px]" />
+                  <span>Restore {activeCharacter.name.split(' ')[0]}&apos;s Signature Scene</span>
+                </button>
+              )}
             </div>
 
             {/* Curated Scene Preset Pills */}
@@ -638,16 +972,16 @@ export function ScenarioSetupAtelier({
               </span>
               <div className="flex flex-wrap gap-[11px]">
                 {SCENARIO_PRESETS.map((preset) => {
-                  const isActivePreset = scenarioTitle === preset.title
+                  const isActivePreset = effectiveScenarioTitle === preset.title
                   return (
                     <button
                       key={preset.id}
                       type="button"
                       onClick={() => {
                         onClickSound(1.06)
-                        onChangeScenarioTitle(preset.title)
-                        onChangeScenarioSetting(preset.setting)
-                        onChangeUserRole(preset.userRole)
+                        handleScenarioTitleChange(preset.title)
+                        handleScenarioSettingChange(preset.setting)
+                        handleUserRoleChange(preset.userRole)
                       }}
                       className={
                         isActivePreset
@@ -662,6 +996,22 @@ export function ScenarioSetupAtelier({
               </div>
             </div>
 
+            {/* Active Conversation Title when editing an existing conversation */}
+            {!isCreatingNewMuse && activeConversation && (
+              <label className="flex flex-col gap-[8px]">
+                <span className="type-body font-bold text-[#db404f]">
+                  Active Conversation Title
+                </span>
+                <input
+                  type="text"
+                  value={conversationTitle}
+                  maxLength={200}
+                  onChange={(e) => onChangeConversationTitle(e.target.value)}
+                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                />
+              </label>
+            )}
+
             {/* Editable Scenario Inputs */}
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <label className="flex flex-col gap-[8px]">
@@ -670,8 +1020,9 @@ export function ScenarioSetupAtelier({
                 </span>
                 <input
                   type="text"
-                  value={scenarioTitle}
-                  onChange={(e) => onChangeScenarioTitle(e.target.value)}
+                  value={effectiveScenarioTitle}
+                  maxLength={200}
+                  onChange={(e) => handleScenarioTitleChange(e.target.value)}
                   className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
                 />
               </label>
@@ -682,8 +1033,9 @@ export function ScenarioSetupAtelier({
                 </span>
                 <input
                   type="text"
-                  value={userRole}
-                  onChange={(e) => onChangeUserRole(e.target.value)}
+                  value={effectiveUserRole}
+                  maxLength={500}
+                  onChange={(e) => handleUserRoleChange(e.target.value)}
                   className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
                 />
               </label>
@@ -695,9 +1047,10 @@ export function ScenarioSetupAtelier({
               </span>
               <textarea
                 rows={4}
-                value={scenarioSetting}
-                onChange={(e) => onChangeScenarioSetting(e.target.value)}
-                className="rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/65 p-[28px] font-prose-clarkson text-[18px] leading-[1.6] text-[#db404f] outline-none focus:border-[#db404f]"
+                value={effectiveScenarioSetting}
+                maxLength={12000}
+                onChange={(e) => handleScenarioSettingChange(e.target.value)}
+                className="no-scrollbar rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/65 p-[28px] font-prose-clarkson text-[18px] leading-[1.6] text-[#db404f] outline-none focus:border-[#db404f]"
               />
             </label>
 
@@ -708,7 +1061,8 @@ export function ScenarioSetupAtelier({
                   Her Scent &amp; Attire
                 </span>
                 <p className="type-body mt-[4px] text-[#db404f]">
-                  {activeCharacter.sensoryNotes.scent} · {activeCharacter.sensoryNotes.attire}
+                  {activeCharacter.profile.sensoryNotes.scent} ·{' '}
+                  {activeCharacter.profile.sensoryNotes.attire}
                 </p>
               </div>
               <div className="plasmamorphic-blush-vessel rounded-[40px] px-[28px] py-[18px]">
@@ -716,45 +1070,151 @@ export function ScenarioSetupAtelier({
                   Soundtrack &amp; Libation
                 </span>
                 <p className="type-body mt-[4px] text-[#db404f]">
-                  {activeCharacter.sensoryNotes.soundtrack} ·{' '}
-                  {activeCharacter.sensoryNotes.libation}
+                  {activeCharacter.profile.sensoryNotes.soundtrack} ·{' '}
+                  {activeCharacter.profile.sensoryNotes.libation}
                 </p>
               </div>
             </div>
 
-            {/* Final CTA Row for Scenario Setup */}
-            <div className="mt-[15px] flex flex-wrap items-center gap-[20px]">
-              <button
-                type="button"
-                onClick={() => {
-                  onClickSound(1.2)
-                  onStartCorrespondence()
-                }}
-                className="pill-button-coral"
-              >
-                <Feather className="h-[18px] w-[18px]" />
-                <span>
-                  Seal Scene &amp; Begin with {activeCharacter.name.split(' ')[0]}
-                </span>
-              </button>
+            {/* Explicit Save State & Actions Bar (CR-004) */}
+            {!isCreatingNewMuse && (
+              <div className="plasmamorphic-blush-vessel rounded-[40px] p-[24px]">
+                <div className="flex flex-wrap items-center justify-between gap-[15px]">
+                  <div className="flex items-center gap-[10px]">
+                    <span
+                      className={`inline-block h-[10px] w-[10px] rounded-[90px] ${
+                        isDirty || saveState === 'error'
+                          ? 'bg-[#db404f]'
+                          : 'bg-[#db404f]/45'
+                      }`}
+                    />
+                    <span className="type-body font-bold text-[#db404f]">
+                      {saveState === 'saving'
+                        ? 'Saving changes…'
+                        : isDirty
+                          ? 'Unsaved edits on blush paper'
+                          : saveState === 'saved'
+                            ? '✓ All changes saved to ledger'
+                            : 'All changes synced'}
+                    </span>
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onClickSound(1.05)
-                  setSavedNotice(true)
-                  setTimeout(() => setSavedNotice(false), 2600)
-                }}
-                className="editorial-link type-body font-bold"
-              >
-                {savedNotice
-                  ? '✓ Scene staged on blush paper'
-                  : 'Save configuration for later'}
-              </button>
-            </div>
+                  <div className="flex flex-wrap items-center gap-[12px]">
+                    {isDirty && (
+                      <button
+                        type="button"
+                        disabled={saveState === 'saving'}
+                        onClick={() => {
+                          onClickSound(0.9)
+                          discardPendingUploadedPortraits()
+                          onDiscardAtelierChanges()
+                        }}
+                        className="editorial-link type-body font-bold disabled:opacity-50"
+                      >
+                        Discard Draft
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={(!isDirty && saveState !== 'error') || saveState === 'saving'}
+                      onClick={() => {
+                        onClickSound(1.1)
+                        if (activeCharacter.portrait.kind === 'private') {
+                          unsavedUploadedAssetIdsRef.current.delete(activeCharacter.portrait.assetId)
+                        }
+                        void onSaveAtelier()
+                      }}
+                      className="pill-button-outline disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {saveState === 'saved' && !isDirty ? (
+                        <Check className="h-[18px] w-[18px]" />
+                      ) : (
+                        <Save className="h-[18px] w-[18px]" />
+                      )}
+                      <span>
+                        {saveState === 'saving'
+                          ? 'Saving…'
+                          : activeConversation
+                            ? 'Save Character & Scene'
+                            : 'Save Character'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {saveState === 'error' && saveErrorMessage && (
+                  <div
+                    role="alert"
+                    className="mt-[14px] flex items-center gap-[10px] rounded-[24px] border border-[#db404f] bg-[#ffffff]/80 px-[18px] py-[10px] text-[17px] font-semibold text-[#db404f]"
+                  >
+                    <AlertCircle className="h-[18px] w-[18px] shrink-0" />
+                    <span>{saveErrorMessage}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Final CTA Row for Scenario Setup */}
+            {!isCreatingNewMuse && (
+              <div className="mt-[8px] flex flex-wrap items-center justify-between gap-[20px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClickSound(1.2)
+                    onStartCorrespondence()
+                  }}
+                  className="pill-button-coral"
+                >
+                  <Feather className="h-[18px] w-[18px]" />
+                  <span>
+                    Seal Scene &amp; Begin with {activeCharacter.name.split(' ')[0]}
+                  </span>
+                </button>
+
+                {canDeleteActiveMuse && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteMuseError(null)
+                      setIsDeleteMuseOpen(true)
+                    }}
+                    className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#db404f]/40 px-[20px] py-[8px] text-[18px] font-bold text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff]"
+                  >
+                    <Trash2 className="h-[18px] w-[18px]" />
+                    <span>Delete Muse</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      <ConfirmDeleteDialog
+        isOpen={isDeleteMuseOpen}
+        title={`Remove ${activeCharacter.name} from the salon?`}
+        description="This permanently removes this muse, all of her saved conversations, inscribed memories, and any unshared uploaded portrait."
+        affectedItems={[
+          `Muse: ${activeCharacter.name} (${ARCHETYPE_LABEL_MAP[activeCharacter.archetype]})`,
+          'All conversation threads and message history for this muse',
+          'All conversation-scoped memories and pending suggestions',
+          ...(activeCharacter.portrait.kind === 'private'
+            ? ['Uploaded private portrait file if not referenced by another muse']
+            : []),
+        ]}
+        retentionNote="Confirmed deletion cancels any in-flight reply and removes these records permanently."
+        confirmLabel="Delete Muse Permanently"
+        isDeleting={isDeletingMuse}
+        errorMessage={deleteMuseError}
+        onCancel={() => {
+          if (!isDeletingMuse) {
+            setIsDeleteMuseOpen(false)
+            setDeleteMuseError(null)
+          }
+        }}
+        onConfirm={() => void handleConfirmDeleteMuse()}
+      />
     </section>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 interface BlushShaderCanvasProps {
   fluidityMode: 'silk' | 'subtle' | 'still'
@@ -109,13 +109,33 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     targetX: 0.5,
     targetY: 0.5,
   })
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncPreference = () => setPrefersReducedMotion(mediaQuery.matches)
+    syncPreference()
+
+    mediaQuery.addEventListener('change', syncPreference)
+    return () => {
+      mediaQuery.removeEventListener('change', syncPreference)
+    }
+  }, [])
+
+  const effectiveMode: 'silk' | 'subtle' | 'still' = prefersReducedMotion ? 'still' : fluidityMode
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false })
-    if (!gl) return
+    if (!gl) {
+      setWebglUnavailable(true)
+      return
+    }
 
     const compileShader = (type: number, source: string) => {
       const shader = gl.createShader(type)
@@ -131,18 +151,48 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
 
     const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER)
     const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
-    if (!vs || !fs) return
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs)
+      if (fs) gl.deleteShader(fs)
+      setWebglUnavailable(true)
+      return
+    }
 
     const program = gl.createProgram()
-    if (!program) return
+    if (!program) {
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      setWebglUnavailable(true)
+      return
+    }
+
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
     gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
-
-    gl.useProgram(program)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.detachShader(program, vs)
+      gl.detachShader(program, fs)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      gl.deleteProgram(program)
+      setWebglUnavailable(true)
+      return
+    }
 
     const positionBuffer = gl.createBuffer()
+    if (!positionBuffer) {
+      gl.detachShader(program, vs)
+      gl.detachShader(program, fs)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      gl.deleteProgram(program)
+      setWebglUnavailable(true)
+      return
+    }
+
+    setWebglUnavailable(false)
+    gl.useProgram(program)
+
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
     gl.bufferData(
       gl.ARRAY_BUFFER,
@@ -151,20 +201,52 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     )
 
     const posLoc = gl.getAttribLocation(program, 'a_position')
-    gl.enableVertexAttribArray(posLoc)
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
+    if (posLoc >= 0) {
+      gl.enableVertexAttribArray(posLoc)
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
+    }
 
     const timeLoc = gl.getUniformLocation(program, 'u_time')
     const resLoc = gl.getUniformLocation(program, 'u_resolution')
     const mouseLoc = gl.getUniformLocation(program, 'u_mouse')
     const intensityLoc = gl.getUniformLocation(program, 'u_intensity')
 
+    const startTime = performance.now()
+    let rafId = 0
+    let contextLost = false
+
+    const drawFrame = (now: number) => {
+      if (contextLost || gl.isContextLost()) return
+
+      const elapsed = effectiveMode === 'still' ? 0 : (now - startTime) * 0.001
+      if (effectiveMode === 'still') {
+        mouseRef.current.x = 0.5
+        mouseRef.current.y = 0.5
+      } else {
+        mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.06
+        mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.06
+      }
+
+      const intensityValue =
+        effectiveMode === 'silk' ? 1.25 : effectiveMode === 'subtle' ? 0.65 : 0.0
+
+      gl.uniform1f(timeLoc, elapsed)
+      gl.uniform2f(resLoc, canvas.width, canvas.height)
+      gl.uniform2f(mouseLoc, mouseRef.current.x, mouseRef.current.y)
+      gl.uniform1f(intensityLoc, intensityValue)
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
+    }
+
     const handleResize = () => {
-      if (!canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
-      gl.viewport(0, 0, canvas.width, canvas.height)
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr))
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr))
+      if (!contextLost && !gl.isContextLost()) {
+        gl.viewport(0, 0, canvas.width, canvas.height)
+        // Always paint immediately after resizing so Still Cotton never clears to a black buffer
+        drawFrame(performance.now())
+      }
     }
 
     handleResize()
@@ -174,47 +256,89 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
       mouseRef.current.targetX = e.clientX / Math.max(window.innerWidth, 1)
       mouseRef.current.targetY = 1.0 - e.clientY / Math.max(window.innerHeight, 1)
     }
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    if (effectiveMode !== 'still') {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    }
 
-    let rafId = 0
-    const startTime = performance.now()
+    const handleContextLost = (event: Event) => {
+      event.preventDefault()
+      contextLost = true
+      cancelAnimationFrame(rafId)
+      setWebglUnavailable(true)
+    }
+
+    const handleContextRestored = () => {
+      contextLost = false
+      setWebglUnavailable(false)
+    }
+
+    canvas.addEventListener('webglcontextlost', handleContextLost)
+    canvas.addEventListener('webglcontextrestored', handleContextRestored)
 
     const render = (now: number) => {
-      const elapsed = (now - startTime) * 0.001
-      mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.06
-      mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.06
-
-      const intensityValue =
-        fluidityMode === 'silk' ? 1.25 : fluidityMode === 'subtle' ? 0.65 : 0.0
-
-      gl.uniform1f(timeLoc, elapsed)
-      gl.uniform2f(resLoc, canvas.width, canvas.height)
-      gl.uniform2f(mouseLoc, mouseRef.current.x, mouseRef.current.y)
-      gl.uniform1f(intensityLoc, intensityValue)
-
-      gl.drawArrays(gl.TRIANGLES, 0, 6)
-
-      if (fluidityMode !== 'still') {
+      drawFrame(now)
+      if (effectiveMode !== 'still' && !contextLost) {
         rafId = requestAnimationFrame(render)
       }
     }
 
-    rafId = requestAnimationFrame(render)
+    if (effectiveMode === 'still') {
+      drawFrame(performance.now())
+    } else {
+      rafId = requestAnimationFrame(render)
+    }
 
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('resize', handleResize)
-      window.removeEventListener('pointermove', handlePointerMove)
+      if (effectiveMode !== 'still') {
+        window.removeEventListener('pointermove', handlePointerMove)
+      }
+      canvas.removeEventListener('webglcontextlost', handleContextLost)
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored)
+
+      if (!gl.isContextLost()) {
+        if (posLoc >= 0) {
+          gl.disableVertexAttribArray(posLoc)
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, null)
+        gl.deleteBuffer(positionBuffer)
+        gl.useProgram(null)
+        gl.detachShader(program, vs)
+        gl.detachShader(program, fs)
+        gl.deleteShader(vs)
+        gl.deleteShader(fs)
+        gl.deleteProgram(program)
+      }
     }
-  }, [fluidityMode])
+  }, [effectiveMode])
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
+      {/* Attractive #fce1e3 CSS cotton-paper fallback (also prevents any black flash before WebGL paints) */}
+      <div
         aria-hidden="true"
+        data-paper-fallback={webglUnavailable ? 'true' : 'false'}
         className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+        style={{
+          backgroundColor: '#fce1e3',
+          backgroundImage: [
+            'radial-gradient(68% 54% at 18% 14%, rgba(255, 240, 241, 0.92) 0%, rgba(252, 225, 227, 0) 68%)',
+            'radial-gradient(56% 52% at 84% 22%, rgba(246, 205, 209, 0.58) 0%, rgba(252, 225, 227, 0) 72%)',
+            'radial-gradient(64% 58% at 72% 84%, rgba(219, 64, 79, 0.065) 0%, rgba(252, 225, 227, 0) 70%)',
+            'radial-gradient(48% 46% at 24% 78%, rgba(255, 244, 245, 0.75) 0%, rgba(252, 225, 227, 0) 70%)',
+            'repeating-linear-gradient(12deg, rgba(219, 64, 79, 0.014) 0px, rgba(219, 64, 79, 0.014) 1px, transparent 1px, transparent 5px)',
+          ].join(', '),
+        }}
       />
+      {!webglUnavailable ? (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          data-fluidity-mode={effectiveMode}
+          className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+        />
+      ) : null}
       {/* SVG Liquid Refraction Filter for Plasmamorphic Portrait Vessels */}
       <svg className="pointer-events-none fixed h-0 w-0" aria-hidden="true">
         <defs>

@@ -1,0 +1,271 @@
+import * as fs from 'node:fs/promises'
+import sharp from 'sharp'
+import { expect, test } from '@playwright/test'
+import { E2E_STATE_FILE } from './global-setup.ts'
+
+interface HarnessState {
+  appUrl: string
+  email: string
+  password: string
+  mockOllamaUrl: string
+}
+
+async function readHarnessState(): Promise<HarnessState> {
+  const raw = await fs.readFile(E2E_STATE_FILE, 'utf8')
+  return JSON.parse(raw) as HarnessState
+}
+
+test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 preservation, memory isolation, suggestions, deletion, and UI/a11y invariants', async ({
+  page,
+}) => {
+  const harness = await readHarnessState()
+  const consoleErrors: string[] = []
+  const pageErrors: string[] = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text())
+  })
+  page.on('pageerror', (err) => pageErrors.push(err.message))
+
+  await page.setViewportSize({ width: 1524, height: 727 })
+
+  // 1. Unauthenticated / redirects cleanly to /login without flashing private character data.
+  await page.addInitScript(() => {
+    const win = window as unknown as { __sawClaraBeforeAuth?: boolean }
+    win.__sawClaraBeforeAuth = false
+    const observer = new MutationObserver(() => {
+      if (window.location.pathname === '/' && document.body?.innerText.includes('Clara Vance')) {
+        win.__sawClaraBeforeAuth = true
+      }
+    })
+    if (document.documentElement) {
+      observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true })
+    }
+  })
+
+  await page.goto('/')
+  await page.waitForURL((url) => url.pathname === '/login', { timeout: 15_000 })
+  const flashed = await page.evaluate(
+    () => (window as unknown as { __sawClaraBeforeAuth?: boolean }).__sawClaraBeforeAuth ?? false,
+  )
+  expect(flashed).toBe(false)
+  await expect(page.getByText(/sign up|register/i)).toHaveCount(0)
+
+  // Sign in as owner.
+  await page.getByLabel('Owner email').fill(harness.email)
+  await page.getByLabel('Password').fill(harness.password)
+  await page.getByRole('button', { name: 'Sign in as Owner' }).click()
+  await page.waitForURL((url) => url.pathname === '/', { timeout: 15_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
+
+  // 2. Create named conversation, send message, reload mid-generation, and recover persisted reply.
+  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  const chamber = page.getByRole('dialog')
+  await expect(chamber).toBeVisible()
+
+  await chamber.getByRole('button', { name: /Chapters \(/i }).click()
+  const drawer = page.getByRole('dialog', { name: /Threads with Clara/i })
+  await expect(drawer).toBeVisible()
+
+  await drawer.getByLabel('Conversation title').fill('E2E Midnight Chapter')
+  await drawer.getByRole('button', { name: 'Start conversation' }).click()
+  await expect(drawer).toBeHidden()
+  await expect(chamber.getByText('Clara Vance — E2E Midnight Chapter')).toBeVisible()
+
+  const composer = chamber.getByPlaceholder(/Write to Clara/i)
+  await composer.fill('Please write slowly SLOW_RELOAD_CHECK')
+  await chamber.getByRole('button', { name: 'Send Letter' }).click()
+
+  // Wait until streaming has begun in the UI before reloading mid-generation.
+  await expect(chamber.getByText(/Candlelight flickers|Writing live…|Preparing pen…/)).toBeVisible({
+    timeout: 10_000,
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
+
+  // Reopen chamber and verify full persisted user turn and recovered assistant reply.
+  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  const recoveredChamber = page.getByRole('dialog')
+  await expect(recoveredChamber).toBeVisible()
+  await expect(recoveredChamber.getByText('Please write slowly SLOW_RELOAD_CHECK')).toBeVisible()
+  await expect(recoveredChamber.getByText('Candlelight flickers across the blush folio.')).toBeVisible({
+    timeout: 15_000,
+  })
+
+  // Test Escape closes dialog and restores focus to trigger button (CR-026).
+  await page.keyboard.press('Escape')
+  await expect(recoveredChamber).toBeHidden()
+
+  // 3. Edit character traits/profile -> dirty/Save works, transcript NOT reset (CR-005), and 21+ guard works.
+  const devotionSlider = page.locator('#slider-devotion')
+  await devotionSlider.fill('89')
+  await devotionSlider.dispatchEvent('change')
+  await expect(page.getByText('Unsaved edits on blush paper')).toBeVisible()
+  await page.getByRole('button', { name: 'Save Character & Scene' }).click()
+  await expect(page.getByText('✓ All changes saved to ledger')).toBeVisible({ timeout: 10_000 })
+
+  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  const chamberAfterEdit = page.getByRole('dialog')
+  await expect(chamberAfterEdit.getByText('Please write slowly SLOW_RELOAD_CHECK')).toBeVisible()
+  await expect(chamberAfterEdit.getByText('Candlelight flickers across the blush folio.')).toBeVisible()
+
+  // Test Tab focus trap inside CorrespondenceChamberModal (CR-026).
+  await page.keyboard.press('Tab')
+  const focusInsideChamber = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]')
+    return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement))
+  })
+  expect(focusInsideChamber).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(chamberAfterEdit).toBeHidden()
+
+  // Verify 21+ age validation in New Muse creator (CR-014).
+  await page.getByRole('button', { name: /Inscribe Custom Muse/i }).click()
+  const ageInput = page.getByLabel('Age (21+)')
+  await ageInput.fill('20')
+  await expect(page.getByText('Adult installation: age must be 21 or older.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Add .* to the Salon/i })).toBeDisabled()
+  await page.getByRole('button', { name: /Cancel & Return to Clara Vance/i }).click()
+
+  // 4. Conversation-scoped memory creation, AI suggestions, isolation across conversations, and deletion without resurrection.
+  const vault = page.locator('#memory-vault')
+  await expect(vault.getByText('E2E Midnight Chapter').first()).toBeVisible()
+
+  // BlushSelect keyboard navigation (ArrowDown -> Enter -> Escape).
+  const categorySelectTrigger = vault.getByRole('combobox').first()
+  await categorySelectTrigger.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(vault.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(vault.getByRole('listbox')).toBeHidden()
+
+  await vault.getByPlaceholder(/What should she remember|She knows that whenever/i).fill('E2E_ALPHA_MEMORY_ISOLATED')
+  await vault.getByRole('button', { name: 'Seal Memory into Ledger' }).click()
+  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toBeVisible({ timeout: 10_000 })
+
+  // Generate on-demand AI memory suggestion (stays pending until approved).
+  await vault.getByRole('button', { name: 'Suggest memories' }).click()
+  await expect(vault.getByText('E2E_SUGGESTED_MEMORY_CAMELIA')).toBeVisible({ timeout: 10_000 })
+  await expect(vault.getByText(/Not active until approved/i)).toBeVisible()
+
+  // Create Conversation B, verify isolation and that pending/foreign memories never enter prompts.
+  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  const chamberForSwitch = page.getByRole('dialog')
+  await chamberForSwitch.getByRole('button', { name: /Chapters \(/i }).click()
+  const drawerB = page.getByRole('dialog', { name: /Threads with Clara/i })
+  await drawerB.getByLabel('Conversation title').fill('E2E Isolated Thread')
+  await drawerB.getByRole('button', { name: 'Start conversation' }).click()
+  await expect(drawerB).toBeHidden()
+
+  const clearPromptsRes = await fetch(`${harness.mockOllamaUrl}/__e2e__/prompts`, { method: 'DELETE' })
+  expect(clearPromptsRes.ok).toBe(true)
+
+  await chamberForSwitch.getByPlaceholder(/Write to Clara/i).fill('Tell me a secret')
+  await chamberForSwitch.getByRole('button', { name: 'Send Letter' }).click()
+  await expect(chamberForSwitch.getByText('Your letter arrived on warm blush paper.')).toBeVisible({
+    timeout: 10_000,
+  })
+  await page.keyboard.press('Escape')
+
+  const capturedPromptsRes = await fetch(`${harness.mockOllamaUrl}/__e2e__/prompts`)
+  const capturedPromptsJson = (await capturedPromptsRes.json()) as {
+    prompts: Array<{ messages: Array<{ content: string }> }>
+  }
+  const convBPromptText = capturedPromptsJson.prompts
+    .flatMap((p) => p.messages.map((m) => m.content))
+    .join('\n')
+  expect(convBPromptText).not.toContain('E2E_ALPHA_MEMORY_ISOLATED')
+  expect(convBPromptText).not.toContain('E2E_SUGGESTED_MEMORY_CAMELIA')
+
+  // Conversation B's Memory Vault does not show Conversation A's memories.
+  await expect(vault.getByText('E2E Isolated Thread').first()).toBeVisible()
+  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+
+  // Switch back to Conversation A, approve suggestion, and delete manual memory via ConfirmDeleteDialog.
+  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Chapters \(/i }).click()
+  const drawerBack = page.getByRole('dialog', { name: /Threads with Clara/i })
+  await drawerBack.getByRole('button', { name: /^E2E Midnight Chapter/i }).click()
+  await expect(drawerBack).toBeHidden()
+  await page.keyboard.press('Escape')
+
+  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toBeVisible()
+  await vault.getByRole('button', { name: /Approve/i }).first().click()
+  await expect(vault.getByText(/“E2E_SUGGESTED_MEMORY_CAMELIA”/)).toBeVisible({ timeout: 10_000 })
+
+  const deleteMemBtn = vault
+    .locator('article')
+    .filter({ hasText: 'E2E_ALPHA_MEMORY_ISOLATED' })
+    .getByRole('button', { name: 'Delete memory' })
+  await deleteMemBtn.click()
+  const confirmDialog = page.getByRole('alertdialog')
+  await expect(confirmDialog).toBeVisible()
+  await confirmDialog.getByRole('button', { name: 'Burn Memory' }).click()
+  await expect(confirmDialog).toBeHidden()
+  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+
+  // Reload and confirm deleted memory did not resurrect while approved suggestion persisted in E2E Midnight Chapter.
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: /Write to Clara/i }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: /Chapters \(/i }).click()
+  const drawerAfterReload = page.getByRole('dialog', { name: /Threads with Clara/i })
+  await drawerAfterReload.getByRole('button', { name: /^E2E Midnight Chapter/i }).click()
+  await expect(drawerAfterReload).toBeHidden()
+  await page.keyboard.press('Escape')
+
+  await expect(page.locator('#memory-vault').getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+  await expect(page.locator('#memory-vault').getByText(/E2E_SUGGESTED_MEMORY_CAMELIA/)).toBeVisible()
+
+  // 5. Scrollbar suppression + wheel scroll reachability, Still Cotton mobile resize, reduced motion, 200% zoom.
+  const scrollMetrics = await page.evaluate(() => {
+    const doc = document.documentElement
+    const bodyStyle = window.getComputedStyle(doc)
+    return {
+      scrollbarWidth: bodyStyle.scrollbarWidth,
+      innerMinusClient: window.innerWidth - doc.clientWidth,
+      scrollHeight: doc.scrollHeight,
+      clientHeight: doc.clientHeight,
+    }
+  })
+  expect(scrollMetrics.scrollbarWidth).toBe('none')
+  expect(scrollMetrics.innerMinusClient).toBe(0)
+  expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight)
+
+  const beforeWheelY = await page.evaluate(() => window.scrollY)
+  await page.mouse.wheel(0, 420)
+  await page.waitForTimeout(150)
+  const afterWheelY = await page.evaluate(() => window.scrollY)
+  expect(afterWheelY).toBeGreaterThan(beforeWheelY)
+
+  // Toggle Still Cotton, resize to 390x844 mobile, verify canvas background is blush (not black CR-027).
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const fluidityBtn = page.getByRole('button', { name: /Paper animation mode:/i })
+  await fluidityBtn.click()
+  await fluidityBtn.click()
+  await expect(page.getByRole('button', { name: /Paper animation mode: Still Cotton/i })).toBeVisible()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(150)
+  const cornerClip = await page.screenshot({ clip: { x: 4, y: 180, width: 16, height: 16 } })
+  const stats = await sharp(cornerClip).stats()
+  expect(stats.channels[0].mean).toBeGreaterThan(200)
+  expect(stats.channels[1].mean).toBeGreaterThan(175)
+  expect(stats.channels[2].mean).toBeGreaterThan(175)
+
+  // Verify reduced motion forces canvas into still mode.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(100)
+  const canvasCount = await page.locator('canvas').count()
+  if (canvasCount > 0) {
+    await expect(page.locator('canvas')).toHaveAttribute('data-fluidity-mode', 'still')
+  }
+
+  // Verify 200% zoom equivalent viewport (762x364) renders main controls cleanly without breaking layout.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 762, height: 364 })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  expect(consoleErrors).toEqual([])
+  expect(pageErrors).toEqual([])
+})

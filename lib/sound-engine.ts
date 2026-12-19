@@ -3,102 +3,296 @@
 // Generative Web Audio API Tactile Soundscape Engine for L'Heure Corail
 // Produces warm paper rustles, fountain-pen nib ticks, wax-seal chords, and hushed room tone
 
+export type SoundAudioState = AudioContextState | 'uninitialized' | 'unsupported'
+
+export interface SoundEngineSnapshot {
+  enabled: boolean
+  audioState: SoundAudioState
+  lastError: string | null
+}
+
+type SoundEngineListener = (snapshot: SoundEngineSnapshot) => void
+
+interface AmbientNodes {
+  osc1: OscillatorNode
+  osc2: OscillatorNode
+  filter: BiquadFilterNode
+  gain: GainNode
+}
+
+function getAudioContextConstructor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null
+  const win = window as unknown as {
+    AudioContext?: typeof AudioContext
+    webkitAudioContext?: typeof AudioContext
+  }
+  return win.AudioContext || win.webkitAudioContext || null
+}
+
+function formatAudioError(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return error.message
+  }
+  return fallback
+}
+
 class SalonSoundEngine {
   private ctx: AudioContext | null = null
   private enabled: boolean = false
-  private ambientNodes: { osc1?: OscillatorNode; osc2?: OscillatorNode; gain?: GainNode } | null =
-    null
+  private lastError: string | null = null
+  private ambientNodes: AmbientNodes | null = null
+  private stopTimeoutId: ReturnType<typeof setTimeout> | null = null
+  private listeners = new Set<SoundEngineListener>()
+
+  private notifyListeners() {
+    const snapshot = this.getSnapshot()
+    this.listeners.forEach((listener) => {
+      listener(snapshot)
+    })
+  }
+
+  public getAudioState(): SoundAudioState {
+    if (typeof window === 'undefined') return 'uninitialized'
+    if (this.ctx) return this.ctx.state
+    return getAudioContextConstructor() ? 'uninitialized' : 'unsupported'
+  }
+
+  public getLastError(): string | null {
+    return this.lastError
+  }
+
+  public getSnapshot(): SoundEngineSnapshot {
+    return {
+      enabled: this.isEnabled(),
+      audioState: this.getAudioState(),
+      lastError: this.lastError,
+    }
+  }
+
+  public subscribe(listener: SoundEngineListener): () => void {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  private handlePlaybackFailure(context: string, error: unknown, disableOnFailure: boolean) {
+    this.lastError = `${context}: ${formatAudioError(error, 'Audio playback failed.')}`
+    if (disableOnFailure) {
+      this.enabled = false
+      this.clearStopTimeout()
+      this.teardownAmbientNodesImmediately()
+    }
+    this.notifyListeners()
+  }
+
+  private clearStopTimeout() {
+    if (this.stopTimeoutId !== null) {
+      clearTimeout(this.stopTimeoutId)
+      this.stopTimeoutId = null
+    }
+  }
+
+  private teardownAmbientNodesImmediately() {
+    const nodes = this.ambientNodes
+    this.ambientNodes = null
+    if (!nodes) return
+    try {
+      nodes.osc1.stop()
+    } catch {}
+    try {
+      nodes.osc2.stop()
+    } catch {}
+    try {
+      nodes.osc1.disconnect()
+      nodes.osc2.disconnect()
+      nodes.filter.disconnect()
+      nodes.gain.disconnect()
+    } catch {}
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      if (AudioCtx) {
-        this.ctx = new AudioCtx()
+    const AudioCtx = getAudioContextConstructor()
+    if (!AudioCtx) {
+      this.handlePlaybackFailure(
+        'Audio initialization',
+        new Error('Web Audio API is unavailable in this browser.'),
+        true,
+      )
+      return null
+    }
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      try {
+        const ctx = new AudioCtx()
+        ctx.onstatechange = () => {
+          if (this.ctx !== ctx) return
+          if (ctx.state === 'closed') {
+            this.enabled = false
+            this.clearStopTimeout()
+            this.teardownAmbientNodesImmediately()
+          }
+          this.notifyListeners()
+        }
+        this.ctx = ctx
+      } catch (error) {
+        this.handlePlaybackFailure('Audio initialization', error, true)
+        return null
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {})
+
+    if (this.ctx.state === 'suspended') {
+      this.ctx
+        .resume()
+        .then(() => {
+          if (!this.ctx) return
+          if (this.ctx.state !== 'running') {
+            if (this.enabled) {
+              this.handlePlaybackFailure(
+                'Audio resume',
+                new Error(`AudioContext remained ${this.ctx.state}.`),
+                true,
+              )
+            }
+            return
+          }
+          if (this.enabled) {
+            this.lastError = null
+            if (!this.ambientNodes) {
+              this.startAmbientDrone()
+            }
+          }
+          this.notifyListeners()
+        })
+        .catch((error) => {
+          if (this.enabled) {
+            this.handlePlaybackFailure('Audio resume', error, true)
+          }
+        })
     }
+
     return this.ctx
   }
 
   public isEnabled(): boolean {
-    return this.enabled
+    return this.enabled && this.ctx !== null && this.ctx.state !== 'closed'
   }
 
   public toggleSound(): boolean {
-    this.enabled = !this.enabled
     if (this.enabled) {
-      this.ensureContext()
-      this.playWaxSealChord()
-      this.startAmbientDrone()
-    } else {
+      this.enabled = false
+      this.lastError = null
       this.stopAmbientDrone()
+      this.notifyListeners()
+      return false
     }
-    return this.enabled
+
+    this.lastError = null
+    this.enabled = true
+    const ctx = this.ensureContext()
+    if (!ctx || ctx.state === 'closed') {
+      this.enabled = false
+      if (!this.lastError) {
+        this.lastError = 'Audio initialization: AudioContext is unavailable.'
+      }
+      this.notifyListeners()
+      return false
+    }
+
+    const chordPlayed = this.playWaxSealChord()
+    const droneStarted = this.startAmbientDrone()
+    if (!chordPlayed || !droneStarted) {
+      this.enabled = false
+      this.teardownAmbientNodesImmediately()
+      this.notifyListeners()
+      return false
+    }
+
+    this.notifyListeners()
+    return true
   }
 
-  private startAmbientDrone() {
+  private startAmbientDrone(): boolean {
+    // Cancel any pending fade-out timeout so rapid off/on toggles never kill the new drone
+    this.clearStopTimeout()
+
     const ctx = this.ensureContext()
-    if (!ctx || this.ambientNodes) return
+    if (!ctx || ctx.state === 'closed') return false
+
+    if (this.ambientNodes) {
+      this.teardownAmbientNodesImmediately()
+    }
+
     try {
+      const now = ctx.currentTime
       const gain = ctx.createGain()
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime)
-      gain.gain.exponentialRampToValueAtTime(0.012, ctx.currentTime + 2.0)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.012, now + 2.0)
 
       const filter = ctx.createBiquadFilter()
       filter.type = 'lowpass'
-      filter.frequency.setValueAtTime(220, ctx.currentTime)
+      filter.frequency.setValueAtTime(220, now)
 
       const osc1 = ctx.createOscillator()
       const osc2 = ctx.createOscillator()
       osc1.type = 'sine'
       osc2.type = 'triangle'
-      osc1.frequency.setValueAtTime(110, ctx.currentTime) // Warm A2
-      osc2.frequency.setValueAtTime(164.81, ctx.currentTime) // E3 fifth
+      osc1.frequency.setValueAtTime(110, now) // Warm A2
+      osc2.frequency.setValueAtTime(164.81, now) // E3 fifth
 
       osc1.connect(filter)
       osc2.connect(filter)
       filter.connect(gain)
       gain.connect(ctx.destination)
 
-      osc1.start()
-      osc2.start()
-      this.ambientNodes = { osc1, osc2, gain }
-    } catch {
-      // Ignore audio autoplay block if any
+      osc1.start(now)
+      osc2.start(now)
+      this.ambientNodes = { osc1, osc2, filter, gain }
+      return true
+    } catch (error) {
+      this.handlePlaybackFailure('Ambient drone', error, true)
+      return false
     }
   }
 
   private stopAmbientDrone() {
-    if (!this.ambientNodes || !this.ctx) return
+    this.clearStopTimeout()
+    const nodes = this.ambientNodes
+    if (!nodes) return
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.teardownAmbientNodesImmediately()
+      return
+    }
+
     try {
-      const { osc1, osc2, gain } = this.ambientNodes
-      if (gain) {
-        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.4)
-      }
-      setTimeout(() => {
-        try {
-          osc1?.stop()
-          osc2?.stop()
-        } catch {}
-        this.ambientNodes = null
+      const now = this.ctx.currentTime
+      nodes.gain.gain.cancelScheduledValues(now)
+      nodes.gain.gain.setValueAtTime(Math.max(nodes.gain.gain.value, 0.0001), now)
+      nodes.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4)
+
+      this.stopTimeoutId = setTimeout(() => {
+        this.stopTimeoutId = null
+        if (this.ambientNodes === nodes) {
+          this.teardownAmbientNodesImmediately()
+        }
       }, 450)
-    } catch {
-      this.ambientNodes = null
+    } catch (error) {
+      this.teardownAmbientNodesImmediately()
+      this.handlePlaybackFailure('Stop ambient drone', error, false)
     }
   }
 
   // Tactile cotton-paper brush when hovering a character portrait
-  public playPaperWhisper() {
-    if (!this.enabled) return
+  public playPaperWhisper(): boolean {
+    if (!this.enabled) return false
     const ctx = this.ensureContext()
-    if (!ctx) return
+    if (!ctx || ctx.state === 'closed') return false
 
     try {
       const duration = 0.14
-      const bufferSize = ctx.sampleRate * duration
+      const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration))
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
       const data = buffer.getChannelData(0)
       for (let i = 0; i < bufferSize; i++) {
@@ -122,14 +316,18 @@ class SalonSoundEngine {
       gain.connect(ctx.destination)
 
       noise.start()
-    } catch {}
+      return true
+    } catch (error) {
+      this.handlePlaybackFailure('Paper whisper', error, false)
+      return false
+    }
   }
 
   // Delicate fountain-pen nib tick on pills, sliders, and archetype filters
-  public playNibClick(pitchMultiplier: number = 1) {
-    if (!this.enabled) return
+  public playNibClick(pitchMultiplier: number = 1): boolean {
+    if (!this.enabled) return false
     const ctx = this.ensureContext()
-    if (!ctx) return
+    if (!ctx || ctx.state === 'closed') return false
 
     try {
       const osc = ctx.createOscillator()
@@ -146,14 +344,18 @@ class SalonSoundEngine {
       gain.connect(ctx.destination)
       osc.start()
       osc.stop(ctx.currentTime + 0.065)
-    } catch {}
+      return true
+    } catch (error) {
+      this.handlePlaybackFailure('Nib click', error, false)
+      return false
+    }
   }
 
   // Warm intimate chord when unsealing a letter or entering the chamber
-  public playWaxSealChord() {
-    if (!this.enabled) return
+  public playWaxSealChord(): boolean {
+    if (!this.enabled) return false
     const ctx = this.ensureContext()
-    if (!ctx) return
+    if (!ctx || ctx.state === 'closed') return false
 
     try {
       const freqs = [220, 277.18, 329.63, 415.3] // Warm Amaj7
@@ -181,14 +383,18 @@ class SalonSoundEngine {
         osc.start(now + idx * 0.04)
         osc.stop(now + 1.3)
       })
-    } catch {}
+      return true
+    } catch (error) {
+      this.handlePlaybackFailure('Wax seal chord', error, false)
+      return false
+    }
   }
 
   // Chime when inscribing or burning a long-term memory
-  public playMemoryChime(isDelete: boolean = false) {
-    if (!this.enabled) return
+  public playMemoryChime(isDelete: boolean = false): boolean {
+    if (!this.enabled) return false
     const ctx = this.ensureContext()
-    if (!ctx) return
+    if (!ctx || ctx.state === 'closed') return false
 
     try {
       const now = ctx.currentTime
@@ -210,7 +416,11 @@ class SalonSoundEngine {
       gain.connect(ctx.destination)
       osc.start(now)
       osc.stop(now + 0.42)
-    } catch {}
+      return true
+    } catch (error) {
+      this.handlePlaybackFailure('Memory chime', error, false)
+      return false
+    }
   }
 }
 

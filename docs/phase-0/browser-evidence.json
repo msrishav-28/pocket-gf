@@ -1,0 +1,92 @@
+{
+  "capturedAtUtc": "2026-11-07T21:40:28.677Z",
+  "browser": "ego-browser Chromium, CLI guide 2.2.0",
+  "url": "http://127.0.0.1:3148",
+  "buildCommand": "node node_modules/next/dist/bin/next build --webpack",
+  "buildEnvironment": "network-enabled execution; NEXT_TELEMETRY_DISABLED=1",
+  "character": "Clara Vance (seed)",
+  "desktop": {
+    "width": 1524,
+    "height": 727,
+    "paper": "Still Cotton"
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "paper": "Liquid Silk for home; Still Cotton at dialog capture",
+    "emulation": "CSS viewport via CDP, mobile:false; not an actual phone"
+  },
+  "typography": {
+    "rootPx": 18,
+    "bodyClassPx": 20.25,
+    "desktopDisplayPx": 78.75,
+    "mobileDisplayPx": 51.3,
+    "families": [
+      "Sansita",
+      "Nunito Sans",
+      "Lora"
+    ]
+  },
+  "reproductions": {
+    "memorySave": {
+      "beforeMessageBubbles": 3,
+      "afterMessageBubbles": 1,
+      "description": "Saving the synthetic user message as memory reset the transcript; its marker remained visible in the memory sidebar."
+    },
+    "escapeClosedDialog": false,
+    "reloadMemoryCount": 3,
+    "mobileTranscriptClientHeight": 80,
+    "mobileTranscriptScrollHeight": 1207
+  },
+  "screenshots": [
+    {
+      "file": "desktop-chat.png",
+      "width": 1524,
+      "height": 727,
+      "bytes": 519927,
+      "sha256": "cf18d8dc4b43978792ddebfb2157f6d81041588153b997d3f3e8c6e0532e4152"
+    },
+    {
+      "file": "desktop-home.png",
+      "width": 1524,
+      "height": 727,
+      "bytes": 1037115,
+      "sha256": "b4d5c750a4677d0191fd0d417918450d1a8f1b2ee16fbdf964028d71ab1c64e4"
+    },
+    {
+      "file": "desktop-memory.png",
+      "width": 1524,
+      "height": 727,
+      "bytes": 231374,
+      "sha256": "8794284fce8e31e33f3e1f3be3509df465b718738a22792d69fa71928bb1a656"
+    },
+    {
+      "file": "desktop-scene.png",
+      "width": 1524,
+      "height": 727,
+      "bytes": 1082071,
+      "sha256": "87103aad54af883dfc0d9a0aa78c46d83c2860d179afab6302142259649dc502"
+    },
+    {
+      "file": "mobile-chat.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 140294,
+      "sha256": "91434b67b270f6509611f48f1edd0b4be459cdd11867f172a6001a1832ad4363"
+    },
+    {
+      "file": "mobile-home.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 336063,
+      "sha256": "923ff6cee88ff4551ae8e7fc9abaf2e9c075943070cd316bb77551c1203b6391"
+    },
+    {
+      "file": "mobile-still-resize-defect.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 66475,
+      "sha256": "6dccbed3775a1598eea5c5a73a43fe578d9ee0b0deb78efa8123c8ab9192e233"
+    }
+  ]
+}

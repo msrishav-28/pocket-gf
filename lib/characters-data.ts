@@ -1,19 +1,5 @@
-export type ArchetypeId =
-  | 'traditional'
-  | 'shy'
-  | 'outgoing'
-  | 'sexy'
-  | 'seductive'
-  | 'playful'
-  | 'horny'
-  | 'edgy'
-
-export type MemoryCategory =
-  | 'Core Bond'
-  | 'Shared Secret'
-  | 'Sensory Preference'
-  | 'Boundary & Desire'
-  | 'Recent Episode'
+import type { ArchetypeId, CharacterTraits, MemoryCategory } from './domain/contracts'
+export type { ArchetypeId, CharacterTraits, MemoryCategory } from './domain/contracts'
 
 export interface CharacterMemory {
   id: string
@@ -22,13 +8,6 @@ export interface CharacterMemory {
   timestamp: string
   pinned: boolean
   emotionalWeight: number // 1 - 100
-}
-
-export interface CharacterTraits {
-  devotion: number // 0 - 100
-  boldness: number // 0 - 100
-  passion: number // 0 - 100
-  command: number // 0 - 100
 }
 
 export interface CharacterMuse {
