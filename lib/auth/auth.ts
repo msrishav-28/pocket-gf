@@ -5,7 +5,7 @@ import type { Pool } from 'pg'
 import { readServerEnvironment, type ServerEnvironment } from '../config/environment.ts'
 import { getServerPool } from '../data/pool.ts'
 
-export const APP_AUTH_NAME = "L'Heure Corail"
+export const APP_AUTH_NAME = 'Maison du Désir'
 
 const TWO_FACTOR_VERIFY_PATHS = new Set([
   '/two-factor/verify-totp',
@@ -128,20 +128,20 @@ function buildAuthInstance(env: ServerEnvironment) {
 
 export type AppAuth = ReturnType<typeof buildAuthInstance>
 
-const globalForAuth = globalThis as { __lheureCorailAuth?: Map<string, AppAuth> }
+const globalForAuth = globalThis as { __maisonDuDesirAuth?: Map<string, AppAuth> }
 
 export function getAuth(envInput: ServerEnvironment = readServerEnvironment(process.env)): AppAuth {
-  if (!globalForAuth.__lheureCorailAuth) {
-    globalForAuth.__lheureCorailAuth = new Map()
+  if (!globalForAuth.__maisonDuDesirAuth) {
+    globalForAuth.__maisonDuDesirAuth = new Map()
   }
   const cacheKey = `${envInput.databaseUrl}|${envInput.appUrl}|${envInput.authSecret}`
-  const existing = globalForAuth.__lheureCorailAuth.get(cacheKey)
+  const existing = globalForAuth.__maisonDuDesirAuth.get(cacheKey)
   if (existing) return existing
   const instance = buildAuthInstance(envInput)
-  globalForAuth.__lheureCorailAuth.set(cacheKey, instance)
+  globalForAuth.__maisonDuDesirAuth.set(cacheKey, instance)
   return instance
 }
 
 export function clearAuthCache(): void {
-  globalForAuth.__lheureCorailAuth?.clear()
+  globalForAuth.__maisonDuDesirAuth?.clear()
 }

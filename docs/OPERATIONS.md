@@ -1,93 +1,116 @@
-# Operations & Deployment Guide
+# Operations & Hosting Guide
 
-This guide documents operational procedures for running **L’Heure Corail** across its two independent single-owner installations: **local laptop** and **hosted Vercel**. All commands reflect implemented repository scripts; live Ollama, OpenRouter, and Vercel deployments remain unexecuted until the owner supplies live credentials and authorization.
+This guide covers running, hosting, scaling, backing up, and auditing **Maison du Désir** across supported single-owner topologies.
 
 ---
 
-## 1. Local Installation (Laptop + Local PostgreSQL + Local Portraits + Ollama)
+## Hosting & Service Topologies
 
-1. **Install dependencies (Node `24.17+ <25`, `pnpm 12.5.1`):**
-   ```text
-   pnpm install --frozen-lockfile
-   ```
-2. **Create `.env.local` from `.env.example` (never commit `.env.local`):**
-   - `APP_URL=http://127.0.0.1:3000`
-   - `DATABASE_URL=postgresql://...` (your local PostgreSQL database)
-   - `DATABASE_DIRECT_URL=` (optional; defaults to `DATABASE_URL`)
-   - `BETTER_AUTH_SECRET=` (at least 32 cryptographically random characters)
-   - `STORAGE_DRIVER=local`
-   - `LOCAL_PORTRAITS_DIR=.data/portraits` (git-ignored; if overridden outside `.data/`, add that custom folder to `.gitignore`)
-   - `OLLAMA_BASE_URL=http://127.0.0.1:11434` (stored as default in `provider_settings.ollama_base_url` via migrations; chat & suggestions read saved `/settings`)
-   - `HOSTED_REQUIRE_2FA=false` (set `true` to enforce 2FA locally too)
-3. **Validate config, migrate schema, and initialize the single owner (`21+`):**
-   ```powershell
+```mermaid
+flowchart LR
+    subgraph Local["Topology 1: Local Laptop / Workstation"]
+        LApp["Next.js (127.0.0.1:3000)"] --> LPG[("Local PostgreSQL")]
+        LApp --> LDisk["Local Disk (.data/portraits)"]
+        LApp --> LOllama["Local Ollama (:11434)"]
+        LApp -.-> LRedis["Optional Local Redis (:6379)"]
+    end
+
+    subgraph Hosted["Topology 2: Hosted Serverless (Vercel)"]
+        HApp["Vercel App (https://)"] --> Neon[("Neon PostgreSQL (Pooled + Direct)")]
+        HApp --> VBlob["Private Vercel Blob"]
+        HApp --> OR["OpenRouter (Prepaid Cap Ledger)"]
+        HApp -.-> Upstash["Optional Upstash Redis REST ($0 Free Tier)"]
+    end
+```
+
+### Platform & Cost Matrix
+
+| Component | Local Workstation | Hosted Serverless (Vercel) | Self-Hosted Linux VPS (No Docker Needed) |
+| --- | --- | --- | --- |
+| **App Server** | Node `24.17+` (`pnpm start`) | Vercel Hobby / Pro (`$0+`) | Node `24.17+` behind Caddy / Nginx (`https://`) |
+| **Database** | Local PostgreSQL 16/18 (`$0`) | Neon Postgres Free / Launch (`$0+`) | Local or Managed PostgreSQL 16/18 |
+| **Portraits** | Disk (`STORAGE_DRIVER=local`) | Private Vercel Blob (`STORAGE_DRIVER=vercel`) | Disk (`STORAGE_DRIVER=local`) |
+| **AI Provider** | Ollama (`$0`, local GPU/CPU) | OpenRouter (`pay-as-you-go` with hard cap) | Ollama or OpenRouter |
+| **Redis Wakeup (Optional)** | Local Redis (`REDIS_URL`) | Upstash Redis Free (`$0/mo`, 500k cmds) | Local Redis or Upstash Redis |
+
+---
+
+## 1. Local Deployment Checklist
+
+1. Follow [Setup Guide](SETUP.md) to populate `.env.local` (`APP_URL=http://127.0.0.1:3000`, `STORAGE_DRIVER=local`, `DATABASE_URL`, `BETTER_AUTH_SECRET`).
+2. Run migrations and initialize the single owner:
+   ```bash
    pnpm config:check
    pnpm db:migrate
-   $env:OWNER_EMAIL="owner@example.com"
-   $env:OWNER_PASSWORD="<12+ char passphrase>"
-   $env:OWNER_BIRTH_DATE="YYYY-MM-DD" # or $env:OWNER_AGE="25" / flags --email, --birth-date, --age, --name
    pnpm owner:init
    ```
-   `pnpm owner:init` enforces `age >= 21`, refuses a second run once an owner exists (`ConflictError` — run once on an empty DB), and seeds the 8 characters plus default `provider_settings` (`ollama` active using `OLLAMA_BASE_URL` if configured, `openrouter_enabled = false`).
-4. **Build and run:**
-   ```text
-   pnpm build
-   pnpm start
-   ```
-5. **Select your local Ollama model in `/settings`:**
-   After signing in at `/login` (and optionally enrolling TOTP in `/2fa`), open `/settings` to choose your installed Ollama model and save.
+3. Build and run production mode (`pnpm build && pnpm start`).
+4. Sign in at `/login`, enroll TOTP in `/2fa` (recommended even locally; set `HOSTED_REQUIRE_2FA=true` to require it), and configure Ollama or OpenRouter in `/settings`.
 
 ---
 
-## 2. Hosted Installation (Vercel + Neon PostgreSQL + Private Vercel Blob + OpenRouter)
+## 2. Hosted Vercel + Neon + Vercel Blob Deployment
 
-The hosted installation is completely independent from the laptop installation (no automatic cross-device sync).
+Hosted and local installations are completely isolated and do not sync data automatically.
 
-1. **Provision Neon PostgreSQL:**
-   - Set `DATABASE_URL` to Neon's pooled connection string.
-   - Set `DATABASE_DIRECT_URL` to Neon's direct (unpooled) connection string for `pnpm db:migrate`.
-2. **Provision Private Vercel Blob:**
-   - Set `STORAGE_DRIVER=vercel`.
-   - Set `BLOB_READ_WRITE_TOKEN` (private access only; portraits are served exclusively through authenticated `/api/portraits/[assetId]` with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`).
-3. **Configure Vercel Environment Variables:**
-   - `APP_URL=https://<your-vercel-domain>` (HTTPS required for remote hostnames; automatically enforces mandatory TOTP 2FA).
-   - `BETTER_AUTH_SECRET=<32+ random chars>`
+1. **Neon PostgreSQL:**
+   - Set `DATABASE_URL` to Neon's **pooled** connection string.
+   - Set `DATABASE_DIRECT_URL` to Neon's **direct (unpooled)** connection string so `pnpm db:migrate` runs schema changes cleanly.
+2. **Private Vercel Blob:**
+   - Set `STORAGE_DRIVER=vercel` and `BLOB_READ_WRITE_TOKEN`.
+   - Use a **Private** Blob store. All portraits are delivered strictly through authenticated `/api/portraits/[assetId]` with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+3. **Security & AI Provider Env Vars:**
+   - `APP_URL=https://<your-domain>` (HTTPS enables strict `HOSTED_REQUIRE_2FA` automatically).
    - `HOSTED_REQUIRE_2FA=true`
-   - `OPENROUTER_API_KEY=<your-openrouter-key>` (optional; OpenRouter stays disabled in DB until you explicitly enable it and set a prepaid cap > 0 in `/settings`).
-4. **Run migrations & single-owner bootstrap against Neon before opening traffic:**
-   ```text
+   - `BETTER_AUTH_SECRET=<32+ random characters>`
+   - `OPENROUTER_API_KEY=<your-openrouter-key>` (remains inactive until enabled with a prepaid cap `> 0` in `/settings`).
+4. **Optional Zero-Cost Redis Wakeups (Recommended on Multi-Instance / Serverless):**
+   - Create a free **Upstash Redis** database (`$0/month` free tier: `250 MB` storage, `500,000` monthly commands, `10 GB` bandwidth).
+   - Copy `UPSTASH_REDIS_REST_URL` (`https://...upstash.io`) and `UPSTASH_REDIS_REST_TOKEN` into Vercel Environment Variables.
+   - Alternatively, set `REDIS_URL=rediss://...` on long-lived Node runtimes. Never set both `REDIS_URL` and Upstash REST variables together.
+5. **Bootstrap Database Before Opening Traffic:**
+   Run migrations and owner bootstrap once against your Neon target:
+   ```bash
    pnpm db:migrate
    pnpm owner:init
    ```
-5. **Deploy & Enroll 2FA:**
-   - Deploy from the verified candidate (or preview first with synthetic data only).
-   - Sign in at `/login`, enroll TOTP + save recovery codes at `/2fa`, and configure OpenRouter model + prepaid cap in `/settings`.
-   - **Spend rules:** OpenRouter never falls back to Ollama, never auto-tops-up, and never auto-replays potentially charged requests. Reservations are recorded atomically in `spend_ledger`.
-   - **Current status:** Live Vercel deployment and live OpenRouter/Ollama qualification have **not** yet been executed and remain pending owner credentials and deployment authorization.
+6. **Verify After Deploy:**
+   Check `GET /api/health` (`200`, `db: "ready"`, `redis: "ready"` or `"disabled"`), sign in at `/login`, enroll TOTP + save recovery codes at `/2fa`, and configure OpenRouter model + prepaid cap in `/settings`.
 
 ---
 
-## 3. Optional Encrypted Backups & Restore (Disabled by Default)
+## 3. OpenRouter Spend Governance
 
-Backups are **opt-in and disabled by default** (`backup_settings.enabled = false`). When disabled, `exportOwnerBackup` returns `{ skipped: true, reason: 'backups_disabled' }` and `node scripts/backup.ts` performs zero DB snapshot writes and creates zero files (printing `Backups are disabled for this installation; no backup created.`).
+- OpenRouter **never** silently falls back to Ollama and **never** auto-replays requests that could double-charge.
+- Every OpenRouter request reserves worst-case estimated spend in PostgreSQL (`spend_ledger`) inside a transaction before upstream streaming begins, then settles actual usage cost or releases the reservation cleanly on cancellation/failure.
+- Requests stop cleanly (`SPEND_CAP_EXCEEDED`) whenever cumulative spend hits the owner's configured cap.
 
-- **Encryption key:** `BACKUP_ENCRYPTION_KEY` (`>= 32` characters) is required whenever backups are **enabled** and creating/exporting or restoring snapshots (`scripts/backup.ts`, `scripts/restore.ts`, or `POST /api/backups`). When `backup_settings.enabled = false`, `exportOwnerBackup` returns early before validating the key. Keep the key in environment variables and never store it in PostgreSQL.
-- **Storage & scheduling scope:** `scripts/backup.ts`, `scripts/restore.ts`, and `/api/backups` honor `STORAGE_DRIVER` (`local` or `vercel`) via `getPortraitStorage`. Archives themselves are written locally to `BACKUP_DIR` (default `.data/backups`). Next.js does not run an automatic daemon cron in serverless mode — trigger snapshots on demand in `/settings` (`POST /api/backups`, requires an authenticated owner session) or schedule `node scripts/backup.ts [--backup-dir <dir>]` externally on your server host (OS Task Scheduler / system cron).
-- **Enable & run backup (only if explicitly desired):**
-  1. Open `/settings` → **Encrypted Backups** (or set `backup_settings`), tick opt-in enable, configure snapshot retention (`1..365`, default `7`), and save. You can create, download (`.lhcbak`), or delete snapshots right from `/settings` (`POST /api/backups`, `GET/DELETE /api/backups/[snapshotId]`).
-  2. Or run `node scripts/backup.ts [--backup-dir <dir>]` to produce an AES-256-GCM `.lhcbak` archive (git-ignored) with SHA-256 verified portrait blobs.
-- **Restore into an isolated target:**
-  ```text
-  node scripts/restore.ts --archive <path-to-archive.lhcbak>
+---
+
+## 4. Encrypted Backups & Atomic Restore
+
+Backups are **opt-in and disabled by default** (`backup_settings.enabled = false`).
+
+- **Archive format:** Authenticated **AES-256-GCM** `.lhcbak` archive containing owner metadata (excluding active sessions), characters, conversations, messages, memories, safety/provider settings, spend ledger, deletion tombstones, and SHA-256 verified portrait blobs.
+- **Required key:** Set `BACKUP_ENCRYPTION_KEY` (`>= 32` characters) in `.env.local` or Vercel Environment Variables before enabling snapshots.
+- **Enable & Export via UI or CLI:**
+  - In `/settings` under **Encrypted Backups**, enable snapshots, configure snapshot retention (`1..365`), and click **Create snapshot now** or download existing `.lhcbak` archives.
+  - Via CLI on an operator machine or cron:
+    ```bash
+    node scripts/backup.ts --backup-dir .data/backups
+    ```
+- **Atomic Restore into PostgreSQL:**
+  ```bash
+  node scripts/restore.ts --archive path/to/snapshot.lhcbak
   ```
-  (`BACKUP_ARCHIVE_PATH` may be used instead of `--archive <path>`; pass `--overwrite` only if intentionally replacing data in a non-empty target database, otherwise non-empty targets are refused.)
+  Restores run inside a single database transaction and refuse non-empty databases unless `--overwrite` is explicitly supplied.
 
 ---
 
-## 4. Health, Diagnostics, Deletion Boundaries & Maintenance
+## 5. Health, Execution Limits & Maintenance
 
-- **Health endpoint (`GET /api/health`):** Returns `{ ok, status, checks: { config, db, storage, provider, migrationsApplied? } }` (`migrationsApplied` is included once server configuration parses and DB checks run, and omitted if `503` config failure occurs) without secrets, DSNs, URLs, emails, or user content, and verifies all required migrations (`000001..000007`) are applied before reporting `ready`.
-- **Execution limits & timeouts:** Both Ollama and OpenRouter adapters default to a `120s` per-request timeout when called standalone and enforce a `256 KiB` single stream frame limit (`MAX_STREAM_LINE_CHARS`). Chat generation workers enforce an overall `180s` generation deadline (passing remaining time down to the model adapter), a `45s` lease renewed via background heartbeat, and a `350ms` partial-content flush interval.
-- **Log hygiene:** Server logs record only error names or PostgreSQL error codes (`lib/http/errors.ts`, `lib/data/pool.ts`, `app/api/portraits/route.ts`), never prompts, messages, portraits, or credentials.
-- **Confirmed deletion:** Deleting a character or conversation records `deletion_tombstones`, cancels active `generation_attempts`, removes active database rows and queues/flushes private portrait objects via `portrait_delete_outbox`, and prevents in-flight generation workers from resurrecting removed data. Independent external AI provider logs (if OpenRouter was used) or platform-level database backups remain governed by those providers' retention policies.
-- **Dependency & security maintenance:** `next`, `@next/env`, and `eslint-config-next` have been upgraded to `16.5.3`, `shadcn` moved to `devDependencies`, and scoped transitive overrides in `pnpm-workspace.yaml` resolved all remaining production advisories (`pnpm audit --prod` exits `0` with `No known vulnerabilities found`). Continue running `pnpm audit --prod` on future dependency updates.
+- **Health Check (`GET /api/health`):** Returns redacted readiness checks (`config`, `db`, `migrationsApplied`, `storage`, `provider`, `redis`) without exposing connection strings, secrets, or user content. Returns HTTP `200` (`ok: true`) whenever config and all required migrations (`000001..000007`) pass — an unavailable optional Redis reports `checks.redis: "degraded"` without failing application readiness.
+- **Worker Limits & Leases:** AI HTTP adapters enforce a `256 KiB` single stream line guard and `120s` standalone timeout; background generation workers enforce a `180s` execution deadline, `45s` heartbeat-renewed DB leases, and `350ms` partial-content DB flushes.
+- **Fail-Open Streaming & Privacy:** Redis channels are scoped via an HMAC namespace derived from `BETTER_AUTH_SECRET` (`mdd:{hash}:gen:{attemptId}`) and transmit only opaque `"wake"` signals — never prompts, messages, portraits, or keys.
+- **Confirmed Deletions:** Deleting characters or conversations writes `deletion_tombstones`, cancels active `generation_attempts`, and removes private portrait blobs through `portrait_delete_outbox` so active workers cannot resurrect deleted records.
+- **Dependency Hygiene:** Keep `pnpm audit --prod` at `0` known production vulnerabilities whenever upgrading packages.

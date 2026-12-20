@@ -1,5 +1,5 @@
 import * as fs from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Cookie, type Page } from '@playwright/test'
 import { E2E_STATE_FILE } from './global-setup.ts'
 
 const REQUIRED_FONT_FAMILIES = ['Sansita', 'Nunito Sans', 'Lora'] as const
@@ -115,26 +115,36 @@ test('renders unauthenticated /setup Blush Paper screen with local fonts and zer
   guards.assertClean()
 })
 
-for (const viewport of VIEWPORTS) {
-  test(`renders authenticated salon ${viewport.name} (${viewport.width}x${viewport.height}) with local fonts and zero errors`, async ({
-    page,
-    baseURL,
-  }) => {
-    const allowedOrigin = new URL(baseURL ?? 'http://127.0.0.1:3199').origin
-    const guards = attachNetworkAndErrorGuards(page, allowedOrigin)
-    const harness = await readHarnessState()
+test.describe.serial('authenticated salon viewports', () => {
+  let sessionCookies: Cookie[] = []
 
-    await page.setViewportSize({ width: viewport.width, height: viewport.height })
-    await page.goto('/login', { waitUntil: 'networkidle' })
-    await page.getByLabel('Owner email').fill(harness.email)
-    await page.getByLabel('Password').fill(harness.password)
-    await page.getByRole('button', { name: 'Sign in as Owner' }).click()
+  for (const viewport of VIEWPORTS) {
+    test(`renders authenticated salon ${viewport.name} (${viewport.width}x${viewport.height}) with local fonts and zero errors`, async ({
+      page,
+      baseURL,
+    }) => {
+      const allowedOrigin = new URL(baseURL ?? 'http://127.0.0.1:3199').origin
+      const guards = attachNetworkAndErrorGuards(page, allowedOrigin)
+      const harness = await readHarnessState()
 
-    await page.waitForURL((url) => url.pathname === '/', { timeout: 15_000 })
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText('Clara Vance').first()).toBeVisible()
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      if (sessionCookies.length === 0) {
+        await page.goto('/login', { waitUntil: 'networkidle' })
+        await page.getByLabel('Owner email').fill(harness.email)
+        await page.getByLabel('Password').fill(harness.password)
+        await page.getByRole('button', { name: 'Sign in as Owner' }).click()
+        await page.waitForURL((url) => url.pathname === '/', { timeout: 15_000 })
+        sessionCookies = await page.context().cookies()
+      } else {
+        await page.context().addCookies(sessionCookies)
+        await page.goto('/', { waitUntil: 'networkidle' })
+      }
 
-    await assertLocalFontsLoaded(page)
-    guards.assertClean()
-  })
-}
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText('Clara Vance').first()).toBeVisible()
+
+      await assertLocalFontsLoaded(page)
+      guards.assertClean()
+    })
+  }
+})

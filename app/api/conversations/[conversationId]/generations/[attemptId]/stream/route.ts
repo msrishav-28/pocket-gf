@@ -3,13 +3,17 @@ import { readServerEnvironment } from '../../../../../../../lib/config/environme
 import { getServerPool } from '../../../../../../../lib/data/pool.ts'
 import { GenerationRepo } from '../../../../../../../lib/data/repositories/generation-repo.ts'
 import { MessageRepo } from '../../../../../../../lib/data/repositories/message-repo.ts'
+import {
+  GENERATION_FALLBACK_POLL_MS,
+  GENERATION_RECONCILE_POLL_MS,
+  subscribeGenerationUpdates,
+} from '../../../../../../../lib/generation/wakeup.ts'
 import { DomainError, IdSchema, parseInput, type GenerationAttemptRecord } from '../../../../../../../lib/domain/contracts.ts'
 import { toErrorResponse } from '../../../../../../../lib/http/errors.ts'
 
 export const maxDuration = 240
 export const dynamic = 'force-dynamic'
 
-const POLL_INTERVAL_MS = 200
 const KEEPALIVE_INTERVAL_MS = 10_000
 
 interface RouteContext {
@@ -41,6 +45,7 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
 
     let closed = false
     let pollTimer: ReturnType<typeof setTimeout> | null = null
+    let subscription: { active: boolean; close(): Promise<void> } | null = null
     const encoder = new TextEncoder()
 
     const stream = new ReadableStream<Uint8Array>({
@@ -50,6 +55,11 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
           if (pollTimer !== null) {
             clearTimeout(pollTimer)
             pollTimer = null
+          }
+          if (subscription) {
+            const activeSub = subscription
+            subscription = null
+            void activeSub.close()
           }
           request.signal.removeEventListener('abort', onAbort)
         }
@@ -97,12 +107,41 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
           }
 
           let lastActivityMs = Date.now()
+          let pollInFlight = false
+          let wakePending = false
+          let pollIntervalMs = GENERATION_FALLBACK_POLL_MS
+
+          const scheduleNextPoll = (delayMs: number) => {
+            if (closed || request.signal.aborted) return
+            if (pollTimer !== null) {
+              clearTimeout(pollTimer)
+              pollTimer = null
+            }
+            pollTimer = setTimeout(() => {
+              void poll()
+            }, delayMs)
+          }
+
+          const triggerImmediatePoll = () => {
+            if (closed || request.signal.aborted) return
+            if (pollInFlight) {
+              wakePending = true
+              return
+            }
+            scheduleNextPoll(0)
+          }
 
           const poll = async () => {
             if (closed || request.signal.aborted) {
               closeSafely()
               return
             }
+            if (pollInFlight) {
+              wakePending = true
+              return
+            }
+            pollInFlight = true
+            wakePending = false
 
             try {
               await GenerationRepo.expireStaleLeases(pool, session.ownerId, conversationId)
@@ -145,9 +184,12 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
                 lastActivityMs = nowMs
               }
 
-              pollTimer = setTimeout(() => {
-                void poll()
-              }, POLL_INTERVAL_MS)
+              if (wakePending) {
+                wakePending = false
+                scheduleNextPoll(0)
+              } else {
+                scheduleNextPoll(pollIntervalMs)
+              }
             } catch {
               if (!closed) {
                 controller.enqueue(
@@ -158,12 +200,35 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
                 )
                 closeSafely()
               }
+            } finally {
+              pollInFlight = false
             }
           }
 
-          pollTimer = setTimeout(() => {
-            void poll()
-          }, POLL_INTERVAL_MS)
+          subscription = await subscribeGenerationUpdates(
+            env,
+            attemptId,
+            () => {
+              triggerImmediatePoll()
+            },
+            () => {
+              pollIntervalMs = GENERATION_FALLBACK_POLL_MS
+              triggerImmediatePoll()
+            },
+          )
+
+          if (closed) {
+            await subscription.close()
+            return
+          }
+
+          pollIntervalMs = subscription.active
+            ? GENERATION_RECONCILE_POLL_MS
+            : GENERATION_FALLBACK_POLL_MS
+
+          // Always run an immediate DB check right after subscribing so no update between
+          // the initial snapshot read and Redis subscription setup can ever be missed.
+          await poll()
         } catch {
           closeSafely()
         }
@@ -173,6 +238,11 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
         if (pollTimer !== null) {
           clearTimeout(pollTimer)
           pollTimer = null
+        }
+        if (subscription) {
+          const activeSub = subscription
+          subscription = null
+          void activeSub.close()
         }
       },
     })

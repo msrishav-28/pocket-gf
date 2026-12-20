@@ -18,7 +18,7 @@ const preloadedFonts = [
 ]
 
 export const metadata: Metadata = {
-  title: 'L’Heure Corail — A Love Letter on Blush Paper | Intimate Character Salon',
+  title: 'Maison du Désir — A Love Letter on Blush Paper | Intimate Character Salon',
   description:
     'An intimate, editorial roleplay salon across eight living female archetypes. Configure scenarios, roleplay intensity, and long-term memories on warm blush paper.',
   icons: {
@@ -40,8 +40,10 @@ export const metadata: Metadata = {
   },
 }
 
+const THEME_INIT_SCRIPT = `(function(){var k='maison-du-desir:theme';var p=null;try{p=window.localStorage.getItem(k)}catch(e){}var d=p==='dark'||(p!=='light'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.classList.toggle('light',!d);r.dataset.themePreference=(p==='light'||p==='dark')?p:'system';r.dataset.resolvedTheme=d?'dark':'light';r.style.colorScheme=d?'dark':'light';var c=d?'#0e1736':'#fce1e3';var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){ms[i].setAttribute('content',c);ms[i].removeAttribute('media');}})();`
+
 export const viewport: Viewport = {
-  colorScheme: 'light',
+  colorScheme: 'light dark',
   themeColor: '#fce1e3',
 }
 
@@ -51,13 +53,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="light">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {preloadedFonts.map((font) => (
           <link key={font} rel="preload" href={`/fonts/${font}`} as="font" type="font/woff2" crossOrigin="anonymous" />
         ))}
       </head>
-      <body className="antialiased selection:bg-[#db404f] selection:text-[#ffffff]">
+      <body className="antialiased selection:bg-[var(--accent-primary)] selection:text-[var(--ink-on-accent)]">
         {children}
       </body>
     </html>

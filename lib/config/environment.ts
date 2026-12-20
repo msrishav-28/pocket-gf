@@ -8,6 +8,10 @@ function hasProtocol(value: string, protocols: string[]): boolean {
   }
 }
 
+function isLoopbackHost(hostname: string): boolean {
+  return ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+}
+
 function emptyToUndefined(value: unknown): unknown {
   return value === '' ? undefined : value
 }
@@ -15,6 +19,16 @@ function emptyToUndefined(value: unknown): unknown {
 const databaseUrl = z.string().trim().min(1).refine(
   (value) => hasProtocol(value, ['postgres:', 'postgresql:']),
 )
+
+const redisUrlSchema = z.string().trim().min(1).refine((value) => {
+  if (!hasProtocol(value, ['redis:', 'rediss:'])) return false
+  try {
+    const url = new URL(value)
+    return Boolean(url.hostname) && !url.search && !url.hash
+  } catch {
+    return false
+  }
+})
 
 const httpBaseUrl = z.string().trim().url().refine((value) => {
   if (!hasProtocol(value, ['http:', 'https:'])) return false
@@ -26,9 +40,8 @@ const schema = z.object({
   APP_URL: z.string().trim().url().refine((value) => {
     if (!hasProtocol(value, ['http:', 'https:'])) return false
     const url = new URL(value)
-    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
     return !url.username && !url.password && !url.search && !url.hash &&
-      url.pathname === '/' && (url.protocol === 'https:' || (loopback && url.protocol === 'http:'))
+      url.pathname === '/' && (url.protocol === 'https:' || (isLoopbackHost(url.hostname) && url.protocol === 'http:'))
   }),
   DATABASE_URL: databaseUrl,
   DATABASE_DIRECT_URL: z.preprocess(emptyToUndefined, databaseUrl.optional()),
@@ -43,6 +56,9 @@ const schema = z.object({
   OLLAMA_BASE_URL: z.preprocess(emptyToUndefined, httpBaseUrl.optional()),
   OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
   BACKUP_ENCRYPTION_KEY: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+  REDIS_URL: z.preprocess(emptyToUndefined, redisUrlSchema.optional()),
+  UPSTASH_REDIS_REST_URL: z.preprocess(emptyToUndefined, httpBaseUrl.optional()),
+  UPSTASH_REDIS_REST_TOKEN: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
 })
 
 export class ConfigurationError extends Error {
@@ -56,6 +72,8 @@ export class ConfigurationError extends Error {
   }
 }
 
+export type RedisDriverMode = 'disabled' | 'tcp' | 'upstash-rest'
+
 // Parse only explicitly named fields. Returning process.env would expose unrelated
 // credentials to callers and make accidental logging much more dangerous.
 export function readServerEnvironment(input: Record<string, string | undefined>) {
@@ -66,6 +84,47 @@ export function readServerEnvironment(input: Record<string, string | undefined>)
   const config = result.data
   const appOrigin = new URL(config.APP_URL).origin
   const isHttpsApp = appOrigin.startsWith('https://')
+
+  const invalidFields: string[] = []
+  const hasRedisUrl = Boolean(config.REDIS_URL)
+  const hasUpstashUrl = Boolean(config.UPSTASH_REDIS_REST_URL)
+  const hasUpstashToken = Boolean(config.UPSTASH_REDIS_REST_TOKEN)
+
+  if (hasUpstashUrl !== hasUpstashToken) {
+    invalidFields.push('UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN')
+  }
+
+  if (hasRedisUrl && (hasUpstashUrl || hasUpstashToken)) {
+    invalidFields.push('REDIS_URL', 'UPSTASH_REDIS_REST_URL')
+  }
+
+  if (config.REDIS_URL) {
+    const parsedRedis = new URL(config.REDIS_URL)
+    if (isHttpsApp && parsedRedis.protocol === 'redis:' && !isLoopbackHost(parsedRedis.hostname)) {
+      invalidFields.push('REDIS_URL')
+    }
+  }
+
+  if (config.UPSTASH_REDIS_REST_URL) {
+    const parsedUpstash = new URL(config.UPSTASH_REDIS_REST_URL)
+    if (parsedUpstash.protocol !== 'https:' && (isHttpsApp || !isLoopbackHost(parsedUpstash.hostname))) {
+      invalidFields.push('UPSTASH_REDIS_REST_URL')
+    }
+  }
+
+  if (invalidFields.length > 0) {
+    throw new ConfigurationError(invalidFields)
+  }
+
+  const normalizedUpstashUrl = config.UPSTASH_REDIS_REST_URL
+    ? config.UPSTASH_REDIS_REST_URL.replace(/\/+$/, '')
+    : undefined
+
+  const redisMode: RedisDriverMode = config.REDIS_URL
+    ? 'tcp'
+    : normalizedUpstashUrl && config.UPSTASH_REDIS_REST_TOKEN
+      ? 'upstash-rest'
+      : 'disabled'
 
   return Object.freeze({
     appUrl: appOrigin,
@@ -79,6 +138,10 @@ export function readServerEnvironment(input: Record<string, string | undefined>)
     ollamaBaseUrl: config.OLLAMA_BASE_URL ? config.OLLAMA_BASE_URL.replace(/\/+$/, '') : undefined,
     openrouterApiKey: config.OPENROUTER_API_KEY,
     backupEncryptionKey: config.BACKUP_ENCRYPTION_KEY,
+    redisMode,
+    redisUrl: config.REDIS_URL,
+    upstashRedisRestUrl: normalizedUpstashUrl,
+    upstashRedisRestToken: config.UPSTASH_REDIS_REST_TOKEN,
   })
 }
 

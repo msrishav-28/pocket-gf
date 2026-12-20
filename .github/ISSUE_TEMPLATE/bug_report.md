@@ -10,7 +10,7 @@ assignees: ''
 
 What did you do, what did you expect, and what actually happened?
 
-## Reproduction
+## Reproduction steps
 
 1.
 2.
@@ -18,26 +18,18 @@ What did you do, what did you expect, and what actually happened?
 
 ## Environment
 
-- Installation: local / Vercel preview / Vercel production
-- App version or commit, if known:
-- Browser/device:
-- Selected provider/model, if relevant:
-- Date/time and timezone:
+- Deployment topology: Local laptop / Vercel + Neon / Self-hosted
+- Commit or version:
+- Browser and OS:
+- Theme active: Blush Light / Midnight Dark
+- AI provider & optional Redis status (`/api/health` summary without secrets):
 
 ## Evidence
 
-Include safe reproduction details or sanitized screenshots/errors. Do not include credentials, session tokens, private conversations, or personal records.
+Provide sanitized logs or screenshots. Never include `.env.local`, credentials, session cookies, tokens, or private transcripts.
 
 ## Impact
 
-Explain which action is blocked, whether records appear lost or duplicated, and whether retry changes the outcome.
+Explain what workflow is blocked and whether records, spend ledgers, or theme preferences are affected.
 
-## Tracking and verification
-
-- Related ledger task ID, if known:
-- Checks already performed and actual results:
-- Checks not run or blocked:
-
-Maintainers: reproduce the issue, link or add a ledger task with acceptance criteria, record the start before implementation, and retain regression evidence before marking it DONE.
-
-Repository references: [working instructions](../../AGENTS.md), [project plan](../../PROJECT_PLAN.md), [task ledger](../../TASK_LEDGER.md).
+Guides: [Contributing Guide](../../CONTRIBUTING.md), [Setup Guide](../../docs/SETUP.md), [Operations Guide](../../docs/OPERATIONS.md).

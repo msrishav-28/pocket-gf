@@ -1,38 +1,33 @@
 ## Outcome and tracked work
 
-- Ledger task ID(s):
 - Related issue(s):
-- What the user can do or observe after this change:
+- What a user can observe or do after this change:
 - Why this change is needed:
 
 ## Scope and decisions
 
-Describe the final behavior, affected boundaries, and any intentional change to the agreed plan. Record material decisions in the task ledger. Explain data, sign-in, cost, privacy, or deployment consequences where relevant.
+Describe affected boundaries, design/token impact (`Blush Light` and `Midnight Dark`), and any auth, data, privacy, or cost consequences.
 
 ## Verification evidence
 
-List actual commands or user-visible checks, environment, and outcomes. Include failure-path evidence relevant to the change. Distinguish automated fixtures from live-provider checks.
+List exact commands executed against real services/browsers (`vitest`, `next build`, Playwright across Chromium/Firefox/WebKit, `pnpm audit --prod`) and summarize real results. Do not extrapolate skipped or unrun checks.
 
-| Check | Environment | Result / evidence |
+| Check | Environment | Result |
 | --- | --- | --- |
-|  |  |  |
+| `pnpm lint && pnpm typecheck` | | |
+| `pnpm test` | | |
+| `pnpm build` | | |
+| `PLAYWRIGHT_ALL_BROWSERS=1 pnpm test:e2e` | | |
+| `pnpm audit --prod` | | |
 
-Required checks not run, skipped, or blocked, and why:
+Checks not run or waiting on external services (e.g., live Ollama/OpenRouter, hosted Vercel):
 
-## Review and handoff
+## Review checklist
 
-- [ ] The task was recorded IN_PROGRESS before implementation, with owner and UTC start time.
-- [ ] The change satisfies the task's acceptance criteria; incomplete work remains explicitly tracked.
-- [ ] Relevant authorization, persistence, privacy, and failure paths were verified.
-- [ ] The approved visual identity and accessible scrollbar-free interactions are preserved where affected.
-- [ ] Documentation and the ledger reflect actual behavior and actual check results.
-- [ ] No secrets or private conversation data are included in code, logs, fixtures, or attachments.
-- [ ] Any DONE task has completion time and evidence; remaining work has an accurate handoff.
+- [ ] Both **Blush Light** and **Midnight Dark** modes preserve WCAG contrast, accessible focus outlines, and scrollbar-free scrolling.
+- [ ] All server routes enforce fail-closed owner authentication, `ownerId` scoping, and input validation.
+- [ ] Zero secrets, `.env.local` values, `.data/` files, `.lhcbak` archives, or private user records are present in code, tests, or screenshots.
+- [ ] Zero weakened tests or placeholder stubs (`TODO`/`FIXME`).
+- [ ] Documentation (`README.md`, `DESIGN.md`, `docs/SETUP.md`, `docs/OPERATIONS.md`) reflects real behavior and contains zero emojis.
 
-For documentation-only changes, provide integrity, link, and scope checks rather than claiming application tests ran.
-
-## Recovery and remaining limitations
-
-Describe how to reverse the change when relevant, and identify genuine remaining risks or blockers.
-
-Repository references: [working instructions](../AGENTS.md), [project plan](../PROJECT_PLAN.md), [task ledger](../TASK_LEDGER.md).
+Repository guides: [Contributing Guide](../CONTRIBUTING.md), [Setup Guide](../docs/SETUP.md), [Operations Guide](../docs/OPERATIONS.md), [Design System](../DESIGN.md).

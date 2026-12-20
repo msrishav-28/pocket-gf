@@ -184,7 +184,7 @@ const subscribeSoundSnapshot = (listener: () => void) => soundEngine.subscribe(l
 const getSoundEnabledSnapshot = () => soundEngine.isEnabled()
 const getServerSoundEnabledSnapshot = () => false
 
-export default function LHeureCorailPage() {
+export default function MaisonDuDesirPage() {
   const router = useRouter()
 
   const soundEnabled = useSyncExternalStore(
@@ -1272,14 +1272,14 @@ export default function LHeureCorailPage() {
   // Gate private workspace rendering until auth & data load succeed
   if (authPhase === 'checking' || authPhase === 'redirecting') {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#fce1e3] px-6 text-[#db404f]">
+      <div className="relative flex min-h-screen w-full items-center justify-center bg-[var(--surface-canvas)] px-6 text-[var(--ink-body)]">
         <BlushShaderCanvas fluidityMode="subtle" />
         <div className="plasmamorphic-blush-vessel relative z-10 max-w-[460px] rounded-[48px] p-[40px] text-center">
-          <div className="mx-auto mb-[20px] flex h-[48px] w-[48px] items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff]">
-            <span className="font-display-sansita text-[22px]">LC</span>
+          <div className="mx-auto mb-[20px] flex h-[48px] w-[48px] items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)]">
+            <span className="font-display-sansita text-[22px]">MD</span>
           </div>
-          <h1 className="type-heading-sm text-[#db404f]">L&apos;Heure Corail</h1>
-          <p className="type-prose-letter mt-[10px] italic text-[#db404f]">
+          <h1 className="type-heading-sm text-[var(--ink-heading)]">Maison du Désir</h1>
+          <p className="type-prose-letter mt-[10px] italic text-[var(--ink-body)]">
             {authPhase === 'redirecting'
               ? 'Escorting you to the private gate…'
               : 'Unsealing your private salon…'}
@@ -1291,11 +1291,11 @@ export default function LHeureCorailPage() {
 
   if (authPhase === 'error' || !activeServerCharacter || !activeDraftCharacter || !activeMuse) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#fce1e3] px-6 text-[#db404f]">
+      <div className="relative flex min-h-screen w-full items-center justify-center bg-[var(--surface-canvas)] px-6 text-[var(--ink-body)]">
         <BlushShaderCanvas fluidityMode="still" />
         <div className="plasmamorphic-blush-vessel relative z-10 max-w-[540px] rounded-[48px] p-[40px] text-center">
-          <h1 className="type-heading-sm text-[#db404f]">Unable to open the salon</h1>
-          <p className="type-body mt-[14px] text-[#db404f]">
+          <h1 className="type-heading-sm text-[var(--ink-heading)]">Unable to open the salon</h1>
+          <p className="type-body mt-[14px] text-[var(--ink-body)]">
             {authError ?? 'No muses were found in this installation yet.'}
           </p>
           <div className="mt-[28px] flex flex-wrap justify-center gap-[12px]">
@@ -1343,7 +1343,7 @@ export default function LHeureCorailPage() {
     pendingConfirmAction !== null
 
   return (
-    <div className="relative min-h-screen w-full selection:bg-[#db404f] selection:text-[#ffffff]">
+    <div className="relative min-h-screen w-full selection:bg-[var(--accent-primary)] selection:text-[var(--ink-on-accent)]">
       {/* Living WebGL Blush Paper & Coral Ink Shader Field */}
       <BlushShaderCanvas fluidityMode={fluidityMode} />
 

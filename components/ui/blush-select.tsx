@@ -193,7 +193,7 @@ export function BlushSelect<T extends string = string>({
           htmlFor={triggerId}
           className={cn(
             'mb-[8px] block font-body-nunito text-[18px] font-bold',
-            isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]',
+            isMidnight ? 'text-[var(--plate-text)]' : 'text-[var(--ink-heading)]',
           )}
         >
           {label}
@@ -221,8 +221,8 @@ export function BlushSelect<T extends string = string>({
           'focus-visible:outline-2 focus-visible:outline-offset-2',
           'disabled:cursor-not-allowed disabled:opacity-55',
           isMidnight
-            ? 'border-[#fce1e3]/35 bg-[#0e1736]/90 text-[#fce1e3] hover:border-[#fce1e3]/70 focus-visible:outline-[#fce1e3]'
-            : 'border-[#db404f]/35 bg-[#fce1e3] text-[#db404f] hover:border-[#db404f] focus-visible:outline-[#db404f]',
+            ? 'border-[var(--plate-border)] bg-[var(--plate-bg-elevated)] text-[var(--plate-text)] hover:border-[var(--plate-text)]/70 focus-visible:outline-[var(--plate-focus)]'
+            : 'border-[var(--border-accent)] bg-[var(--surface-input-soft)] text-[var(--ink-heading)] hover:border-[var(--accent-primary)] focus-visible:outline-[var(--focus-ring)]',
           buttonClassName,
         )}
       >
@@ -231,7 +231,7 @@ export function BlushSelect<T extends string = string>({
           aria-hidden="true"
           className={cn(
             'h-[18px] w-[18px] shrink-0 transition-transform duration-200',
-            isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]',
+            isMidnight ? 'text-[var(--plate-text)]' : 'text-[var(--ink-heading)]',
             isOpen && 'rotate-180',
           )}
         />
@@ -247,8 +247,8 @@ export function BlushSelect<T extends string = string>({
             'no-scrollbar absolute left-0 right-0 z-50 mt-[8px] max-h-[264px] overflow-y-auto rounded-[24px] border p-[8px]',
             '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
             isMidnight
-              ? 'border-[#fce1e3]/35 bg-[#0e1736] text-[#fce1e3] shadow-[0_20px_48px_-12px_rgba(14,23,54,0.65)]'
-              : 'border-[#db404f]/35 bg-[#fce1e3] text-[#db404f] shadow-[0_18px_42px_-12px_rgba(219,64,79,0.25)]',
+              ? 'border-[var(--plate-border)] bg-[var(--plate-bg)] text-[var(--plate-text)] shadow-[0_20px_48px_-12px_rgba(5,8,22,0.75)]'
+              : 'border-[var(--border-accent)] bg-[var(--surface-canvas)] text-[var(--ink-body)] shadow-[0_18px_42px_-12px_rgba(14,23,54,0.28)]',
             menuClassName,
           )}
         >
@@ -277,9 +277,9 @@ export function BlushSelect<T extends string = string>({
                 className={cn(
                   'flex cursor-pointer items-start justify-between gap-[12px] rounded-[18px] px-[15px] py-[11px] font-body-nunito text-[18px] transition-colors',
                   option.disabled && 'cursor-not-allowed opacity-45',
-                  isActive && !option.disabled && 'bg-[#db404f] text-[#ffffff]',
-                  !isActive && isSelected && (isMidnight ? 'bg-[#fce1e3]/15 font-bold text-[#fce1e3]' : 'bg-[#db404f]/12 font-bold text-[#db404f]'),
-                  !isActive && !isSelected && (isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]'),
+                  isActive && !option.disabled && 'bg-[var(--accent-primary)] text-[var(--ink-on-accent)]',
+                  !isActive && isSelected && (isMidnight ? 'bg-[var(--plate-text)]/15 font-bold text-[var(--plate-text)]' : 'bg-[var(--accent-primary)]/14 font-bold text-[var(--ink-heading)]'),
+                  !isActive && !isSelected && (isMidnight ? 'text-[var(--plate-text)]' : 'text-[var(--ink-body)]'),
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -288,7 +288,7 @@ export function BlushSelect<T extends string = string>({
                     <div
                       className={cn(
                         'mt-[2px] text-[15px] leading-[1.35]',
-                        isActive ? 'text-[#ffffff]/90' : isMidnight ? 'text-[#fce1e3]/80' : 'text-[#db404f]/80',
+                        isActive ? 'opacity-90' : isMidnight ? 'text-[var(--plate-muted)]' : 'text-[var(--ink-muted)]',
                       )}
                     >
                       {option.description}
@@ -300,7 +300,7 @@ export function BlushSelect<T extends string = string>({
                     aria-hidden="true"
                     className={cn(
                       'mt-[3px] h-[18px] w-[18px] shrink-0',
-                      isActive ? 'text-[#ffffff]' : isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]',
+                      isActive ? 'text-[var(--ink-on-accent)]' : isMidnight ? 'text-[var(--plate-text)]' : 'text-[var(--ink-heading)]',
                     )}
                   />
                 ) : null}

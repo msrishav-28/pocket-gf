@@ -500,17 +500,17 @@ export function ScenarioSetupAtelier({
       <div className="flex flex-col justify-between gap-[28px] lg:flex-row lg:items-end">
         <div className="max-w-[700px]">
           <div className="mb-[15px] inline-flex items-center gap-[11px]">
-            <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[#db404f]" />
-            <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
+            <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[var(--accent-primary)]" />
+            <span className="type-body font-bold uppercase tracking-[0.08em] text-[var(--ink-heading)]">
               Chapter III · Scenario &amp; Character Atelier
             </span>
           </div>
-          <h2 className="type-display text-[#db404f]">
+          <h2 className="type-display text-[var(--ink-heading)]">
             Stage the hour, the portrait, and the heat.
           </h2>
         </div>
 
-        <p className="type-body max-w-[440px] text-[#db404f]">
+        <p className="type-body max-w-[440px] text-[var(--ink-body)]">
           Configure every nuance before the first word is spoken: upload a private portrait,
           dial the roleplay intensity from poetic restraint to unrestrained fever, and save
           her psychological temperament.
@@ -533,7 +533,7 @@ export function ScenarioSetupAtelier({
               className={
                 active
                   ? 'pill-button-coral'
-                  : 'plasmamorphic-blush-vessel inline-flex items-center gap-[11px] rounded-[300px] px-[20px] py-[8px] text-[18px] font-bold text-[#db404f] transition-all hover:bg-[#db404f]/12'
+                  : 'plasmamorphic-blush-vessel inline-flex items-center gap-[11px] rounded-[300px] px-[20px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] transition-all hover:bg-[var(--accent-primary)]/12'
               }
             >
               <span>
@@ -545,15 +545,15 @@ export function ScenarioSetupAtelier({
         })}
       </div>
 
-      {/* Optional Custom Muse Creation Banner (CR-014 isolated draft state) */}
+      {/* Optional Custom Muse Creation Banner */}
       {isCreatingNewMuse && (
         <div className="plasmamorphic-blush-vessel shape-90 mt-[40px] p-[28px] md:p-[48px]">
           <div className="flex flex-wrap items-center justify-between gap-[15px]">
             <div>
-              <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
+              <span className="type-body font-bold uppercase tracking-[0.08em] text-[var(--ink-heading)]">
                 New Muse Inscription
               </span>
-              <h3 className="type-heading mt-[8px] text-[#db404f]">
+              <h3 className="type-heading mt-[8px] text-[var(--ink-heading)]">
                 Create &amp; Upload Your Own Muse
               </h3>
             </div>
@@ -576,19 +576,19 @@ export function ScenarioSetupAtelier({
           <div className="mt-[40px] grid grid-cols-1 gap-[40px] md:grid-cols-2">
             <div className="flex flex-col gap-[24px]">
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">Muse Name</span>
+                <span className="type-body font-bold text-[var(--ink-heading)]">Muse Name</span>
                 <input
                   type="text"
                   value={draftName}
                   maxLength={100}
                   onChange={(e) => setDraftName(e.target.value)}
-                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] font-bold text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
 
               <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2">
                 <label className="flex flex-col gap-[8px]">
-                  <span className="type-body font-bold text-[#db404f]">Age (21+)</span>
+                  <span className="type-body font-bold text-[var(--ink-heading)]">Age (21+)</span>
                   <input
                     type="number"
                     min={21}
@@ -596,10 +596,10 @@ export function ScenarioSetupAtelier({
                     value={draftAgeInput}
                     aria-invalid={!isDraftAgeValid}
                     onChange={(e) => setDraftAgeInput(e.target.value)}
-                    className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                    className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] font-bold text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   />
                   {!isDraftAgeValid && (
-                    <span className="text-[16px] font-semibold text-[#db404f]" role="alert">
+                    <span className="text-[16px] font-semibold text-[var(--ink-heading)]" role="alert">
                       Adult installation: age must be 21 or older.
                     </span>
                   )}
@@ -615,20 +615,20 @@ export function ScenarioSetupAtelier({
               </div>
 
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">Poetic Epithet</span>
+                <span className="type-body font-bold text-[var(--ink-heading)]">Poetic Epithet</span>
                 <input
                   type="text"
                   value={draftEpithet}
                   maxLength={200}
                   onChange={(e) => setDraftEpithet(e.target.value)}
-                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/70 px-[28px] py-[11px] text-[18px] text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
             </div>
 
             <div className="flex flex-col justify-between gap-[24px]">
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Opening Letter Confession
                 </span>
                 <textarea
@@ -636,14 +636,14 @@ export function ScenarioSetupAtelier({
                   value={draftQuote}
                   maxLength={8000}
                   onChange={(e) => setDraftQuote(e.target.value)}
-                  className="no-scrollbar rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/70 p-[24px] font-prose-clarkson italic text-[18px] text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="no-scrollbar rounded-[40px] border border-[var(--border-accent)] bg-[var(--surface-input)] p-[24px] font-prose-clarkson italic text-[18px] text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
 
               {newMuseError && (
                 <div
                   role="alert"
-                  className="flex items-center gap-[10px] rounded-[24px] border border-[#db404f] bg-[#db404f]/10 px-[20px] py-[12px] text-[18px] font-semibold text-[#db404f]"
+                  className="flex items-center gap-[10px] rounded-[24px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-[20px] py-[12px] text-[18px] font-semibold text-[var(--ink-heading)]"
                 >
                   <AlertCircle className="h-[18px] w-[18px] shrink-0" />
                   <span>{newMuseError}</span>
@@ -687,8 +687,8 @@ export function ScenarioSetupAtelier({
               const file = e.dataTransfer.files?.[0]
               if (file) void handlePortraitFile(file)
             }}
-            className={`shape-90 relative aspect-[4/5] w-full overflow-hidden bg-[#ffffff] transition-transform duration-500 ${
-              isDraggingOver ? 'scale-[1.02] ring-4 ring-[#db404f]' : ''
+            className={`shape-90 relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-raised)] transition-transform duration-500 ${
+              isDraggingOver ? 'scale-[1.02] ring-4 ring-[var(--accent-primary)]' : ''
             }`}
           >
             <img
@@ -701,15 +701,15 @@ export function ScenarioSetupAtelier({
             <div className="plasmamorphic-blush-vessel absolute inset-x-[15px] bottom-[15px] rounded-[90px] p-[24px] md:p-[28px]">
               <div className="flex flex-col gap-[11px]">
                 <div className="flex items-center justify-between gap-[10px]">
-                  <span className="type-heading-sm truncate text-[#db404f]">
+                  <span className="type-heading-sm truncate text-[var(--ink-heading)]">
                     {effectiveDisplayName}
                   </span>
-                  <span className="shrink-0 rounded-[300px] bg-[#db404f] px-[15px] py-[4px] text-[18px] font-bold text-[#ffffff]">
+                  <span className="shrink-0 rounded-[300px] bg-[var(--accent-primary)] px-[15px] py-[4px] text-[18px] font-bold text-[var(--ink-on-accent)]">
                     {ARCHETYPE_LABEL_MAP[effectiveArchetype]}
                   </span>
                 </div>
 
-                <p className="type-body text-[#db404f]">
+                <p className="type-body text-[var(--ink-body)]">
                   Drop any JPEG, PNG, or WebP here or upload a private portrait to re-cast her
                   visual presence.
                 </p>
@@ -717,7 +717,7 @@ export function ScenarioSetupAtelier({
                 {portraitError && (
                   <p
                     role="alert"
-                    className="rounded-[20px] border border-[#db404f] bg-[#ffffff]/85 px-[14px] py-[8px] text-[16px] font-semibold text-[#db404f]"
+                    className="rounded-[20px] border border-[var(--accent-primary)] bg-[var(--surface-input)] px-[14px] py-[8px] text-[16px] font-semibold text-[var(--ink-heading)]"
                   >
                     {portraitError}
                   </p>
@@ -751,10 +751,10 @@ export function ScenarioSetupAtelier({
           {/* Archetype & Psychological Trait Sliders */}
           <div className="flex flex-col gap-[28px]">
             <div>
-              <h3 className="type-heading-sm text-[#db404f]">
+              <h3 className="type-heading-sm text-[var(--ink-heading)]">
                 Psychological &amp; Sensual Temperament
               </h3>
-              <p className="type-body mt-[8px] text-[#db404f]">
+              <p className="type-body mt-[8px] text-[var(--ink-body)]">
                 Adjust how {effectiveFirstName} balances devotion, boldness, craving, and
                 dominance during future replies.
               </p>
@@ -772,8 +772,8 @@ export function ScenarioSetupAtelier({
                     onClick={() => handleArchetypeChange(arch.id)}
                     className={
                       isCurr
-                        ? 'rounded-[300px] bg-[#db404f] px-[20px] py-[6px] text-[18px] font-bold text-[#ffffff]'
-                        : 'rounded-[300px] border border-[#db404f]/35 px-[20px] py-[6px] text-[18px] font-bold text-[#db404f] hover:bg-[#db404f]/10'
+                        ? 'rounded-[300px] bg-[var(--accent-primary)] px-[20px] py-[6px] text-[18px] font-bold text-[var(--ink-on-accent)]'
+                        : 'rounded-[300px] border border-[var(--border-accent)] px-[20px] py-[6px] text-[18px] font-bold text-[var(--ink-heading)] hover:bg-[var(--accent-primary)]/12'
                     }
                   >
                     {arch.label}
@@ -793,7 +793,7 @@ export function ScenarioSetupAtelier({
                 ] as const
               ).map(([key, label, val]) => (
                 <div key={key} className="flex flex-col gap-[8px]">
-                  <div className="flex items-center justify-between text-[18px] font-bold text-[#db404f]">
+                  <div className="flex items-center justify-between text-[18px] font-bold text-[var(--ink-heading)]">
                     <label htmlFor={`slider-${key}`}>{label}</label>
                     <span>{val}%</span>
                   </div>
@@ -813,14 +813,14 @@ export function ScenarioSetupAtelier({
 
             {/* Custom Trait Pills Manager */}
             <div className="flex flex-col gap-[11px]">
-              <span className="type-body font-bold text-[#db404f]">
+              <span className="type-body font-bold text-[var(--ink-heading)]">
                 Active Persona Nuances
               </span>
               <div className="flex flex-wrap gap-[8px]">
                 {effectiveTraitPills.map((pill) => (
                   <span
                     key={pill}
-                    className="inline-flex items-center gap-[8px] rounded-[300px] bg-[#db404f] px-[18px] py-[6px] text-[18px] font-bold text-[#ffffff]"
+                    className="inline-flex items-center gap-[8px] rounded-[300px] bg-[var(--accent-primary)] px-[18px] py-[6px] text-[18px] font-bold text-[var(--ink-on-accent)]"
                   >
                     <span>{pill}</span>
                     <button
@@ -836,7 +836,7 @@ export function ScenarioSetupAtelier({
               </div>
 
               {traitError && (
-                <p role="alert" className="text-[16px] font-semibold text-[#db404f]">
+                <p role="alert" className="text-[16px] font-semibold text-[var(--ink-heading)]">
                   {traitError}
                 </p>
               )}
@@ -858,7 +858,7 @@ export function ScenarioSetupAtelier({
                     }
                   }}
                   placeholder="Add trait (e.g. Jealous, Velvet-Voiced, Submissive)..."
-                  className="w-full rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/60 px-[24px] py-[8px] text-[18px] text-[#db404f] placeholder:text-[#db404f]/55 outline-none focus:border-[#db404f]"
+                  className="w-full rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[24px] py-[8px] text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
                 <button
                   type="button"
@@ -878,20 +878,20 @@ export function ScenarioSetupAtelier({
           <div className="plasmamorphic-blush-vessel shape-90 p-[28px] md:p-[48px]">
             <div className="flex flex-wrap items-baseline justify-between gap-[11px]">
               <div>
-                <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
+                <span className="type-body font-bold uppercase tracking-[0.08em] text-[var(--ink-heading)]">
                   Roleplay Intensity Calibration
                 </span>
-                <h3 className="type-heading mt-[6px] text-[#db404f]">
+                <h3 className="type-heading mt-[6px] text-[var(--ink-heading)]">
                   Tier {currentTier.roman} · {currentTier.title}
                 </h3>
               </div>
 
-              <span className="type-numeral-outlier text-[#db404f]">
+              <span className="type-numeral-outlier text-[var(--ink-heading)]">
                 {currentTier.roman}
               </span>
             </div>
 
-            <p className="type-body mt-[14px] text-[#db404f]">
+            <p className="type-body mt-[14px] text-[var(--ink-body)]">
               {currentTier.subtitle}
             </p>
 
@@ -915,8 +915,8 @@ export function ScenarioSetupAtelier({
                     }}
                     className={
                       selected
-                        ? 'flex flex-col items-center justify-center rounded-[300px] bg-[#db404f] px-[15px] py-[14px] text-[#ffffff] transition-transform duration-300 scale-[1.03]'
-                        : 'flex flex-col items-center justify-center rounded-[300px] border border-[#db404f]/35 bg-[#ffffff]/45 px-[15px] py-[14px] text-[#db404f] transition-all hover:bg-[#db404f]/12'
+                        ? 'flex flex-col items-center justify-center rounded-[300px] bg-[var(--accent-primary)] px-[15px] py-[14px] text-[var(--ink-on-accent)] transition-transform duration-300 scale-[1.03]'
+                        : 'flex flex-col items-center justify-center rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[15px] py-[14px] text-[var(--ink-heading)] transition-all hover:bg-[var(--accent-primary)]/14'
                     }
                   >
                     <span className="font-display-sansita text-[28px] leading-none">
@@ -931,11 +931,11 @@ export function ScenarioSetupAtelier({
             </div>
 
             {/* Live Prose Preview of Selected Intensity */}
-            <div className="mt-[28px] border-l-2 border-[#db404f] pl-[24px]">
-              <span className="type-body font-bold text-[#db404f]">
+            <div className="mt-[28px] border-l-2 border-[var(--accent-primary)] pl-[24px]">
+              <span className="type-body font-bold text-[var(--ink-heading)]">
                 {currentTier.pacingNote}
               </span>
-              <p className="type-prose-letter mt-[8px] italic text-[#db404f]">
+              <p className="type-prose-letter mt-[8px] italic text-[var(--ink-body)]">
                 &ldquo;{currentTier.prosePreview}&rdquo;
               </p>
             </div>
@@ -944,7 +944,7 @@ export function ScenarioSetupAtelier({
           {/* 2. SCENARIO & SCENE CONFIGURATION */}
           <div className="flex flex-col gap-[28px]">
             <div className="flex flex-wrap items-baseline justify-between gap-[11px]">
-              <h3 className="type-heading text-[#db404f]">
+              <h3 className="type-heading text-[var(--ink-heading)]">
                 Scenario &amp; Sensory Stage
               </h3>
               {!isCreatingNewMuse && (
@@ -967,7 +967,7 @@ export function ScenarioSetupAtelier({
 
             {/* Curated Scene Preset Pills */}
             <div className="flex flex-col gap-[11px]">
-              <span className="type-body font-bold text-[#db404f]">
+              <span className="type-body font-bold text-[var(--ink-heading)]">
                 Choose a Curated Setting or Write Your Own Below:
               </span>
               <div className="flex flex-wrap gap-[11px]">
@@ -986,7 +986,7 @@ export function ScenarioSetupAtelier({
                       className={
                         isActivePreset
                           ? 'pill-button-coral'
-                          : 'plasmamorphic-blush-vessel rounded-[300px] px-[24px] py-[8px] text-[18px] font-bold text-[#db404f] hover:bg-[#db404f]/12'
+                          : 'plasmamorphic-blush-vessel rounded-[300px] px-[24px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] hover:bg-[var(--accent-primary)]/12'
                       }
                     >
                       <span>{preset.title}</span>
@@ -996,10 +996,10 @@ export function ScenarioSetupAtelier({
               </div>
             </div>
 
-            {/* Active Conversation Title when editing an existing conversation */}
+            {/* Active Conversation Title */}
             {!isCreatingNewMuse && activeConversation && (
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Active Conversation Title
                 </span>
                 <input
@@ -1007,7 +1007,7 @@ export function ScenarioSetupAtelier({
                   value={conversationTitle}
                   maxLength={200}
                   onChange={(e) => onChangeConversationTitle(e.target.value)}
-                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] font-bold text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
             )}
@@ -1015,7 +1015,7 @@ export function ScenarioSetupAtelier({
             {/* Editable Scenario Inputs */}
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Scene Title &amp; Location
                 </span>
                 <input
@@ -1023,12 +1023,12 @@ export function ScenarioSetupAtelier({
                   value={effectiveScenarioTitle}
                   maxLength={200}
                   onChange={(e) => handleScenarioTitleChange(e.target.value)}
-                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] font-bold text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
 
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Your Role in Her Story
                 </span>
                 <input
@@ -1036,13 +1036,13 @@ export function ScenarioSetupAtelier({
                   value={effectiveUserRole}
                   maxLength={500}
                   onChange={(e) => handleUserRoleChange(e.target.value)}
-                  className="rounded-[300px] border border-[#db404f]/40 bg-[#ffffff]/65 px-[28px] py-[11px] text-[18px] font-bold text-[#db404f] outline-none focus:border-[#db404f]"
+                  className="rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[28px] py-[11px] text-[18px] font-bold text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </label>
             </div>
 
             <label className="flex flex-col gap-[8px]">
-              <span className="type-body font-bold text-[#db404f]">
+              <span className="type-body font-bold text-[var(--ink-heading)]">
                 Opening Sensory Stage &amp; Unspoken Tension
               </span>
               <textarea
@@ -1050,33 +1050,33 @@ export function ScenarioSetupAtelier({
                 value={effectiveScenarioSetting}
                 maxLength={12000}
                 onChange={(e) => handleScenarioSettingChange(e.target.value)}
-                className="no-scrollbar rounded-[40px] border border-[#db404f]/40 bg-[#ffffff]/65 p-[28px] font-prose-clarkson text-[18px] leading-[1.6] text-[#db404f] outline-none focus:border-[#db404f]"
+                className="no-scrollbar rounded-[40px] border border-[var(--border-accent)] bg-[var(--surface-input)] p-[28px] font-prose-clarkson text-[18px] leading-[1.6] text-[var(--ink-body)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               />
             </label>
 
             {/* Sensory Details Grid */}
             <div className="grid grid-cols-1 gap-[15px] sm:grid-cols-2">
               <div className="plasmamorphic-blush-vessel rounded-[40px] px-[28px] py-[18px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Her Scent &amp; Attire
                 </span>
-                <p className="type-body mt-[4px] text-[#db404f]">
+                <p className="type-body mt-[4px] text-[var(--ink-body)]">
                   {activeCharacter.profile.sensoryNotes.scent} ·{' '}
                   {activeCharacter.profile.sensoryNotes.attire}
                 </p>
               </div>
               <div className="plasmamorphic-blush-vessel rounded-[40px] px-[28px] py-[18px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Soundtrack &amp; Libation
                 </span>
-                <p className="type-body mt-[4px] text-[#db404f]">
+                <p className="type-body mt-[4px] text-[var(--ink-body)]">
                   {activeCharacter.profile.sensoryNotes.soundtrack} ·{' '}
                   {activeCharacter.profile.sensoryNotes.libation}
                 </p>
               </div>
             </div>
 
-            {/* Explicit Save State & Actions Bar (CR-004) */}
+            {/* Explicit Save State & Actions Bar */}
             {!isCreatingNewMuse && (
               <div className="plasmamorphic-blush-vessel rounded-[40px] p-[24px]">
                 <div className="flex flex-wrap items-center justify-between gap-[15px]">
@@ -1084,17 +1084,17 @@ export function ScenarioSetupAtelier({
                     <span
                       className={`inline-block h-[10px] w-[10px] rounded-[90px] ${
                         isDirty || saveState === 'error'
-                          ? 'bg-[#db404f]'
-                          : 'bg-[#db404f]/45'
+                          ? 'bg-[var(--accent-primary)]'
+                          : 'bg-[var(--accent-primary)]/45'
                       }`}
                     />
-                    <span className="type-body font-bold text-[#db404f]">
+                    <span className="type-body font-bold text-[var(--ink-heading)]">
                       {saveState === 'saving'
                         ? 'Saving changes…'
                         : isDirty
                           ? 'Unsaved edits on blush paper'
                           : saveState === 'saved'
-                            ? '✓ All changes saved to ledger'
+                            ? 'All changes saved to ledger'
                             : 'All changes synced'}
                     </span>
                   </div>
@@ -1146,7 +1146,7 @@ export function ScenarioSetupAtelier({
                 {saveState === 'error' && saveErrorMessage && (
                   <div
                     role="alert"
-                    className="mt-[14px] flex items-center gap-[10px] rounded-[24px] border border-[#db404f] bg-[#ffffff]/80 px-[18px] py-[10px] text-[17px] font-semibold text-[#db404f]"
+                    className="mt-[14px] flex items-center gap-[10px] rounded-[24px] border border-[var(--accent-primary)] bg-[var(--surface-input)] px-[18px] py-[10px] text-[17px] font-semibold text-[var(--ink-heading)]"
                   >
                     <AlertCircle className="h-[18px] w-[18px] shrink-0" />
                     <span>{saveErrorMessage}</span>
@@ -1179,7 +1179,7 @@ export function ScenarioSetupAtelier({
                       setDeleteMuseError(null)
                       setIsDeleteMuseOpen(true)
                     }}
-                    className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#db404f]/40 px-[20px] py-[8px] text-[18px] font-bold text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff]"
+                    className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--border-accent)] px-[20px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)]"
                   >
                     <Trash2 className="h-[18px] w-[18px]" />
                     <span>Delete Muse</span>

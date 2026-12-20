@@ -90,28 +90,27 @@ export function CharacterSalonGallery({
         {/* Left Column: Sansita 70px/700 in #db404f, letter-spacing -1.4px, line-height 1.06 */}
         <div className="max-w-[680px] animate-ink-unfold">
           <div className="mb-[15px] inline-flex items-center gap-[11px]">
-            <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[#db404f]" />
-            <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
+            <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[var(--accent-primary)]" />
+            <span className="type-body font-bold uppercase tracking-[0.08em] text-[var(--ink-heading)]">
               Private Epistolary Salon · Edition No. 08
             </span>
           </div>
 
-          <h1 className="type-display text-[#db404f]">
+          <h1 className="type-display text-[var(--ink-heading)]">
             Eight intimate lives, waiting in the fold of a blush letter.
           </h1>
         </div>
 
-        {/* Right Column: Nunito Sans 18px/400 in #db404f, max-width 480px, line-height 1.5 */}
         <div className="flex max-w-[480px] flex-col gap-[40px] animate-ink-unfold">
           <div className="flex items-baseline gap-[15px]">
-            <span className="type-numeral-outlier text-[#db404f]">08</span>
-            <span className="type-body font-bold text-[#db404f]">
+            <span className="type-numeral-outlier text-[var(--ink-heading)]">08</span>
+            <span className="type-body font-bold text-[var(--ink-heading)]">
               living archetypes — from hushed devotion to midnight fever.
             </span>
           </div>
 
-          <p className="type-body text-[#db404f]">
-            Do not rush into a cold chat window. L&apos;Heure Corail is a private salon on warm
+          <p className="type-body text-[var(--ink-body)]">
+            Do not rush into a cold chat window. Maison du Désir is a private salon on warm
             blush paper where every woman carries her own scent, hour, temperament, and
             indelible memory of you. Choose who waits for you tonight, stage the scene and
             intensity, and break the wax seal when you are ready.
@@ -143,10 +142,10 @@ export function CharacterSalonGallery({
       >
         <div className="flex flex-col justify-between gap-[15px] md:flex-row md:items-end">
           <div>
-            <h2 className="type-heading-lg text-[#db404f]">
+            <h2 className="type-heading-lg text-[var(--ink-heading)]">
               The Decorative Folio of Muses
             </h2>
-            <p className="type-body mt-[11px] max-w-[640px] text-[#db404f]">
+            <p className="type-body mt-[11px] max-w-[640px] text-[var(--ink-body)]">
               Select an archetype below to filter the folio, or linger over any portrait to
               hear her opening confession and inspect her psychological traits.
             </p>
@@ -165,7 +164,7 @@ export function CharacterSalonGallery({
           </button>
         </div>
 
-        {/* Archetype Pills (300px radius for active, underlined editorial links for rest) */}
+        {/* Archetype Pills */}
         <div
           role="tablist"
           aria-label="Filter characters by archetype"
@@ -187,7 +186,7 @@ export function CharacterSalonGallery({
                 className={
                   isActive
                     ? 'pill-button-coral'
-                    : 'plasmamorphic-blush-vessel rounded-[300px] px-[24px] py-[8px] text-[18px] font-bold text-[#db404f] transition-all duration-300 hover:bg-[#db404f]/12'
+                    : 'plasmamorphic-blush-vessel rounded-[300px] px-[24px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] transition-all duration-300 hover:bg-[var(--accent-primary)]/12'
                 }
               >
                 <span>{item.label}</span>
@@ -225,14 +224,14 @@ export function CharacterSalonGallery({
                 {/* Top Index Row: Oversized 72px Numeral + Archetype Stamp + Hour */}
                 <div className="mb-[15px] flex items-baseline justify-between gap-[11px]">
                   <div className="flex items-baseline gap-[14px]">
-                    <span className="type-numeral-outlier text-[#db404f]">
+                    <span className="type-numeral-outlier text-[var(--ink-heading)]">
                       {muse.index}
                     </span>
                     <div className="flex flex-col">
-                      <span className="type-body font-bold uppercase tracking-[0.06em] text-[#db404f]">
+                      <span className="type-body font-bold uppercase tracking-[0.06em] text-[var(--ink-heading)]">
                         {muse.archetypeLabel} Archetype · Age {muse.age}
                       </span>
-                      <span className="type-body flex items-center gap-[8px] text-[#db404f]/85">
+                      <span className="type-body flex items-center gap-[8px] text-[var(--ink-muted)]">
                         <Clock className="h-[16px] w-[16px] shrink-0" />
                         {muse.hour} · {muse.location}
                       </span>
@@ -241,13 +240,13 @@ export function CharacterSalonGallery({
 
                   {/* Active Selection Wax Seal Indicator */}
                   {isSelected && (
-                    <span className="rounded-[300px] bg-[#db404f] px-[15px] py-[4px] text-[18px] font-bold text-[#ffffff]">
+                    <span className="rounded-[300px] bg-[var(--accent-primary)] px-[15px] py-[4px] text-[18px] font-bold text-[var(--ink-on-accent)]">
                       Selected Muse
                     </span>
                   )}
                 </div>
 
-                {/* Sculpted 90px Rounded Decorative Portrait Vessel with Plasmamorphic Aura */}
+                {/* Sculpted 90px Rounded Decorative Portrait Vessel */}
                 <div
                   onClick={() => {
                     onClickSound(1.08)
@@ -262,7 +261,7 @@ export function CharacterSalonGallery({
                       onSelectCharacter(muse)
                     }
                   }}
-                  className="shape-90 relative aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[#ffffff]"
+                  className="shape-90 relative aspect-[4/5] w-full cursor-pointer overflow-hidden bg-[var(--surface-raised)]"
                 >
                   {/* Plasmamorphic Liquid Shimmer Overlay on Hover */}
                   <div
@@ -272,7 +271,7 @@ export function CharacterSalonGallery({
                     }`}
                     style={{
                       background:
-                        'radial-gradient(circle at 75% 20%, rgba(219, 64, 79, 0.28) 0%, rgba(252, 225, 227, 0.08) 55%, transparent 80%)',
+                        'radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--accent-primary) 26%, transparent) 0%, color-mix(in srgb, var(--surface-canvas) 10%, transparent) 55%, transparent 80%)',
                     }}
                   />
 
@@ -280,19 +279,15 @@ export function CharacterSalonGallery({
                     <div
                       role="img"
                       aria-label={`${muse.name} — ${muse.epithet} (portrait unavailable)`}
-                      className="flex h-full w-full flex-col items-center justify-center px-[32px] text-center"
-                      style={{
-                        background:
-                          'radial-gradient(120% 100% at 30% 20%, #fff2f3 0%, #fce1e3 58%, rgba(219, 64, 79, 0.14) 100%)',
-                      }}
+                      className="paper-fallback-canvas flex h-full w-full flex-col items-center justify-center px-[32px] text-center"
                     >
-                      <span className="type-numeral-outlier text-[#db404f]/35">
+                      <span className="type-numeral-outlier text-[var(--ink-heading)]/40">
                         {muse.index}
                       </span>
-                      <span className="font-display-sansita mt-[8px] text-[28px] text-[#db404f]">
+                      <span className="font-display-sansita mt-[8px] text-[28px] text-[var(--ink-heading)]">
                         {muse.name}
                       </span>
-                      <span className="type-prose-letter mt-[6px] italic text-[#db404f]/80">
+                      <span className="type-prose-letter mt-[6px] italic text-[var(--ink-muted)]">
                         Portrait awaiting upload
                       </span>
                     </div>
@@ -316,8 +311,8 @@ export function CharacterSalonGallery({
                   )}
 
                   {/* Top-Right Floating Pill inside Portrait: Default Intensity Tier */}
-                  <div className="plasmamorphic-blush-vessel absolute top-[28px] right-[28px] z-20 flex items-center gap-[8px] rounded-[300px] px-[20px] py-[6px] text-[18px] font-bold text-[#db404f]">
-                    <Flame className="h-[18px] w-[18px] fill-[#db404f] text-[#db404f]" />
+                  <div className="plasmamorphic-blush-vessel absolute top-[28px] right-[28px] z-20 flex items-center gap-[8px] rounded-[300px] px-[20px] py-[6px] text-[18px] font-bold text-[var(--ink-heading)]">
+                    <Flame className="h-[18px] w-[18px] fill-current text-[var(--ink-heading)]" />
                     <span>
                       Tier {intensityObj.roman} · {intensityObj.title}
                     </span>
@@ -326,21 +321,21 @@ export function CharacterSalonGallery({
                   {/* Bottom Plasmamorphic Whisper Strip inside 90px Vessel */}
                   <div className="plasmamorphic-blush-vessel absolute inset-x-[15px] bottom-[15px] z-20 rounded-[90px] px-[32px] py-[20px] transition-transform duration-500">
                     <div className="flex flex-wrap items-center justify-between gap-[8px]">
-                      <span className="type-body font-bold text-[#db404f]">
+                      <span className="type-body font-bold text-[var(--ink-heading)]">
                         Scent: {muse.sensoryNotes.scent}
                       </span>
-                      <span className="type-body font-bold underline decoration-[1.5px] underline-offset-4 text-[#db404f]">
+                      <span className="type-body font-bold underline decoration-[1.5px] underline-offset-4 text-[var(--ink-heading)]">
                         {muse.memories.length} Saved Memories
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Editorial Name, Epithet & Whispered Letter Excerpt Directly on Blush Paper */}
+                {/* Editorial Name, Epithet & Whispered Letter Excerpt */}
                 <div className="mt-[40px] flex flex-col">
                   <div className="flex flex-wrap items-baseline justify-between gap-[11px]">
-                    <h3 className="type-heading text-[#db404f]">{muse.name}</h3>
-                    <span className="type-heading-sm italic text-[#db404f]">
+                    <h3 className="type-heading text-[var(--ink-heading)]">{muse.name}</h3>
+                    <span className="type-heading-sm italic text-[var(--ink-heading)]">
                       &ldquo;{muse.epithet}&rdquo;
                     </span>
                   </div>
@@ -350,7 +345,7 @@ export function CharacterSalonGallery({
                     {muse.traitPills.map((pill) => (
                       <span
                         key={pill}
-                        className="rounded-[300px] border border-[#db404f]/35 px-[15px] py-[4px] text-[18px] font-bold text-[#db404f]"
+                        className="rounded-[300px] border border-[var(--border-accent)] px-[15px] py-[4px] text-[18px] font-bold text-[var(--ink-heading)]"
                       >
                         {pill}
                       </span>
@@ -358,12 +353,12 @@ export function CharacterSalonGallery({
                   </div>
 
                   {/* Whispered Letter Passage in Clarkson / Lora 18px Prose */}
-                  <blockquote className="type-prose-letter mt-[28px] border-l-2 border-[#db404f] pl-[24px] italic text-[#db404f]">
+                  <blockquote className="type-prose-letter mt-[28px] border-l-2 border-[var(--accent-primary)] pl-[24px] italic text-[var(--ink-body)]">
                     &ldquo;{muse.quote}&rdquo;
                   </blockquote>
 
                   {/* Editorial Bio Paragraph */}
-                  <p className="type-body mt-[20px] text-[#db404f]">
+                  <p className="type-body mt-[20px] text-[var(--ink-body)]">
                     {muse.editorialBio}
                   </p>
 
@@ -378,13 +373,13 @@ export function CharacterSalonGallery({
                       ] as const
                     ).map(([label, val]) => (
                       <div key={label} className="flex flex-col gap-[6px]">
-                        <div className="flex items-center justify-between text-[18px] font-bold text-[#db404f]">
+                        <div className="flex items-center justify-between text-[18px] font-bold text-[var(--ink-heading)]">
                           <span>{label}</span>
                           <span>{val}%</span>
                         </div>
-                        <div className="h-[4px] w-full overflow-hidden rounded-[300px] bg-[#db404f]/20">
+                        <div className="h-[4px] w-full overflow-hidden rounded-[300px] bg-[var(--accent-primary)]/25">
                           <div
-                            className="h-full rounded-[300px] bg-[#db404f] transition-all duration-700"
+                            className="h-full rounded-[300px] bg-[var(--accent-primary)] transition-all duration-700"
                             style={{ width: `${val}%` }}
                           />
                         </div>

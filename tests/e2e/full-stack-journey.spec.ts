@@ -108,7 +108,7 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await devotionSlider.dispatchEvent('change')
   await expect(page.getByText('Unsaved edits on blush paper')).toBeVisible()
   await page.getByRole('button', { name: 'Save Character & Scene' }).click()
-  await expect(page.getByText('✓ All changes saved to ledger')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText('All changes saved to ledger')).toBeVisible({ timeout: 10_000 })
 
   await page.getByRole('button', { name: /Write to Clara/i }).click()
   const chamberAfterEdit = page.getByRole('dialog')
@@ -255,7 +255,10 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForTimeout(150)
-  const cornerClip = await page.screenshot({ clip: { x: 4, y: 180, width: 16, height: 16 } })
+  const cornerClip = await page.screenshot({
+    clip: { x: 4, y: 180, width: 16, height: 16 },
+    animations: 'disabled',
+  })
   const stats = await sharp(cornerClip).stats()
   expect(stats.channels[0].mean).toBeGreaterThan(200)
   expect(stats.channels[1].mean).toBeGreaterThan(175)
@@ -264,10 +267,8 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   // Verify reduced motion forces canvas into still mode.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForTimeout(100)
-  const canvasCount = await page.locator('canvas').count()
-  if (canvasCount > 0) {
-    await expect(page.locator('canvas')).toHaveAttribute('data-fluidity-mode', 'still')
-  }
+  await expect(page.locator('canvas[data-fluidity-mode]')).toHaveCount(1)
+  await expect(page.locator('canvas[data-fluidity-mode]')).toHaveAttribute('data-fluidity-mode', 'still')
 
   // Verify 200% zoom equivalent viewport (762x364) renders main controls cleanly without breaking layout.
   await page.emulateMedia({ reducedMotion: 'no-preference' })

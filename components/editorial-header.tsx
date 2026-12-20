@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Volume2, VolumeX, Sparkles, Feather, Settings, ShieldCheck, LogOut } from 'lucide-react'
 import { CharacterMuse } from '@/lib/characters-data'
 import { soundEngine } from '@/lib/sound-engine'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 interface EditorialHeaderProps {
   activeCharacter: CharacterMuse
@@ -77,31 +78,31 @@ export function EditorialHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#db404f]/15 bg-[#fce1e3]/88 backdrop-blur-md transition-colors duration-300">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--surface-header)] backdrop-blur-md transition-colors duration-300">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-[10px] px-6 py-[14px] md:px-10 md:py-[16px]">
         {/* Primary Editorial Bar: Brand + Tactile Atmosphere + Active Muse CTA */}
         <div className="flex flex-wrap items-center justify-between gap-[14px]">
-          {/* Top-Left 90px-Rounded Logo Mark (Strict DESIGN.md Signature Element) */}
+          {/* Top-Left 90px-Rounded Logo Mark */}
           <div className="flex items-center gap-[15px]">
             <a
               href="#top"
-              aria-label="L'Heure Corail — Return to Top"
-              className="group relative flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff] transition-transform duration-500 hover:scale-105"
+              aria-label="Maison du Désir — Return to Top"
+              className="group relative flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] transition-transform duration-500 hover:scale-105"
             >
               <span className="font-display-sansita text-[22px] leading-none tracking-tight">
-                LC
+                MD
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[90px] border border-[#db404f]/40 transition-transform duration-700 group-hover:scale-125 group-hover:opacity-0"
+                className="pointer-events-none absolute inset-0 rounded-[90px] border border-[var(--accent-primary)]/40 transition-transform duration-700 group-hover:scale-125 group-hover:opacity-0"
               />
             </a>
 
             <div className="flex flex-col">
-              <span className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[#db404f]">
-                L&apos;Heure Corail
+              <span className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[var(--ink-heading)]">
+                Maison du Désir
               </span>
-              <span className="font-prose-clarkson italic text-[18px] leading-[1.3] text-[#db404f]/85">
+              <span className="font-prose-clarkson italic text-[18px] leading-[1.3] text-[var(--ink-muted)]">
                 a love letter on blush paper
               </span>
             </div>
@@ -113,22 +114,25 @@ export function EditorialHeader({
               <span
                 role="status"
                 aria-live="polite"
-                className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#db404f]/45 bg-[#ffffff]/65 px-[14px] py-[4px] text-[18px] font-bold text-[#db404f]"
+                className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[14px] py-[4px] text-[18px] font-bold text-[var(--ink-heading)]"
               >
-                <span aria-hidden="true" className="h-[8px] w-[8px] rounded-full bg-[#db404f]" />
+                <span aria-hidden="true" className="h-[8px] w-[8px] rounded-full bg-[var(--accent-primary)]" />
                 <span>Unsaved changes</span>
               </span>
             ) : null}
+
+            {/* Light / Dark Paper Appearance Toggle */}
+            <ThemeToggle compact />
 
             {/* WebGL Shader Fluidity Toggle */}
             <button
               type="button"
               onClick={onCycleFluidity}
-              title="Cycle WebGL Blush Paper Shader Fluidity"
+              title="Cycle WebGL Paper Shader Fluidity"
               aria-label={`Paper animation mode: ${fluidityLabel}. Activate to switch.`}
-              className="plasmamorphic-blush-vessel inline-flex items-center gap-[8px] rounded-[300px] px-[15px] py-[8px] text-[18px] font-bold text-[#db404f] transition-transform duration-300 hover:scale-[1.02]"
+              className="plasmamorphic-blush-vessel inline-flex items-center gap-[8px] rounded-[300px] px-[15px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] transition-transform duration-300 hover:scale-[1.02]"
             >
-              <Sparkles aria-hidden="true" className="h-[18px] w-[18px] text-[#db404f]" />
+              <Sparkles aria-hidden="true" className="h-[18px] w-[18px] text-[var(--ink-heading)]" />
               <span className="hidden sm:inline">Paper: {fluidityLabel}</span>
             </button>
 
@@ -145,16 +149,16 @@ export function EditorialHeader({
                     : 'Enable hushed salon soundscape'
               }
               title={soundError ?? (soundEnabled ? 'Mute soundscape' : 'Enable hushed soundscape')}
-              className="plasmamorphic-blush-vessel inline-flex items-center gap-[8px] rounded-[300px] px-[15px] py-[8px] text-[18px] font-bold text-[#db404f] transition-transform duration-300 hover:scale-[1.02]"
+              className="plasmamorphic-blush-vessel inline-flex items-center gap-[8px] rounded-[300px] px-[15px] py-[8px] text-[18px] font-bold text-[var(--ink-heading)] transition-transform duration-300 hover:scale-[1.02]"
             >
               {soundEnabled ? (
                 <>
-                  <Volume2 aria-hidden="true" className="h-[18px] w-[18px] animate-pulse text-[#db404f]" />
+                  <Volume2 aria-hidden="true" className="h-[18px] w-[18px] animate-pulse text-[var(--ink-heading)]" />
                   <span className="hidden md:inline">Sound: Hushed</span>
                 </>
               ) : (
                 <>
-                  <VolumeX aria-hidden="true" className="h-[18px] w-[18px] text-[#db404f]/75" />
+                  <VolumeX aria-hidden="true" className="h-[18px] w-[18px] text-[var(--ink-muted)]" />
                   <span className="hidden md:inline">
                     {soundError ? 'Sound: Unavailable' : 'Sound: Muted'}
                   </span>
@@ -162,7 +166,7 @@ export function EditorialHeader({
               )}
             </button>
 
-            {/* Sole Primary Action Pill Button (300px radius, #db404f fill, #ffffff text) */}
+            {/* Sole Primary Action Pill Button */}
             <button
               type="button"
               onClick={() => onOpenCorrespondence(activeCharacter)}
@@ -175,8 +179,7 @@ export function EditorialHeader({
         </div>
 
         {/* Secondary Wayfinding & Owner Account Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[8px] border-t border-[#db404f]/12 pt-[10px]">
-          {/* Typographic Wayfinding (Underlined Nunito Sans 18px links in Coral Crimson) */}
+        <div className="flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[8px] border-t border-[var(--border-subtle)] pt-[10px]">
           <nav
             aria-label="Salon Chapters"
             className="hidden items-center gap-[24px] lg:flex"
@@ -195,7 +198,6 @@ export function EditorialHeader({
             </a>
           </nav>
 
-          {/* Owner Controls: Settings, 2FA, Identity & Sign Out */}
           <nav
             aria-label="Owner Controls"
             className="flex flex-wrap items-center gap-x-[20px] gap-y-[8px]"
@@ -229,7 +231,7 @@ export function EditorialHeader({
             {ownerEmail ? (
               <span
                 title={ownerEmail}
-                className="hidden max-w-[220px] truncate text-[18px] text-[#db404f]/85 sm:inline"
+                className="hidden max-w-[220px] truncate text-[18px] text-[var(--ink-muted)] sm:inline"
               >
                 {ownerEmail}
               </span>

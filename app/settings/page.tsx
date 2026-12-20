@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { ConflictResolutionDialog } from '@/components/conflict-resolution-dialog'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { BlushSelect, type BlushSelectOption } from '@/components/ui/blush-select'
 import {
   api,
@@ -443,28 +444,29 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fce1e3] px-[20px] py-[40px] text-[#db404f] md:px-[40px] md:py-[58px]">
+    <main className="min-h-screen bg-[var(--surface-canvas)] px-[20px] py-[40px] text-[var(--ink-body)] transition-colors duration-300 md:px-[40px] md:py-[58px]">
       <div className="mx-auto max-w-[1100px]">
-        <header className="flex flex-wrap items-center justify-between gap-[15px] border-b border-[#db404f]/20 pb-[24px]">
+        <header className="flex flex-wrap items-center justify-between gap-[15px] border-b border-[var(--border-subtle)] pb-[24px]">
           <div className="flex items-center gap-[15px]">
             <Link
               href="/"
-              aria-label="L'Heure Corail — Return to Salon"
-              className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+              aria-label="Maison du Désir — Return to Salon"
+              className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
-              <span className="font-display-sansita text-[22px] leading-none">LC</span>
+              <span className="font-display-sansita text-[22px] leading-none">MD</span>
             </Link>
             <div>
-              <p className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[#db404f]">
-                L&apos;Heure Corail
+              <p className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[var(--ink-heading)]">
+                Maison du Désir
               </p>
-              <p className="font-prose-clarkson italic text-[18px] text-[#db404f]/85">
+              <p className="font-prose-clarkson italic text-[18px] text-[var(--ink-muted)]">
                 provider ledger, sessions &amp; diagnostics
               </p>
             </div>
           </div>
 
-          <nav aria-label="Settings navigation" className="flex flex-wrap items-center gap-[20px]">
+          <nav aria-label="Settings navigation" className="flex flex-wrap items-center gap-[16px]">
+            <ThemeToggle compact />
             <Link href="/" onClick={(event) => handleGuardedNavigate(event, '/')} className="editorial-link type-body font-bold">
               Salon Workspace
             </Link>
@@ -478,7 +480,7 @@ export default function SettingsPage() {
               type="button"
               onClick={() => void handleSignOut()}
               disabled={sessionBusy === 'signout'}
-              className="pill-button-outline px-[20px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+              className="pill-button-outline px-[20px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               <LogOut aria-hidden="true" className="h-[17px] w-[17px]" />
               <span>{sessionBusy === 'signout' ? 'Signing out…' : 'Sign out'}</span>
@@ -489,7 +491,7 @@ export default function SettingsPage() {
         {errorMessage ? (
           <div
             role="alert"
-            className="mt-[24px] rounded-[24px] border border-[#db404f] bg-[#db404f]/10 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[#db404f]"
+            className="mt-[24px] rounded-[24px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
           >
             {errorMessage}
           </div>
@@ -498,7 +500,7 @@ export default function SettingsPage() {
         {saveFeedback ? (
           <div
             role="status"
-            className="mt-[24px] rounded-[24px] border border-[#db404f]/35 bg-[#ffffff]/75 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[#db404f]"
+            className="mt-[24px] rounded-[24px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
           >
             {saveFeedback}
           </div>
@@ -506,7 +508,7 @@ export default function SettingsPage() {
 
         {loading || !draft || !serverSettings ? (
           <section className="mt-[48px] plasmamorphic-blush-vessel rounded-[48px] p-[40px]">
-            <p className="type-prose-letter italic text-[#db404f]/85">
+            <p className="type-prose-letter italic text-[var(--ink-muted)]">
               Loading private salon configuration…
             </p>
           </section>
@@ -516,24 +518,24 @@ export default function SettingsPage() {
             <section className="plasmamorphic-blush-vessel rounded-[48px] p-[28px] md:p-[48px]">
               <div className="flex flex-wrap items-start justify-between gap-[16px]">
                 <div>
-                  <div className="inline-flex items-center gap-[8px] font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[#db404f]/80">
+                  <div className="inline-flex items-center gap-[8px] font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
                     <Cpu aria-hidden="true" className="h-[18px] w-[18px]" />
                     <span>Explicit AI Provider</span>
                   </div>
-                  <h1 className="type-heading mt-[6px] text-[#db404f]">
+                  <h1 className="type-heading mt-[6px] text-[var(--ink-heading)]">
                     Provider &amp; Spend Controls
                   </h1>
-                  <p className="type-body mt-[8px] max-w-[700px] text-[#db404f]/90">
+                  <p className="type-body mt-[8px] max-w-[700px] text-[var(--ink-body)]">
                     Only the selected active provider is used. There is zero silent fallback between local Ollama and prepaid OpenRouter.
                   </p>
                 </div>
 
                 {isDirty ? (
-                  <span className="rounded-[300px] border border-[#db404f] bg-[#db404f]/10 px-[16px] py-[6px] font-body-nunito text-[16px] font-bold text-[#db404f]">
+                  <span className="rounded-[300px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-[16px] py-[6px] font-body-nunito text-[16px] font-bold text-[var(--ink-heading)]">
                     Unsaved changes
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#db404f]/25 bg-[#ffffff]/60 px-[16px] py-[6px] font-body-nunito text-[16px] font-semibold text-[#db404f]">
+                  <span className="inline-flex items-center gap-[6px] rounded-[300px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[16px] py-[6px] font-body-nunito text-[16px] font-semibold text-[var(--ink-heading)]">
                     <Check aria-hidden="true" className="h-[16px] w-[16px]" />
                     <span>Revision {serverSettings.revision} synced</span>
                   </span>
@@ -555,19 +557,19 @@ export default function SettingsPage() {
                 <div className="grid gap-[24px] lg:grid-cols-2">
                   {/* Ollama Panel */}
                   <div
-                    className={`rounded-[36px] border p-[24px] ${
+                    className={`rounded-[36px] border p-[24px] transition-colors ${
                       draft.activeProvider === 'ollama'
-                        ? 'border-[#db404f] bg-[#ffffff]/70'
-                        : 'border-[#db404f]/25 bg-[#ffffff]/45'
+                        ? 'border-[var(--accent-primary)] bg-[var(--surface-input)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-input-soft)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-[10px]">
-                      <h2 className="type-heading-sm text-[#db404f]">Ollama</h2>
-                      <span className="rounded-[300px] border border-[#db404f]/30 px-[12px] py-[3px] font-body-nunito text-[15px] font-bold">
+                      <h2 className="type-heading-sm text-[var(--ink-heading)]">Ollama</h2>
+                      <span className="rounded-[300px] border border-[var(--border-accent)] px-[12px] py-[3px] font-body-nunito text-[15px] font-bold text-[var(--ink-heading)]">
                         {providerStatus?.ollamaConfigured ? 'Model ready' : 'Model required'}
                       </span>
                     </div>
-                    <p className="mt-[8px] font-body-nunito text-[15px] text-[#db404f]/80">
+                    <p className="mt-[8px] font-body-nunito text-[15px] text-[var(--ink-muted)]">
                       Local or tunneled Ollama runs with no paid account or cloud fallback. Save a pulled model tag to send chat messages immediately.
                     </p>
 
@@ -575,7 +577,7 @@ export default function SettingsPage() {
                       <div>
                         <label
                           htmlFor={ollamaUrlId}
-                          className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                          className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                         >
                           Ollama Base URL
                         </label>
@@ -588,14 +590,14 @@ export default function SettingsPage() {
                             setDraft((prev) => (prev ? { ...prev, ollamaBaseUrl: event.target.value } : prev))
                           }
                           placeholder="http://127.0.0.1:11434"
-                          className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/35 bg-[#fce1e3]/75 px-[18px] py-[10px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor={ollamaModelId}
-                          className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                          className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                         >
                           Ollama Model
                         </label>
@@ -607,7 +609,7 @@ export default function SettingsPage() {
                             setDraft((prev) => (prev ? { ...prev, ollamaModel: event.target.value } : prev))
                           }
                           placeholder="e.g. llama3.2:latest"
-                          className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/35 bg-[#fce1e3]/75 px-[18px] py-[10px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         />
                       </div>
                     </div>
@@ -615,15 +617,15 @@ export default function SettingsPage() {
 
                   {/* OpenRouter Panel */}
                   <div
-                    className={`rounded-[36px] border p-[24px] ${
+                    className={`rounded-[36px] border p-[24px] transition-colors ${
                       draft.activeProvider === 'openrouter'
-                        ? 'border-[#db404f] bg-[#ffffff]/70'
-                        : 'border-[#db404f]/25 bg-[#ffffff]/45'
+                        ? 'border-[var(--accent-primary)] bg-[var(--surface-input)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-input-soft)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-[10px]">
-                      <h2 className="type-heading-sm text-[#db404f]">OpenRouter</h2>
-                      <span className="rounded-[300px] border border-[#db404f]/30 px-[12px] py-[3px] font-body-nunito text-[15px] font-bold">
+                      <h2 className="type-heading-sm text-[var(--ink-heading)]">OpenRouter</h2>
+                      <span className="rounded-[300px] border border-[var(--border-accent)] px-[12px] py-[3px] font-body-nunito text-[15px] font-bold text-[var(--ink-heading)]">
                         {providerStatus?.openrouterKeyConfigured
                           ? providerStatus.openrouterReady
                             ? 'Ready'
@@ -631,7 +633,7 @@ export default function SettingsPage() {
                           : 'Server key missing'}
                       </span>
                     </div>
-                    <p className="mt-[8px] font-body-nunito text-[15px] text-[#db404f]/80">
+                    <p className="mt-[8px] font-body-nunito text-[15px] text-[var(--ink-muted)]">
                       Add <code className="font-mono">OPENROUTER_API_KEY</code> on the server, set a model and positive prepaid USD cap, and tick enable below.
                     </p>
 
@@ -648,7 +650,7 @@ export default function SettingsPage() {
                           }
                           className="blush-checkbox shrink-0"
                         />
-                        <span className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+                        <span className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                           Enable OpenRouter requests
                         </span>
                       </label>
@@ -656,7 +658,7 @@ export default function SettingsPage() {
                       <div>
                         <label
                           htmlFor={openrouterModelId}
-                          className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                          className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                         >
                           OpenRouter Model
                         </label>
@@ -668,14 +670,14 @@ export default function SettingsPage() {
                             setDraft((prev) => (prev ? { ...prev, openrouterModel: event.target.value } : prev))
                           }
                           placeholder="e.g. anthropic/claude-3.5-sonnet"
-                          className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/35 bg-[#fce1e3]/75 px-[18px] py-[10px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor={openrouterProviderId}
-                          className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                          className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                         >
                           Pinned Upstream Provider (optional)
                         </label>
@@ -687,7 +689,7 @@ export default function SettingsPage() {
                             setDraft((prev) => (prev ? { ...prev, openrouterProvider: event.target.value } : prev))
                           }
                           placeholder="e.g. Anthropic (fallbacks disabled)"
-                          className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/35 bg-[#fce1e3]/75 px-[18px] py-[10px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         />
                       </div>
 
@@ -695,7 +697,7 @@ export default function SettingsPage() {
                         <div>
                           <label
                             htmlFor={openrouterCapId}
-                            className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                            className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                           >
                             Prepaid Spend Cap (USD)
                           </label>
@@ -711,15 +713,15 @@ export default function SettingsPage() {
                               )
                             }
                             placeholder="10.000000"
-                            className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/35 bg-[#fce1e3]/75 px-[18px] py-[10px] font-mono text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                            className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-mono text-[18px] text-[var(--ink-body)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           />
                         </div>
 
                         <div>
-                          <p className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+                          <p className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                             Recorded Spend
                           </p>
-                          <p className="mt-[6px] rounded-[20px] border border-[#db404f]/20 bg-[#fce1e3]/45 px-[18px] py-[10px] font-mono text-[18px] text-[#db404f]/85">
+                          <p className="mt-[6px] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-input-soft)] px-[18px] py-[10px] font-mono text-[18px] text-[var(--ink-body)]">
                             ${serverSettings.openrouterSpent}
                           </p>
                         </div>
@@ -733,7 +735,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setDraft(toDraft(serverSettings))}
-                      className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                      className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                     >
                       Discard edits
                     </button>
@@ -741,7 +743,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Save aria-hidden="true" className="h-[18px] w-[18px]" />
                     <span>{isSaving ? 'Saving…' : 'Save provider settings'}</span>
@@ -754,11 +756,11 @@ export default function SettingsPage() {
             <section className="plasmamorphic-blush-vessel rounded-[48px] p-[28px] md:p-[48px]">
               <div className="flex flex-wrap items-center justify-between gap-[16px]">
                 <div>
-                  <div className="inline-flex items-center gap-[8px] font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[#db404f]/80">
+                  <div className="inline-flex items-center gap-[8px] font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
                     <Monitor aria-hidden="true" className="h-[18px] w-[18px]" />
                     <span>Active Owner Sessions</span>
                   </div>
-                  <h2 className="type-heading mt-[6px] text-[#db404f]">
+                  <h2 className="type-heading mt-[6px] text-[var(--ink-heading)]">
                     Sessions &amp; Device Revocation
                   </h2>
                 </div>
@@ -767,7 +769,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => void handleRevokeOtherSessions()}
                   disabled={sessionBusy !== null || sessions.length <= 1}
-                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShieldCheck aria-hidden="true" className="h-[18px] w-[18px]" />
                   <span>{sessionBusy === 'others' ? 'Revoking…' : 'Revoke other sessions'}</span>
@@ -780,20 +782,20 @@ export default function SettingsPage() {
                   return (
                     <li
                       key={sessionItem.id}
-                      className="flex flex-wrap items-center justify-between gap-[14px] rounded-[28px] border border-[#db404f]/25 bg-[#ffffff]/60 p-[20px]"
+                      className="flex flex-wrap items-center justify-between gap-[14px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-input)] p-[20px]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-[10px]">
-                          <span className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+                          <span className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                             {sessionItem.userAgent?.slice(0, 72) || 'Authenticated Browser Session'}
                           </span>
                           {isCurrent ? (
-                            <span className="rounded-[300px] bg-[#db404f] px-[12px] py-[2px] font-body-nunito text-[15px] font-bold text-[#ffffff]">
+                            <span className="rounded-[300px] bg-[var(--accent-primary)] px-[12px] py-[2px] font-body-nunito text-[15px] font-bold text-[var(--ink-on-accent)]">
                               Current session
                             </span>
                           ) : null}
                         </div>
-                        <p className="mt-[4px] font-body-nunito text-[16px] text-[#db404f]/80">
+                        <p className="mt-[4px] font-body-nunito text-[16px] text-[var(--ink-muted)]">
                           Created {formatDateTime(sessionItem.createdAt)} · Expires {formatDateTime(sessionItem.expiresAt)}
                           {sessionItem.ipAddress ? ` · IP ${sessionItem.ipAddress}` : ''}
                         </p>
@@ -805,7 +807,7 @@ export default function SettingsPage() {
                           onClick={() => void handleRevokeSingleSession(sessionItem.token)}
                           disabled={sessionBusy !== null}
                           aria-label={`Revoke session ${sessionItem.id}`}
-                          className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#db404f]/35 px-[16px] py-[8px] font-body-nunito text-[16px] font-bold text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex items-center gap-[6px] rounded-[300px] border border-[var(--border-accent)] px-[16px] py-[8px] font-body-nunito text-[16px] font-bold text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Trash2 aria-hidden="true" className="h-[16px] w-[16px]" />
                           <span>Revoke</span>
@@ -822,15 +824,15 @@ export default function SettingsPage() {
               <section className="plasmamorphic-blush-vessel rounded-[40px] p-[28px] md:p-[36px]">
                 <div className="flex items-center justify-between gap-[12px]">
                   <div className="flex items-center gap-[10px]">
-                    <Activity aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
-                    <h2 className="type-heading-sm text-[#db404f]">Health Diagnostics</h2>
+                    <Activity aria-hidden="true" className="h-[22px] w-[22px] text-[var(--ink-heading)]" />
+                    <h2 className="type-heading-sm text-[var(--ink-heading)]">Health Diagnostics</h2>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => void handleRefreshHealth()}
                     disabled={healthRefreshing}
-                    className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                    className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <RefreshCw aria-hidden="true" className={`h-[16px] w-[16px] ${healthRefreshing ? 'animate-spin' : ''}`} />
                     <span>Refresh</span>
@@ -839,16 +841,16 @@ export default function SettingsPage() {
 
                 {health ? (
                   <dl className="mt-[20px] space-y-[10px] font-body-nunito text-[18px]">
-                    <div className="flex justify-between border-b border-[#db404f]/15 pb-[8px]">
-                      <dt className="font-bold">Overall status</dt>
+                    <div className="flex justify-between border-b border-[var(--border-subtle)] pb-[8px]">
+                      <dt className="font-bold text-[var(--ink-heading)]">Overall status</dt>
                       <dd>{health.status}</dd>
                     </div>
-                    <div className="flex justify-between border-b border-[#db404f]/15 pb-[8px]">
-                      <dt className="font-bold">Configuration</dt>
+                    <div className="flex justify-between border-b border-[var(--border-subtle)] pb-[8px]">
+                      <dt className="font-bold text-[var(--ink-heading)]">Configuration</dt>
                       <dd>{health.checks.config}</dd>
                     </div>
-                    <div className="flex justify-between border-b border-[#db404f]/15 pb-[8px]">
-                      <dt className="font-bold">PostgreSQL</dt>
+                    <div className="flex justify-between border-b border-[var(--border-subtle)] pb-[8px]">
+                      <dt className="font-bold text-[var(--ink-heading)]">PostgreSQL</dt>
                       <dd>
                         {health.checks.db}
                         {health.checks.migrationsApplied !== undefined
@@ -856,41 +858,45 @@ export default function SettingsPage() {
                           : ''}
                       </dd>
                     </div>
-                    <div className="flex justify-between border-b border-[#db404f]/15 pb-[8px]">
-                      <dt className="font-bold">Portrait storage</dt>
+                    <div className="flex justify-between border-b border-[var(--border-subtle)] pb-[8px]">
+                      <dt className="font-bold text-[var(--ink-heading)]">Portrait storage</dt>
                       <dd>{health.checks.storage}</dd>
                     </div>
-                    <div className="flex justify-between">
-                      <dt className="font-bold">Active AI provider</dt>
+                    <div className="flex justify-between border-b border-[var(--border-subtle)] pb-[8px]">
+                      <dt className="font-bold text-[var(--ink-heading)]">Active AI provider</dt>
                       <dd>{health.checks.provider}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="font-bold text-[var(--ink-heading)]">Optional Redis wakeup</dt>
+                      <dd>{health.checks.redis}</dd>
                     </div>
                   </dl>
                 ) : null}
               </section>
 
-              <section className="rounded-[40px] bg-[#0e1736] p-[28px] text-[#fce1e3] md:p-[36px]">
+              <section className="rounded-[40px] border border-[var(--plate-border)] bg-[var(--plate-bg)] p-[28px] text-[var(--plate-text)] md:p-[36px]">
                 <div className="flex flex-wrap items-center justify-between gap-[10px]">
                   <div className="flex items-center gap-[10px]">
-                    <Archive aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
-                    <h2 className="type-heading-sm text-[#fce1e3]">Encrypted Backups</h2>
+                    <Archive aria-hidden="true" className="h-[22px] w-[22px] text-[var(--plate-accent)]" />
+                    <h2 className="type-heading-sm text-[var(--plate-text)]">Encrypted Backups</h2>
                   </div>
-                  <span className="inline-flex rounded-[300px] border border-[#fce1e3]/30 bg-[#fce1e3]/10 px-[14px] py-[4px] font-body-nunito text-[15px] font-bold text-[#fce1e3]">
+                  <span className="inline-flex rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/10 px-[14px] py-[4px] font-body-nunito text-[15px] font-bold text-[var(--plate-text)]">
                     {backupServerSettings?.enabled ? 'Opt-in enabled' : 'Disabled by default'}
                   </span>
                 </div>
 
                 <div className="mt-[12px] flex flex-wrap gap-[8px] font-body-nunito text-[14px]">
-                  <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#ffffff]/5 px-[12px] py-[3px] text-[#fce1e3]/90">
+                  <span className="rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/8 px-[12px] py-[3px] text-[var(--plate-text)]">
                     {backupKeyConfigured
                       ? 'Encryption key: Configured'
                       : 'Encryption key: Missing (set BACKUP_ENCRYPTION_KEY)'}
                   </span>
-                  <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#ffffff]/5 px-[12px] py-[3px] text-[#fce1e3]/90">
+                  <span className="rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/8 px-[12px] py-[3px] text-[var(--plate-text)]">
                     Storage: {backupStorageDriver === 'vercel' ? 'Vercel Blob (private)' : 'Local server disk'}
                   </span>
                 </div>
 
-                <p className="mt-[14px] font-prose-clarkson italic text-[17px] text-[#fce1e3]/80">
+                <p className="mt-[14px] font-prose-clarkson italic text-[17px] text-[var(--plate-muted)]">
                   Snapshots bundle your characters, conversations, messages, memories, portraits, and settings using authenticated AES-256-GCM encryption (<code className="font-mono">.lhcbak</code>). Off until opted in.
                   {backupStorageDriver === 'vercel'
                     ? ' On hosted serverless deployments, download exported snapshots immediately or run scripts/backup.ts from an operator host.'
@@ -900,7 +906,7 @@ export default function SettingsPage() {
                 {backupError ? (
                   <div
                     role="alert"
-                    className="mt-[14px] rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] font-body-nunito text-[16px] text-[#fce1e3]"
+                    className="mt-[14px] rounded-[20px] border border-[var(--plate-accent)] bg-[var(--plate-accent)]/20 px-[16px] py-[10px] font-body-nunito text-[16px] text-[var(--plate-text)]"
                   >
                     {backupError}
                   </div>
@@ -909,7 +915,7 @@ export default function SettingsPage() {
                 {backupFeedback ? (
                   <div
                     role="status"
-                    className="mt-[14px] rounded-[20px] border border-[#fce1e3]/35 bg-[#fce1e3]/10 px-[16px] py-[10px] font-body-nunito text-[16px] text-[#fce1e3]"
+                    className="mt-[14px] rounded-[20px] border border-[var(--plate-border)] bg-[var(--plate-text)]/10 px-[16px] py-[10px] font-body-nunito text-[16px] text-[var(--plate-text)]"
                   >
                     {backupFeedback}
                   </div>
@@ -924,7 +930,7 @@ export default function SettingsPage() {
                       onChange={(event) => setBackupEnabledDraft(event.target.checked)}
                       className="blush-checkbox-midnight shrink-0"
                     />
-                    <span className="font-body-nunito text-[17px] font-bold text-[#fce1e3]">
+                    <span className="font-body-nunito text-[17px] font-bold text-[var(--plate-text)]">
                       Enable encrypted snapshots (opt-in)
                     </span>
                   </label>
@@ -933,7 +939,7 @@ export default function SettingsPage() {
                     <div className="w-[170px]">
                       <label
                         htmlFor={backupRetentionId}
-                        className="block font-body-nunito text-[16px] font-bold text-[#fce1e3]/90"
+                        className="block font-body-nunito text-[16px] font-bold text-[var(--plate-text)]"
                       >
                         Keep snapshots
                       </label>
@@ -945,14 +951,14 @@ export default function SettingsPage() {
                         required
                         value={backupRetentionDraft}
                         onChange={(event) => setBackupRetentionDraft(event.target.value)}
-                        className="mt-[6px] w-full rounded-[20px] border border-[#fce1e3]/30 bg-[#16234d] px-[16px] py-[9px] font-mono text-[17px] text-[#fce1e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                        className="mt-[6px] w-full rounded-[20px] border border-[var(--plate-border)] bg-[var(--plate-bg-elevated)] px-[16px] py-[9px] font-mono text-[17px] text-[var(--plate-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={backupBusy !== null}
-                      className="rounded-[300px] border border-[#fce1e3]/35 bg-[#fce1e3]/15 px-[20px] py-[10px] font-body-nunito text-[16px] font-bold text-[#fce1e3] transition-colors hover:bg-[#fce1e3]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:cursor-not-allowed disabled:opacity-55"
+                      className="rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/15 px-[20px] py-[10px] font-body-nunito text-[16px] font-bold text-[var(--plate-text)] transition-colors hover:bg-[var(--plate-text)]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {backupBusy === 'policy' ? 'Saving policy…' : 'Save backup policy'}
                     </button>
@@ -963,7 +969,7 @@ export default function SettingsPage() {
                       disabled={
                         backupBusy !== null || !backupServerSettings?.enabled || !backupKeyConfigured
                       }
-                      className="inline-flex items-center gap-[8px] rounded-[300px] bg-[#db404f] px-[22px] py-[10px] font-body-nunito text-[16px] font-bold text-[#ffffff] transition-colors hover:bg-[#c83443] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center gap-[8px] rounded-[300px] bg-[var(--accent-primary)] px-[22px] py-[10px] font-body-nunito text-[16px] font-bold text-[var(--ink-on-accent)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Plus aria-hidden="true" className="h-[17px] w-[17px]" />
                       <span>{backupBusy === 'create' ? 'Exporting…' : 'Create snapshot now'}</span>
@@ -971,15 +977,15 @@ export default function SettingsPage() {
                   </div>
                 </form>
 
-                <div className="mt-[22px] border-t border-[#fce1e3]/15 pt-[18px]">
+                <div className="mt-[22px] border-t border-[var(--plate-border)] pt-[18px]">
                   <div className="flex items-center justify-between gap-[10px]">
-                    <h3 className="font-body-nunito text-[17px] font-bold text-[#fce1e3]">
+                    <h3 className="font-body-nunito text-[17px] font-bold text-[var(--plate-text)]">
                       Saved Encrypted Snapshots ({backupSnapshots.length})
                     </h3>
                   </div>
 
                   {backupSnapshots.length === 0 ? (
-                    <p className="mt-[10px] font-body-nunito text-[16px] text-[#fce1e3]/75">
+                    <p className="mt-[10px] font-body-nunito text-[16px] text-[var(--plate-muted)]">
                       No encrypted backup archives exported yet.
                     </p>
                   ) : (
@@ -987,13 +993,13 @@ export default function SettingsPage() {
                       {backupSnapshots.map((snap) => (
                         <li
                           key={snap.id}
-                          className="flex flex-wrap items-center justify-between gap-[10px] rounded-[22px] border border-[#fce1e3]/20 bg-[#ffffff]/5 px-[16px] py-[12px]"
+                          className="flex flex-wrap items-center justify-between gap-[10px] rounded-[22px] border border-[var(--plate-border)] bg-[var(--plate-text)]/8 px-[16px] py-[12px]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-body-nunito text-[16px] font-bold text-[#fce1e3]">
+                            <p className="truncate font-body-nunito text-[16px] font-bold text-[var(--plate-text)]">
                               {formatDateTime(snap.createdAt)} · {formatBytes(snap.byteLength)}
                             </p>
-                            <p className="truncate font-mono text-[13px] text-[#fce1e3]/70">
+                            <p className="truncate font-mono text-[13px] text-[var(--plate-muted)]">
                               SHA-256 {snap.sha256.slice(0, 12)}… · {snap.recordCounts.characters ?? 0} personas · {snap.recordCounts.messages ?? 0} msgs
                             </p>
                           </div>
@@ -1001,7 +1007,7 @@ export default function SettingsPage() {
                             <a
                               href={getBackupDownloadUrl(snap.id)}
                               download
-                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#fce1e3]/35 px-[14px] py-[6px] font-body-nunito text-[15px] font-bold text-[#fce1e3] transition-colors hover:bg-[#fce1e3]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3]"
+                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[var(--plate-border)] px-[14px] py-[6px] font-body-nunito text-[15px] font-bold text-[var(--plate-text)] transition-colors hover:bg-[var(--plate-text)]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                             >
                               <Download aria-hidden="true" className="h-[15px] w-[15px]" />
                               <span>Download</span>
@@ -1011,7 +1017,7 @@ export default function SettingsPage() {
                               onClick={() => setPendingBackupDelete(snap)}
                               disabled={backupBusy !== null}
                               aria-label={`Delete encrypted snapshot from ${formatDateTime(snap.createdAt)}`}
-                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#db404f]/60 px-[12px] py-[6px] font-body-nunito text-[15px] font-bold text-[#fce1e3] transition-colors hover:bg-[#db404f]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:opacity-50"
+                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[var(--plate-accent)]/60 px-[12px] py-[6px] font-body-nunito text-[15px] font-bold text-[var(--plate-text)] transition-colors hover:bg-[var(--plate-accent)]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:opacity-50"
                             >
                               <Trash2 aria-hidden="true" className="h-[15px] w-[15px]" />
                               <span>Delete</span>
@@ -1023,7 +1029,7 @@ export default function SettingsPage() {
                   )}
                 </div>
 
-                <p className="mt-[16px] font-prose-clarkson italic text-[17px] text-[#fce1e3]/75">
+                <p className="mt-[16px] font-prose-clarkson italic text-[17px] text-[var(--plate-muted)]">
                   2FA enforcement: {setupStatus?.hostedRequire2fa ? 'Hosted strict mode' : 'Local mode'} ({setupStatus?.twoFactorEnabled ? '2FA enabled' : '2FA disabled'}).
                 </p>
               </section>

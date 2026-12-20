@@ -1,9 +1,32 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { getResolvedTheme, useResolvedTheme, type ResolvedTheme } from '@/lib/client/theme'
 
 interface BlushShaderCanvasProps {
   fluidityMode: 'silk' | 'subtle' | 'still'
+}
+
+interface ShaderPalette {
+  paper: readonly [number, number, number]
+  silk: readonly [number, number, number]
+  wash: readonly [number, number, number]
+  ink: readonly [number, number, number]
+}
+
+const SHADER_PALETTES: Record<ResolvedTheme, ShaderPalette> = {
+  light: {
+    paper: [0.9882, 0.8824, 0.8902], // #fce1e3 Blush Paper
+    silk: [0.996, 0.9255, 0.931],    // sunlit blush highlight
+    wash: [0.9647, 0.8039, 0.8196],  // blush crease
+    ink: [0.8588, 0.251, 0.3098],    // #db404f Coral Crimson
+  },
+  dark: {
+    paper: [0.0549, 0.0902, 0.2118], // #0e1736 Midnight Crimson
+    silk: [0.0941, 0.1412, 0.2824],  // #182448 raised silk wave
+    wash: [0.0627, 0.102, 0.2196],   // #101a38 deep navy crease
+    ink: [1.0, 0.5294, 0.5922],      // #ff8797 Luminous Rose Ink
+  },
 }
 
 const VERTEX_SHADER = `
@@ -23,6 +46,10 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_resolution;
   uniform vec2 u_mouse;
   uniform float u_intensity;
+  uniform vec3 u_paper;
+  uniform vec3 u_silk;
+  uniform vec3 u_wash;
+  uniform vec3 u_ink;
 
   // Simplex-like 2D noise
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -80,18 +107,12 @@ const FRAGMENT_SHADER = `
 
     float fluid = (n1 * 0.5 + n2 * 0.35 + n3 * 0.15);
 
-    // Exact Anna Jóna Blush Paper palette (#fce1e3) & Coral Crimson (#db404f)
-    vec3 blushPaper = vec3(0.9882, 0.8824, 0.8902);   // #fce1e3
-    vec3 warmSilk   = vec3(0.9960, 0.9255, 0.9310);   // sunlit paper highlight
-    vec3 roseWash   = vec3(0.9647, 0.8039, 0.8196);   // deeper blush crease
-    vec3 coralInk   = vec3(0.8588, 0.2510, 0.3098);   // #db404f
+    vec3 color = mix(u_paper, u_silk, smoothstep(-0.6, 0.7, fluid));
+    color = mix(color, u_wash, smoothstep(0.15, 0.95, -fluid) * 0.55 * u_intensity);
 
-    vec3 color = mix(blushPaper, warmSilk, smoothstep(-0.6, 0.7, fluid));
-    color = mix(color, roseWash, smoothstep(0.15, 0.95, -fluid) * 0.55 * u_intensity);
-
-    // Subtle plasmamorphic coral-ink bloom around cursor and fluid crests
+    // Subtle plasmamorphic ink bloom around cursor and fluid crests
     float inkCrest = smoothstep(0.35, 0.95, fluid + mouseBloom * 0.65);
-    color = mix(color, coralInk, inkCrest * 0.075 * u_intensity);
+    color = mix(color, u_ink, inkCrest * 0.075 * u_intensity);
 
     // Microscopic 300gsm cotton paper fiber grain
     float fiber = (hash(gl_FragCoord.xy * 0.5) - 0.5) * 0.018;
@@ -109,8 +130,13 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     targetX: 0.5,
     targetY: 0.5,
   })
+  const resolvedTheme = useResolvedTheme()
+  const paletteRef = useRef<ShaderPalette>(SHADER_PALETTES[resolvedTheme])
+  const redrawRef = useRef<(() => void) | null>(null)
+
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const [webglUnavailable, setWebglUnavailable] = useState(false)
+  const [restoreCount, setRestoreCount] = useState(0)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -128,6 +154,7 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
   const effectiveMode: 'silk' | 'subtle' | 'still' = prefersReducedMotion ? 'still' : fluidityMode
 
   useEffect(() => {
+    paletteRef.current = SHADER_PALETTES[getResolvedTheme()]
     const canvas = canvasRef.current
     if (!canvas) return
 
@@ -210,6 +237,10 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     const resLoc = gl.getUniformLocation(program, 'u_resolution')
     const mouseLoc = gl.getUniformLocation(program, 'u_mouse')
     const intensityLoc = gl.getUniformLocation(program, 'u_intensity')
+    const paperLoc = gl.getUniformLocation(program, 'u_paper')
+    const silkLoc = gl.getUniformLocation(program, 'u_silk')
+    const washLoc = gl.getUniformLocation(program, 'u_wash')
+    const inkLoc = gl.getUniformLocation(program, 'u_ink')
 
     const startTime = performance.now()
     let rafId = 0
@@ -229,14 +260,20 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
 
       const intensityValue =
         effectiveMode === 'silk' ? 1.25 : effectiveMode === 'subtle' ? 0.65 : 0.0
+      const palette = paletteRef.current
 
       gl.uniform1f(timeLoc, elapsed)
       gl.uniform2f(resLoc, canvas.width, canvas.height)
       gl.uniform2f(mouseLoc, mouseRef.current.x, mouseRef.current.y)
       gl.uniform1f(intensityLoc, intensityValue)
+      gl.uniform3f(paperLoc, palette.paper[0], palette.paper[1], palette.paper[2])
+      gl.uniform3f(silkLoc, palette.silk[0], palette.silk[1], palette.silk[2])
+      gl.uniform3f(washLoc, palette.wash[0], palette.wash[1], palette.wash[2])
+      gl.uniform3f(inkLoc, palette.ink[0], palette.ink[1], palette.ink[2])
 
       gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
+    redrawRef.current = () => drawFrame(performance.now())
 
     const handleResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
@@ -270,6 +307,7 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     const handleContextRestored = () => {
       contextLost = false
       setWebglUnavailable(false)
+      setRestoreCount((count) => count + 1)
     }
 
     canvas.addEventListener('webglcontextlost', handleContextLost)
@@ -289,6 +327,7 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
     }
 
     return () => {
+      redrawRef.current = null
       cancelAnimationFrame(rafId)
       window.removeEventListener('resize', handleResize)
       if (effectiveMode !== 'still') {
@@ -311,34 +350,30 @@ export function BlushShaderCanvas({ fluidityMode }: BlushShaderCanvasProps) {
         gl.deleteProgram(program)
       }
     }
-  }, [effectiveMode])
+  }, [effectiveMode, restoreCount])
+
+  useEffect(() => {
+    paletteRef.current = SHADER_PALETTES[resolvedTheme]
+    redrawRef.current?.()
+  }, [resolvedTheme])
 
   return (
     <>
-      {/* Attractive #fce1e3 CSS cotton-paper fallback (also prevents any black flash before WebGL paints) */}
+      {/* Cotton-paper CSS fallback (prevents any black flash before WebGL paints and on context loss) */}
       <div
         aria-hidden="true"
         data-paper-fallback={webglUnavailable ? 'true' : 'false'}
-        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-        style={{
-          backgroundColor: '#fce1e3',
-          backgroundImage: [
-            'radial-gradient(68% 54% at 18% 14%, rgba(255, 240, 241, 0.92) 0%, rgba(252, 225, 227, 0) 68%)',
-            'radial-gradient(56% 52% at 84% 22%, rgba(246, 205, 209, 0.58) 0%, rgba(252, 225, 227, 0) 72%)',
-            'radial-gradient(64% 58% at 72% 84%, rgba(219, 64, 79, 0.065) 0%, rgba(252, 225, 227, 0) 70%)',
-            'radial-gradient(48% 46% at 24% 78%, rgba(255, 244, 245, 0.75) 0%, rgba(252, 225, 227, 0) 70%)',
-            'repeating-linear-gradient(12deg, rgba(219, 64, 79, 0.014) 0px, rgba(219, 64, 79, 0.014) 1px, transparent 1px, transparent 5px)',
-          ].join(', '),
-        }}
+        className="paper-fallback-canvas pointer-events-none fixed inset-0 z-0 h-full w-full transition-colors duration-300"
       />
-      {!webglUnavailable ? (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          data-fluidity-mode={effectiveMode}
-          className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-        />
-      ) : null}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        data-fluidity-mode={effectiveMode}
+        data-theme-mode={resolvedTheme}
+        className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-200 ${
+          webglUnavailable ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
       {/* SVG Liquid Refraction Filter for Plasmamorphic Portrait Vessels */}
       <svg className="pointer-events-none fixed h-0 w-0" aria-hidden="true">
         <defs>

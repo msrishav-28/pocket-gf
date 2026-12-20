@@ -675,7 +675,7 @@ export function CorrespondenceChamberModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1736]/80 p-0 backdrop-blur-md sm:p-4 md:p-8"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-overlay)] p-0 backdrop-blur-md sm:p-4 md:p-8"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSubModalOpen) {
           onClose()
@@ -688,23 +688,23 @@ export function CorrespondenceChamberModal({
         aria-modal="true"
         aria-labelledby={headingId}
         inert={isSubModalOpen ? true : undefined}
-        className="relative flex h-[100dvh] w-full max-w-[1200px] flex-col overflow-hidden rounded-none bg-[#fce1e3] text-[#db404f] sm:h-[92vh] sm:rounded-[48px] lg:flex-row lg:rounded-[90px]"
+        className="relative flex h-[100dvh] w-full max-w-[1200px] flex-col overflow-hidden rounded-none border border-[var(--border-accent)] bg-[var(--surface-canvas)] text-[var(--ink-body)] transition-colors duration-300 sm:h-[92vh] sm:rounded-[48px] lg:flex-row lg:rounded-[90px]"
       >
         {/* LEFT SIDEBAR: Portrait, Active Stage, Intensity & Pinned Memories */}
-        <aside className="no-scrollbar hidden w-[380px] shrink-0 flex-col justify-between overflow-y-auto border-r border-[#db404f]/20 p-[40px] lg:flex">
+        <aside className="no-scrollbar hidden w-[380px] shrink-0 flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] p-[40px] lg:flex">
           <div className="flex flex-col gap-[24px]">
             {/* Portrait in 90px Vessel */}
-            <div className="shape-90 relative aspect-[4/4.6] w-full overflow-hidden bg-[#ffffff]">
+            <div className="shape-90 paper-fallback-canvas relative aspect-[4/4.6] w-full overflow-hidden">
               <img
                 src={getPortraitSrc(character.portrait)}
                 alt={character.name}
                 className="h-full w-full object-cover object-center"
               />
               <div className="plasmamorphic-blush-vessel absolute inset-x-[14px] bottom-[14px] rounded-[90px] px-[24px] py-[14px]">
-                <span className="type-heading-sm block text-[#db404f]">
+                <span className="type-heading-sm block text-[var(--ink-heading)]">
                   {character.name}
                 </span>
-                <span className="type-body block text-[#db404f]">
+                <span className="type-body block text-[var(--ink-body)]">
                   {ARCHETYPE_LABEL_MAP[character.archetype]} · Age {character.age}
                 </span>
               </div>
@@ -712,10 +712,10 @@ export function CorrespondenceChamberModal({
 
             {/* Active Conversation Switcher */}
             <div className="flex flex-col gap-[10px]">
-              <span className="type-body font-bold uppercase tracking-[0.06em] text-[#db404f]">
+              <span className="type-body font-bold uppercase tracking-[0.06em] text-[var(--ink-heading)]">
                 Active Thread
               </span>
-              <p className="type-heading-sm text-[#db404f]">
+              <p className="type-heading-sm text-[var(--ink-heading)]">
                 {activeConversation ? activeConversation.title : `New Chapter with ${firstName}`}
               </p>
               <button
@@ -730,14 +730,14 @@ export function CorrespondenceChamberModal({
 
             {/* Active Scenario Stage */}
             <div className="flex flex-col gap-[8px]">
-              <span className="type-body font-bold uppercase tracking-[0.06em] text-[#db404f]">
+              <span className="type-body font-bold uppercase tracking-[0.06em] text-[var(--ink-heading)]">
                 Staged Scenario
               </span>
-              <h3 className="type-heading-sm text-[#db404f]">{scenarioTitle}</h3>
-              <p className="type-prose-letter italic text-[#db404f]">
+              <h3 className="type-heading-sm text-[var(--ink-heading)]">{scenarioTitle}</h3>
+              <p className="type-prose-letter italic text-[var(--ink-body)]">
                 {scenarioSetting}
               </p>
-              <p className="type-body mt-[6px] font-bold text-[#db404f]">
+              <p className="type-body mt-[6px] font-bold text-[var(--ink-heading)]">
                 Your Role: {userRole}
               </p>
             </div>
@@ -745,10 +745,10 @@ export function CorrespondenceChamberModal({
             {/* Live Intensity Calibration inside Chamber */}
             <div className="flex flex-col gap-[11px]">
               <div className="flex items-center justify-between">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   Intensity: Tier {activeTier.roman}
                 </span>
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--ink-heading)]">
                   {activeTier.title}
                 </span>
               </div>
@@ -764,8 +764,8 @@ export function CorrespondenceChamberModal({
                     }}
                     className={
                       t.level === intensity
-                        ? 'flex-1 rounded-[300px] bg-[#db404f] py-[6px] text-[18px] font-bold text-[#ffffff]'
-                        : 'flex-1 rounded-[300px] border border-[#db404f]/35 py-[6px] text-[18px] font-bold text-[#db404f] hover:bg-[#db404f]/10'
+                        ? 'flex-1 rounded-[300px] bg-[var(--accent-primary)] py-[6px] text-[18px] font-bold text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
+                        : 'flex-1 rounded-[300px] border border-[var(--border-accent)] py-[6px] text-[18px] font-bold text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
                     }
                   >
                     {t.roman}
@@ -776,13 +776,13 @@ export function CorrespondenceChamberModal({
 
             {/* Active Long-Term Memories Bound to Context */}
             <div className="flex flex-col gap-[11px]">
-              <span className="type-body flex items-center gap-[8px] font-bold text-[#db404f]">
+              <span className="type-body flex items-center gap-[8px] font-bold text-[var(--ink-heading)]">
                 <BookMarked className="h-[18px] w-[18px]" />
                 <span>Active Memories ({memories.length})</span>
               </span>
               <div className="flex flex-col gap-[11px]">
                 {memories.length === 0 ? (
-                  <p className="type-prose-letter italic text-[#db404f]/75">
+                  <p className="type-prose-letter italic text-[var(--ink-muted)]">
                     This thread carries no memories yet.
                   </p>
                 ) : (
@@ -791,10 +791,10 @@ export function CorrespondenceChamberModal({
                       key={m.id}
                       className="plasmamorphic-blush-vessel rounded-[28px] px-[20px] py-[14px]"
                     >
-                      <span className="block text-[18px] font-bold text-[#db404f]">
+                      <span className="block text-[18px] font-bold text-[var(--ink-heading)]">
                         {m.category} {m.pinned ? '· Pinned' : ''}
                       </span>
-                      <p className="type-prose-letter mt-[4px] italic text-[#db404f]">
+                      <p className="type-prose-letter mt-[4px] italic text-[var(--ink-body)]">
                         &ldquo;{m.content}&rdquo;
                       </p>
                     </div>
@@ -816,7 +816,7 @@ export function CorrespondenceChamberModal({
         {/* RIGHT MAIN COLUMN: Unfolding Epistolary Correspondence */}
         <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden">
           {/* Chamber Top Bar (compact on mobile so transcript keeps >= 320px height) */}
-          <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-[#db404f]/20 px-[18px] py-[12px] md:px-[48px] md:py-[20px]">
+          <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-[var(--border-subtle)] px-[18px] py-[12px] md:px-[48px] md:py-[20px]">
             <div className="flex min-w-0 items-center gap-[12px]">
               <img
                 src={getPortraitSrc(character.portrait)}
@@ -824,10 +824,10 @@ export function CorrespondenceChamberModal({
                 className="h-[42px] w-[42px] shrink-0 rounded-[90px] object-cover lg:hidden"
               />
               <div className="min-w-0">
-                <h2 id={headingId} className="type-heading-sm truncate text-[#db404f]">
+                <h2 id={headingId} className="type-heading-sm truncate text-[var(--ink-heading)]">
                   {character.name} — {activeConversation ? activeConversation.title : scenarioTitle}
                 </h2>
-                <p className="truncate text-[16px] font-semibold text-[#db404f]/85 md:text-[18px]">
+                <p className="truncate text-[16px] font-semibold text-[var(--ink-muted)] md:text-[18px]">
                   Tier {activeTier.roman} ({activeTier.title}) · {scenarioTitle}
                 </p>
               </div>
@@ -838,7 +838,7 @@ export function CorrespondenceChamberModal({
                 type="button"
                 onClick={onOpenHistoryDrawer}
                 aria-label="Open conversation chapters"
-                className="inline-flex h-[42px] items-center gap-[8px] rounded-[300px] border border-[#db404f]/35 px-[14px] text-[16px] font-bold text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff] lg:hidden"
+                className="inline-flex h-[42px] items-center gap-[8px] rounded-[300px] border border-[var(--border-accent)] px-[14px] text-[16px] font-bold text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:hidden"
               >
                 <History className="h-[18px] w-[18px]" />
                 <span>({conversationsCount})</span>
@@ -849,7 +849,7 @@ export function CorrespondenceChamberModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close correspondence chamber"
-                className="flex h-[42px] w-[42px] items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff] transition-transform hover:scale-105 md:h-[48px] md:w-[48px]"
+                className="flex h-[42px] w-[42px] items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] md:h-[48px] md:w-[48px]"
               >
                 <X className="h-[22px] w-[22px]" />
               </button>
@@ -877,9 +877,9 @@ export function CorrespondenceChamberModal({
             {visibleThreadError && (
               <div
                 role="alert"
-                className="flex items-center gap-[10px] rounded-[28px] border border-[#db404f] bg-[#ffffff]/80 px-[20px] py-[12px] text-[18px] font-semibold text-[#db404f]"
+                className="flex items-center gap-[10px] rounded-[28px] border border-[var(--border-accent)] bg-[var(--surface-raised)] px-[20px] py-[12px] text-[18px] font-semibold text-[var(--ink-body)]"
               >
-                <AlertCircle className="h-[18px] w-[18px] shrink-0" />
+                <AlertCircle className="h-[18px] w-[18px] shrink-0 text-[var(--ink-heading)]" />
                 <span>{visibleThreadError}</span>
               </div>
             )}
@@ -887,9 +887,9 @@ export function CorrespondenceChamberModal({
             {memorizeError && (
               <div
                 role="alert"
-                className="flex items-center gap-[10px] rounded-[28px] border border-[#db404f] bg-[#ffffff]/80 px-[20px] py-[12px] text-[17px] font-semibold text-[#db404f]"
+                className="flex items-center gap-[10px] rounded-[28px] border border-[var(--border-accent)] bg-[var(--surface-raised)] px-[20px] py-[12px] text-[17px] font-semibold text-[var(--ink-body)]"
               >
-                <AlertCircle className="h-[18px] w-[18px] shrink-0" />
+                <AlertCircle className="h-[18px] w-[18px] shrink-0 text-[var(--ink-heading)]" />
                 <span>{memorizeError}</span>
               </div>
             )}
@@ -898,14 +898,14 @@ export function CorrespondenceChamberModal({
             {!isLoadingThread && visibleMessages.length === 0 && (
               <div className="flex flex-col items-start">
                 <div className="mb-[8px] flex items-center gap-[11px]">
-                  <span className="type-body font-bold text-[#db404f]">
+                  <span className="type-body font-bold text-[var(--ink-heading)]">
                     {character.name}
                   </span>
-                  <span className="type-body text-[#db404f]/70">
+                  <span className="type-body text-[var(--ink-muted)]">
                     · Opening Letter · {character.profile.hour}
                   </span>
                 </div>
-                <div className="plasmamorphic-blush-vessel max-w-[680px] rounded-[36px] p-[24px] text-[#db404f] md:rounded-[48px] md:p-[40px]">
+                <div className="plasmamorphic-blush-vessel max-w-[680px] rounded-[36px] p-[24px] text-[var(--ink-body)] md:rounded-[48px] md:p-[40px]">
                   <div className="space-y-[15px] whitespace-pre-line">
                     {character.profile.openingMessage.split('\n\n').map((para, i) => {
                       const isAction =
@@ -915,8 +915,8 @@ export function CorrespondenceChamberModal({
                           key={i}
                           className={
                             isAction
-                              ? 'type-prose-letter italic text-[#db404f]'
-                              : 'type-body text-[#db404f]'
+                              ? 'type-prose-letter italic text-[var(--ink-body)]'
+                              : 'type-body text-[var(--ink-body)]'
                           }
                         >
                           {para.replace(/\*/g, '')}
@@ -930,8 +930,8 @@ export function CorrespondenceChamberModal({
 
             {isLoadingThread && visibleMessages.length === 0 && (
               <div className="plasmamorphic-blush-vessel inline-flex items-center gap-[11px] rounded-[300px] px-[24px] py-[12px]">
-                <Feather className="h-[18px] w-[18px] text-[#db404f]" />
-                <span className="type-prose-letter italic text-[#db404f]">
+                <Feather className="h-[18px] w-[18px] text-[var(--ink-heading)]" />
+                <span className="type-prose-letter italic text-[var(--ink-body)]">
                   Unsealing correspondence ledger…
                 </span>
               </div>
@@ -947,10 +947,10 @@ export function CorrespondenceChamberModal({
                   className={`flex flex-col ${isMuse ? 'items-start' : 'items-end'}`}
                 >
                   <div className="mb-[8px] flex items-center gap-[11px]">
-                    <span className="type-body font-bold text-[#db404f]">
+                    <span className="type-body font-bold text-[var(--ink-heading)]">
                       {isMuse ? character.name : `You (${userRole})`}
                     </span>
-                    <span className="type-body text-[#db404f]/70">
+                    <span className="type-body text-[var(--ink-muted)]">
                       · {formatMessageTime(msg.createdAt)}
                     </span>
                   </div>
@@ -958,8 +958,8 @@ export function CorrespondenceChamberModal({
                   <div
                     className={`max-w-[680px] rounded-[36px] p-[24px] md:rounded-[48px] md:p-[40px] ${
                       isMuse
-                        ? 'plasmamorphic-blush-vessel text-[#db404f]'
-                        : 'bg-[#db404f] text-[#ffffff]'
+                        ? 'plasmamorphic-blush-vessel text-[var(--ink-body)]'
+                        : 'bg-[var(--accent-primary)] text-[var(--ink-on-accent)]'
                     }`}
                   >
                     <div className="space-y-[15px] whitespace-pre-line">
@@ -972,10 +972,10 @@ export function CorrespondenceChamberModal({
                             className={
                               isAction
                                 ? `type-prose-letter italic ${
-                                    isMuse ? 'text-[#db404f]' : 'text-[#ffffff]/90'
+                                    isMuse ? 'text-[var(--ink-body)]' : 'text-[var(--ink-on-accent)]/90'
                                   }`
                                 : `type-body ${
-                                    isMuse ? 'text-[#db404f]' : 'text-[#ffffff]'
+                                    isMuse ? 'text-[var(--ink-body)]' : 'text-[var(--ink-on-accent)]'
                                   }`
                             }
                           >
@@ -992,14 +992,16 @@ export function CorrespondenceChamberModal({
                           type="button"
                           disabled={isMemorized || isMemorizingThis}
                           onClick={() => void handleCommitToMemory(msg.id, msg.content)}
-                          className={`inline-flex items-center gap-[8px] text-[18px] font-bold underline decoration-[1.5px] underline-offset-4 disabled:opacity-75 ${
-                            isMuse ? 'text-[#db404f]' : 'text-[#ffffff]'
+                          className={`inline-flex items-center gap-[8px] text-[18px] font-bold underline decoration-[1.5px] underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-75 ${
+                            isMuse
+                              ? 'text-[var(--ink-heading)] focus-visible:outline-[var(--focus-ring)]'
+                              : 'text-[var(--ink-on-accent)] focus-visible:outline-[var(--ink-on-accent)]'
                           }`}
                         >
                           <BookMarked className="h-[16px] w-[16px]" />
                           <span>
                             {isMemorized
-                              ? '✓ Sealed in Long-Term Memory'
+                              ? 'Sealed in Long-Term Memory'
                               : isMemorizingThis
                                 ? 'Inscribing…'
                                 : 'Inscribe Moment into Memory'}
@@ -1016,10 +1018,10 @@ export function CorrespondenceChamberModal({
             {visibleActiveAttempt && (
               <div className="flex flex-col items-start">
                 <div className="mb-[8px] flex items-center gap-[11px]">
-                  <span className="type-body font-bold text-[#db404f]">
+                  <span className="type-body font-bold text-[var(--ink-heading)]">
                     {character.name}
                   </span>
-                  <span className="type-body text-[#db404f]/75">
+                  <span className="type-body text-[var(--ink-muted)]">
                     ·{' '}
                     {visibleActiveAttempt.status === 'queued'
                       ? 'Preparing pen…'
@@ -1032,15 +1034,15 @@ export function CorrespondenceChamberModal({
                 </div>
 
                 {visibleStreamingText ? (
-                  <div className="plasmamorphic-blush-vessel max-w-[680px] rounded-[36px] p-[24px] text-[#db404f] md:rounded-[48px] md:p-[40px]">
-                    <p className="type-body whitespace-pre-line text-[#db404f]">
+                  <div className="plasmamorphic-blush-vessel max-w-[680px] rounded-[36px] p-[24px] text-[var(--ink-body)] md:rounded-[48px] md:p-[40px]">
+                    <p className="type-body whitespace-pre-line text-[var(--ink-body)]">
                       {visibleStreamingText}
                     </p>
                   </div>
                 ) : isGenerationInFlight ? (
                   <div className="plasmamorphic-blush-vessel inline-flex items-center gap-[11px] rounded-[300px] px-[24px] py-[12px]">
-                    <Feather className="h-[18px] w-[18px] animate-bounce text-[#db404f]" />
-                    <span className="type-prose-letter italic text-[#db404f]">
+                    <Feather className="h-[18px] w-[18px] animate-bounce text-[var(--ink-heading)]" />
+                    <span className="type-prose-letter italic text-[var(--ink-body)]">
                       {firstName} is dipping her pen in coral ink…
                     </span>
                   </div>
@@ -1049,10 +1051,10 @@ export function CorrespondenceChamberModal({
                 {(visibleStreamError || canRetryAttempt) && (
                   <div
                     role="alert"
-                    className="mt-[12px] flex flex-wrap items-center justify-between gap-[12px] rounded-[28px] border border-[#db404f] bg-[#ffffff]/85 px-[20px] py-[12px] text-[#db404f]"
+                    className="mt-[12px] flex flex-wrap items-center justify-between gap-[12px] rounded-[28px] border border-[var(--border-accent)] bg-[var(--surface-raised)] px-[20px] py-[12px] text-[var(--ink-body)]"
                   >
                     <div className="flex items-center gap-[10px]">
-                      <AlertCircle className="h-[18px] w-[18px] shrink-0" />
+                      <AlertCircle className="h-[18px] w-[18px] shrink-0 text-[var(--ink-heading)]" />
                       <span className="text-[17px] font-semibold">
                         {visibleStreamError ||
                           visibleActiveAttempt.errorMessage ||
@@ -1088,13 +1090,13 @@ export function CorrespondenceChamberModal({
           </div>
 
           {/* Bottom Composer Bar (compact mobile spacing) */}
-          <div className="shrink-0 border-t border-[#db404f]/20 bg-[#fce1e3]/95 px-[16px] py-[12px] md:px-[48px] md:py-[20px]">
+          <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--surface-header)] px-[16px] py-[12px] backdrop-blur-md md:px-[48px] md:py-[20px]">
             {sendError && (
               <div
                 role="alert"
-                className="mb-[10px] flex items-center gap-[8px] rounded-[20px] border border-[#db404f] bg-[#ffffff]/85 px-[16px] py-[8px] text-[16px] font-semibold text-[#db404f]"
+                className="mb-[10px] flex items-center gap-[8px] rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-raised)] px-[16px] py-[8px] text-[16px] font-semibold text-[var(--ink-body)]"
               >
-                <AlertCircle className="h-[17px] w-[17px] shrink-0" />
+                <AlertCircle className="h-[17px] w-[17px] shrink-0 text-[var(--ink-heading)]" />
                 <span>{sendError}</span>
               </div>
             )}
@@ -1107,7 +1109,7 @@ export function CorrespondenceChamberModal({
                   type="button"
                   disabled={isSending || isGenerationInFlight || isRetrying}
                   onClick={() => void handleSendMessage(dir)}
-                  className="plasmamorphic-blush-vessel shrink-0 whitespace-nowrap rounded-[300px] px-[16px] py-[5px] font-prose-clarkson italic text-[16px] text-[#db404f] transition-transform hover:scale-[1.01] disabled:opacity-50 md:whitespace-normal md:text-[18px]"
+                  className="plasmamorphic-blush-vessel shrink-0 whitespace-nowrap rounded-[300px] px-[16px] py-[5px] font-prose-clarkson italic text-[16px] text-[var(--ink-body)] transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:opacity-50 md:whitespace-normal md:text-[18px]"
                 >
                   {dir.replace(/\*/g, '')}
                 </button>
@@ -1138,7 +1140,7 @@ export function CorrespondenceChamberModal({
                   }
                 }}
                 placeholder={`Write to ${firstName} (use *asterisks* for physical actions)...`}
-                className="no-scrollbar min-h-[54px] max-h-[120px] flex-1 resize-none rounded-[28px] border border-[#db404f]/45 bg-[#ffffff]/80 px-[20px] py-[12px] text-[18px] leading-[1.4] text-[#db404f] placeholder:text-[#db404f]/55 outline-none focus:border-[#db404f] disabled:opacity-60"
+                className="no-scrollbar min-h-[54px] max-h-[120px] flex-1 resize-none rounded-[28px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[12px] text-[18px] leading-[1.4] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:opacity-60"
               />
               <button
                 type="submit"

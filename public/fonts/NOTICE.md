@@ -1,6 +1,6 @@
 # Bundled typefaces
 
-These are the exact, unmodified WOFF2 font files from the approved L’Heure Corail baseline, previously downloaded by Next.js from Google Fonts. The application now serves them locally; building and visiting the site no longer requires Google Fonts access.
+These are the exact, unmodified WOFF2 font files from the approved Maison du Désir editorial baseline, previously downloaded by Next.js from Google Fonts. The application now serves them locally; building and visiting the site no longer requires Google Fonts access.
 
 - **Sansita:** Copyright 2016 The Sansita Project Authors. [Bundled OFL notice](licenses/sansita-OFL.txt), [upstream notice](https://github.com/google/fonts/blob/main/ofl/sansita/OFL.txt).
 - **Nunito Sans:** Copyright 2016 The Nunito Sans Project Authors. [Bundled OFL notice](licenses/nunitosans-OFL.txt), [upstream notice](https://github.com/google/fonts/blob/main/ofl/nunitosans/OFL.txt).

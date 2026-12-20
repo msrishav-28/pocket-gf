@@ -9,6 +9,7 @@ import { ConversationRepo } from '../data/repositories/conversation-repo.ts'
 import { GenerationRepo } from '../data/repositories/generation-repo.ts'
 import { MemoryRepo } from '../data/repositories/memory-repo.ts'
 import { MessageRepo } from '../data/repositories/message-repo.ts'
+import { notifyGenerationUpdateFromEnv } from './wakeup.ts'
 import { SettingsRepo } from '../data/repositories/settings-repo.ts'
 import { withTransaction } from '../data/transaction.ts'
 import {
@@ -212,6 +213,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       if (leased.provider === 'openrouter') {
         await releaseOpenRouterReservationIfOpen(options.pool, ownerId, attemptId, 'Conversation deleted')
       }
+      await notifyGenerationUpdateFromEnv(attemptId)
       return { status: 'cancelled', attempt: cancelled, assistantMessage: null }
     }
 
@@ -225,6 +227,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       if (leased.provider === 'openrouter') {
         await releaseOpenRouterReservationIfOpen(options.pool, ownerId, attemptId, 'Conversation missing')
       }
+      await notifyGenerationUpdateFromEnv(attemptId)
       return { status: 'cancelled', attempt: cancelled, assistantMessage: null }
     }
 
@@ -238,6 +241,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       if (leased.provider === 'openrouter') {
         await releaseOpenRouterReservationIfOpen(options.pool, ownerId, attemptId, 'Character missing')
       }
+      await notifyGenerationUpdateFromEnv(attemptId)
       return { status: 'failed', attempt: failed, assistantMessage: null }
     }
 
@@ -323,8 +327,10 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
             )
           }
           const latest = await GenerationRepo.getById(options.pool, ownerId, leased.conversationId, attemptId)
+          await notifyGenerationUpdateFromEnv(attemptId)
           return { status: 'cancelled', attempt: latest, assistantMessage: null }
         }
+        await notifyGenerationUpdateFromEnv(attemptId)
         lastFlushMs = currentMs
         lastFlushedLen = accumulated.length
       }
@@ -364,6 +370,8 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       return result
     })
 
+    await notifyGenerationUpdateFromEnv(attemptId)
+
     return {
       status: 'completed',
       attempt: completed.attempt,
@@ -374,6 +382,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       if (leased.provider === 'openrouter') {
         await releaseOpenRouterReservationIfOpen(options.pool, ownerId, attemptId, 'Conversation deleted before commit')
       }
+      await notifyGenerationUpdateFromEnv(attemptId)
       return { status: 'cancelled', attempt: null, assistantMessage: null }
     }
 
@@ -411,6 +420,8 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
         `Released reservation after ${targetStatus} generation`,
       )
     }
+
+    await notifyGenerationUpdateFromEnv(attemptId)
 
     return {
       status: targetStatus,

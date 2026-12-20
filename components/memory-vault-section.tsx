@@ -286,31 +286,31 @@ export function MemoryVaultSection({
   return (
     <section
       id="memory-vault"
-      className="angled-section-top relative z-10 mt-[95px] w-full bg-[#0e1736] pt-[144px] pb-[144px] text-[#fce1e3] md:mt-[144px] md:pt-[173px]"
+      className="angled-section-top relative z-10 mt-[95px] w-full bg-[var(--plate-bg)] pt-[144px] pb-[144px] text-[var(--plate-text)] transition-colors duration-300 md:mt-[144px] md:pt-[173px]"
     >
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
-        {/* Top Row: Midnight Plate Header (DESIGN.md Surface Level 2: #0e1736) */}
+        {/* Top Row: Midnight Plate Header (Surface Level 2) */}
         <div className="flex flex-col justify-between gap-[40px] lg:flex-row lg:items-end">
           <div className="max-w-[680px]">
             <div className="mb-[15px] inline-flex items-center gap-[11px]">
-              <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[#db404f]" />
-              <span className="type-body font-bold uppercase tracking-[0.08em] text-[#db404f]">
+              <span className="inline-block h-[11px] w-[11px] rounded-[90px] bg-[var(--plate-accent)]" />
+              <span className="type-body font-bold uppercase tracking-[0.08em] text-[var(--plate-accent)]">
                 Chapter IV · The Midnight Plate Memory Ledger
               </span>
             </div>
 
-            <h2 className="type-display text-[#fce1e3]">
+            <h2 className="type-display text-[var(--plate-text)]">
               What {firstName} never forgets.
             </h2>
 
             {/* Active Conversation Title Callout (CR-015) */}
             <div className="mt-[20px] flex flex-wrap items-center gap-[12px]">
               {activeConversation ? (
-                <span className="rounded-[300px] border border-[#fce1e3]/35 bg-[#fce1e3]/12 px-[20px] py-[6px] text-[18px] font-bold text-[#fce1e3]">
+                <span className="rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/12 px-[20px] py-[6px] text-[18px] font-bold text-[var(--plate-text)]">
                   Active Conversation: {activeConversation.title}
                 </span>
               ) : (
-                <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#fce1e3]/8 px-[20px] py-[6px] text-[18px] font-bold text-[#fce1e3]/85">
+                <span className="rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/8 px-[20px] py-[6px] text-[18px] font-bold text-[var(--plate-muted)]">
                   No active conversation yet for {firstName}
                 </span>
               )}
@@ -318,14 +318,14 @@ export function MemoryVaultSection({
               <button
                 type="button"
                 onClick={onOpenHistoryDrawer}
-                className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#db404f]/60 px-[18px] py-[6px] text-[18px] font-bold text-[#fce1e3] transition-colors hover:bg-[#db404f] hover:text-[#ffffff]"
+                className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--plate-accent)]/65 px-[18px] py-[6px] text-[18px] font-bold text-[var(--plate-text)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
               >
                 <History className="h-[17px] w-[17px]" />
                 <span>Manage Conversations</span>
               </button>
             </div>
 
-            <p className="type-body mt-[20px] text-[#fce1e3]/90">
+            <p className="type-body mt-[20px] text-[var(--plate-muted)]">
               Memories belong strictly to this conversation. Inspect, edit, pin, or burn any
               truth below—{firstName} carries only this conversation&apos;s approved memories into
               her next reply.
@@ -335,19 +335,19 @@ export function MemoryVaultSection({
           {/* Memory Telemetry Callout */}
           <div className="flex flex-wrap items-baseline gap-[40px]">
             <div>
-              <span className="type-numeral-outlier text-[#db404f]">
+              <span className="type-numeral-outlier text-[var(--plate-accent)]">
                 {String(memories.length).padStart(2, '0')}
               </span>
-              <p className="type-body font-bold text-[#fce1e3]">
+              <p className="type-body font-bold text-[var(--plate-text)]">
                 Inscribed Memories ({pinnedCount} Indelible)
               </p>
             </div>
 
             <div>
-              <span className="type-numeral-outlier text-[#fce1e3]">
+              <span className="type-numeral-outlier text-[var(--plate-text)]">
                 {averageResonance}%
               </span>
-              <p className="type-body font-bold text-[#db404f]">
+              <p className="type-body font-bold text-[var(--plate-accent)]">
                 Emotional Resonance
               </p>
             </div>
@@ -357,7 +357,7 @@ export function MemoryVaultSection({
         {memoryError && (
           <div
             role="alert"
-            className="mt-[28px] flex items-center gap-[10px] rounded-[28px] border border-[#db404f] bg-[#db404f]/20 px-[24px] py-[14px] text-[18px] font-semibold text-[#fce1e3]"
+            className="mt-[28px] flex items-center gap-[10px] rounded-[28px] border border-[var(--plate-accent)] bg-[var(--plate-accent)]/20 px-[24px] py-[14px] text-[18px] font-semibold text-[var(--plate-text)]"
           >
             <AlertCircle className="h-[20px] w-[20px] shrink-0" />
             <span>{memoryError}</span>
@@ -369,11 +369,11 @@ export function MemoryVaultSection({
           <div className="plasmamorphic-midnight-vessel mt-[40px] rounded-[36px] p-[24px] md:p-[32px]">
             <div className="flex flex-wrap items-center justify-between gap-[16px]">
               <div>
-                <span className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/25 bg-[#fce1e3]/10 px-[14px] py-[4px] text-[15px] font-bold text-[#fce1e3]">
-                  <BookOpen className="h-[15px] w-[15px] text-[#db404f]" />
+                <span className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/10 px-[14px] py-[4px] text-[15px] font-bold text-[var(--plate-text)]">
+                  <BookOpen className="h-[15px] w-[15px] text-[var(--plate-accent)]" />
                   <span>{starterStoryPreview?.label || 'Fictional starter context'}</span>
                 </span>
-                <p className="type-body mt-[10px] text-[#fce1e3]/90">
+                <p className="type-body mt-[10px] text-[var(--plate-muted)]">
                   New conversations start as a clean slate by default. You can preview{' '}
                   {firstName}&apos;s {starterMemories.length} fictional starter memories or copy
                   them explicitly.
@@ -385,7 +385,7 @@ export function MemoryVaultSection({
                   type="button"
                   aria-expanded={showStarterPreview}
                   onClick={() => setShowStarterPreview((prev) => !prev)}
-                  className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/35 px-[20px] py-[8px] text-[18px] font-bold text-[#fce1e3] transition-colors hover:border-[#db404f]"
+                  className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--plate-border)] px-[20px] py-[8px] text-[18px] font-bold text-[var(--plate-text)] transition-colors hover:border-[var(--plate-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                 >
                   <span>{showStarterPreview ? 'Hide Preview' : 'Preview Starter Context'}</span>
                   {showStarterPreview ? (
@@ -415,7 +415,7 @@ export function MemoryVaultSection({
                       type="button"
                       disabled={isStartingConversation}
                       onClick={() => void handleStartNewThread(false)}
-                      className="inline-flex items-center gap-[8px] rounded-[300px] border border-[#fce1e3]/40 px-[20px] py-[8px] text-[18px] font-bold text-[#fce1e3] hover:bg-[#fce1e3] hover:text-[#0e1736] disabled:opacity-60"
+                      className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--plate-border)] px-[20px] py-[8px] text-[18px] font-bold text-[var(--plate-text)] transition-colors hover:bg-[var(--plate-text)] hover:text-[var(--plate-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:opacity-60"
                     >
                       <span>Start Fresh Thread</span>
                     </button>
@@ -440,7 +440,7 @@ export function MemoryVaultSection({
             {starterActionError && (
               <div
                 role="alert"
-                className="mt-[14px] rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[18px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+                className="mt-[14px] rounded-[20px] border border-[var(--plate-accent)] bg-[var(--plate-accent)]/20 px-[18px] py-[10px] text-[17px] font-semibold text-[var(--plate-text)]"
               >
                 {starterActionError}
               </div>
@@ -451,17 +451,17 @@ export function MemoryVaultSection({
                 {starterMemories.map((item, idx) => (
                   <li
                     key={`${item.category}-${idx}`}
-                    className="rounded-[24px] border border-[#fce1e3]/20 bg-[#fce1e3]/8 p-[18px]"
+                    className="rounded-[24px] border border-[var(--plate-border)] bg-[var(--plate-text)]/8 p-[18px]"
                   >
                     <div className="flex items-center justify-between gap-[10px]">
-                      <span className="rounded-[300px] bg-[#db404f] px-[12px] py-[2px] text-[15px] font-bold text-[#ffffff]">
+                      <span className="rounded-[300px] bg-[var(--accent-primary)] px-[12px] py-[2px] text-[15px] font-bold text-[var(--ink-on-accent)]">
                         {item.category}
                       </span>
-                      <span className="text-[15px] font-semibold text-[#fce1e3]/80">
+                      <span className="text-[15px] font-semibold text-[var(--plate-muted)]">
                         {item.pinned ? 'Pinned · ' : ''}Resonance {item.emotionalWeight}%
                       </span>
                     </div>
-                    <p className="mt-[10px] font-prose-clarkson italic text-[17px] leading-[1.55] text-[#fce1e3]">
+                    <p className="mt-[10px] font-prose-clarkson italic text-[17px] leading-[1.55] text-[var(--plate-text)]">
                       &ldquo;{item.content}&rdquo;
                     </p>
                   </li>
@@ -483,7 +483,7 @@ export function MemoryVaultSection({
                 className={
                   active
                     ? 'pill-button-coral'
-                    : 'rounded-[300px] border border-[#fce1e3]/30 px-[24px] py-[8px] text-[18px] font-bold text-[#fce1e3] transition-colors hover:border-[#db404f] hover:text-[#db404f]'
+                    : 'rounded-[300px] border border-[var(--plate-border)] px-[24px] py-[8px] text-[18px] font-bold text-[var(--plate-text)] transition-colors hover:border-[var(--plate-accent)] hover:text-[var(--plate-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]'
                 }
               >
                 <span>{cat}</span>
@@ -501,13 +501,13 @@ export function MemoryVaultSection({
           >
             <div className="flex flex-col gap-[20px]">
               <div className="flex items-center justify-between">
-                <span className="type-heading-sm text-[#fce1e3]">
+                <span className="type-heading-sm text-[var(--plate-text)]">
                   Inscribe a New Memory
                 </span>
-                <BookMarked className="h-[24px] w-[24px] text-[#db404f]" />
+                <BookMarked className="h-[24px] w-[24px] text-[var(--plate-accent)]" />
               </div>
 
-              <p className="type-body text-[#fce1e3]/85">
+              <p className="type-body text-[var(--plate-muted)]">
                 {activeConversation
                   ? `Plant a shared history, secret nickname, or private desire into "${activeConversation.title}".`
                   : `Start or select a conversation with ${firstName} to inscribe memories.`}
@@ -523,7 +523,7 @@ export function MemoryVaultSection({
               />
 
               <label className="flex flex-col gap-[8px]">
-                <span className="type-body font-bold text-[#db404f]">
+                <span className="type-body font-bold text-[var(--plate-accent)]">
                   What should she remember about you?
                 </span>
                 <textarea
@@ -533,14 +533,14 @@ export function MemoryVaultSection({
                   disabled={!activeConversation || isCreatingMemory}
                   onChange={(e) => setNewContent(e.target.value)}
                   placeholder={`e.g. She knows that whenever you call her "${firstName}, mon coeur," she loses all composure...`}
-                  className="no-scrollbar rounded-[40px] border border-[#fce1e3]/30 bg-[#0e1736]/80 p-[24px] font-prose-clarkson text-[18px] text-[#fce1e3] placeholder:text-[#fce1e3]/45 outline-none focus:border-[#db404f] disabled:opacity-55"
+                  className="no-scrollbar rounded-[40px] border border-[var(--plate-border)] bg-[var(--plate-bg)]/85 p-[24px] font-prose-clarkson text-[18px] text-[var(--plate-text)] placeholder:text-[var(--plate-muted)] focus:border-[var(--plate-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:opacity-55"
                 />
               </label>
 
               <div className="flex flex-col gap-[8px]">
-                <div className="flex items-center justify-between text-[18px] font-bold text-[#fce1e3]">
+                <div className="flex items-center justify-between text-[18px] font-bold text-[var(--plate-text)]">
                   <label htmlFor="memory-weight-slider">Emotional Weight</label>
-                  <span className="text-[#db404f]">{newWeight}%</span>
+                  <span className="text-[var(--plate-accent)]">{newWeight}%</span>
                 </div>
                 <input
                   id="memory-weight-slider"
@@ -554,7 +554,7 @@ export function MemoryVaultSection({
                 />
               </div>
 
-              <label className="flex cursor-pointer items-center gap-[11px] text-[18px] font-bold text-[#fce1e3]">
+              <label className="flex cursor-pointer items-center gap-[11px] text-[18px] font-bold text-[var(--plate-text)]">
                 <input
                   type="checkbox"
                   checked={newPinned}
@@ -568,7 +568,7 @@ export function MemoryVaultSection({
               {createError && (
                 <div
                   role="alert"
-                  className="rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+                  className="rounded-[20px] border border-[var(--plate-accent)] bg-[var(--plate-accent)]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[var(--plate-text)]"
                 >
                   {createError}
                 </div>
@@ -589,10 +589,10 @@ export function MemoryVaultSection({
           <div className="flex flex-col gap-[28px] lg:col-span-7">
             {!activeConversation ? (
               <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[40px] text-center md:p-[58px]">
-                <p className="type-heading-sm text-[#fce1e3]">
+                <p className="type-heading-sm text-[var(--plate-text)]">
                   Begin a conversation to unlock this ledger.
                 </p>
-                <p className="type-body mt-[11px] max-w-[460px] text-[#fce1e3]/80">
+                <p className="type-body mt-[11px] max-w-[460px] text-[var(--plate-muted)]">
                   Each thread with {activeCharacter.name} keeps its own private memory vault so
                   stories never bleed into one another.
                 </p>
@@ -612,16 +612,16 @@ export function MemoryVaultSection({
               </div>
             ) : isLoadingMemories ? (
               <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[48px] text-center">
-                <p className="type-body text-[#fce1e3]/85">
+                <p className="type-body text-[var(--plate-muted)]">
                   Loading memories for {activeConversation.title}…
                 </p>
               </div>
             ) : filteredMemories.length === 0 ? (
               <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[40px] text-center md:p-[58px]">
-                <p className="type-heading-sm text-[#fce1e3]">
+                <p className="type-heading-sm text-[var(--plate-text)]">
                   No memories in this category yet.
                 </p>
-                <p className="type-body mt-[11px] max-w-[460px] text-[#fce1e3]/80">
+                <p className="type-body mt-[11px] max-w-[460px] text-[var(--plate-muted)]">
                   Inscribe a new memory on the left, request on-demand suggestions below, or open{' '}
                   {activeCharacter.name}&apos;s correspondence chamber.
                 </p>
@@ -637,16 +637,16 @@ export function MemoryVaultSection({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-[11px]">
                       <div className="flex flex-wrap items-center gap-[11px]">
-                        <span className="font-display-sansita text-[28px] text-[#db404f]">
+                        <span className="font-display-sansita text-[28px] text-[var(--plate-accent)]">
                           #{String(index + 1).padStart(2, '0')}
                         </span>
-                        <span className="rounded-[300px] bg-[#db404f] px-[18px] py-[4px] text-[18px] font-bold text-[#ffffff]">
+                        <span className="rounded-[300px] bg-[var(--accent-primary)] px-[18px] py-[4px] text-[18px] font-bold text-[var(--ink-on-accent)]">
                           {mem.category}
                         </span>
-                        <span className="rounded-[300px] border border-[#fce1e3]/25 px-[12px] py-[2px] text-[15px] font-semibold text-[#fce1e3]/80">
+                        <span className="rounded-[300px] border border-[var(--plate-border)] px-[12px] py-[2px] text-[15px] font-semibold text-[var(--plate-muted)]">
                           {mem.source === 'story' ? 'Starter' : 'Manual'}
                         </span>
-                        <span className="type-body text-[#fce1e3]/75">
+                        <span className="type-body text-[var(--plate-muted)]">
                           {formatMemoryDate(mem.updatedAt || mem.createdAt)}
                         </span>
                       </div>
@@ -662,10 +662,10 @@ export function MemoryVaultSection({
                               ? 'Pinned as Indelible Core Context'
                               : 'Pin Memory'
                           }
-                          className={`inline-flex items-center gap-[6px] rounded-[300px] px-[15px] py-[6px] text-[18px] font-bold transition-colors disabled:opacity-55 ${
+                          className={`inline-flex items-center gap-[6px] rounded-[300px] px-[15px] py-[6px] text-[18px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:opacity-55 ${
                             mem.pinned
-                              ? 'bg-[#fce1e3] text-[#0e1736]'
-                              : 'border border-[#fce1e3]/30 text-[#fce1e3] hover:border-[#db404f]'
+                              ? 'bg-[var(--plate-text)] text-[var(--plate-bg)]'
+                              : 'border border-[var(--plate-border)] text-[var(--plate-text)] hover:border-[var(--plate-accent)]'
                           }`}
                         >
                           <Pin className="h-[16px] w-[16px]" />
@@ -677,7 +677,7 @@ export function MemoryVaultSection({
                             type="button"
                             onClick={() => startEditing(mem)}
                             aria-label="Edit memory"
-                            className="rounded-[300px] border border-[#fce1e3]/30 px-[15px] py-[6px] text-[18px] font-bold text-[#fce1e3] hover:border-[#db404f] hover:text-[#db404f]"
+                            className="rounded-[300px] border border-[var(--plate-border)] px-[15px] py-[6px] text-[18px] font-bold text-[var(--plate-text)] transition-colors hover:border-[var(--plate-accent)] hover:text-[var(--plate-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                           >
                             <Edit3 className="h-[18px] w-[18px]" />
                           </button>
@@ -690,7 +690,7 @@ export function MemoryVaultSection({
                             setMemoryPendingDelete(mem)
                           }}
                           aria-label="Delete memory"
-                          className="rounded-[300px] border border-[#db404f]/50 px-[15px] py-[6px] text-[18px] font-bold text-[#db404f] hover:bg-[#db404f] hover:text-[#ffffff]"
+                          className="rounded-[300px] border border-[var(--plate-accent)]/60 px-[15px] py-[6px] text-[18px] font-bold text-[var(--plate-accent)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                         >
                           <Trash2 className="h-[18px] w-[18px]" />
                         </button>
@@ -710,7 +710,7 @@ export function MemoryVaultSection({
                             disabled={isSavingEdit}
                           />
 
-                          <div className="flex items-center gap-[11px] text-[18px] font-bold text-[#fce1e3]">
+                          <div className="flex items-center gap-[11px] text-[18px] font-bold text-[var(--plate-text)]">
                             <span>Weight: {editingWeight}%</span>
                             <input
                               type="range"
@@ -730,13 +730,13 @@ export function MemoryVaultSection({
                           maxLength={6000}
                           disabled={isSavingEdit}
                           onChange={(e) => setEditingContent(e.target.value)}
-                          className="no-scrollbar rounded-[32px] border border-[#db404f] bg-[#0e1736] p-[20px] font-prose-clarkson text-[18px] text-[#fce1e3] outline-none"
+                          className="no-scrollbar rounded-[32px] border border-[var(--plate-accent)] bg-[var(--plate-bg)] p-[20px] font-prose-clarkson text-[18px] text-[var(--plate-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                         />
 
                         {editError && (
                           <div
                             role="alert"
-                            className="rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[#fce1e3]"
+                            className="rounded-[20px] border border-[var(--plate-accent)] bg-[var(--plate-accent)]/20 px-[16px] py-[10px] text-[17px] font-semibold text-[var(--plate-text)]"
                           >
                             {editError}
                           </div>
@@ -760,26 +760,26 @@ export function MemoryVaultSection({
                               setEditingScope(null)
                               setEditErrorState(null)
                             }}
-                            className="rounded-[300px] border border-[#fce1e3]/40 px-[24px] py-[8px] text-[18px] font-bold text-[#fce1e3] disabled:opacity-55"
+                            className="rounded-[300px] border border-[var(--plate-border)] px-[24px] py-[8px] text-[18px] font-bold text-[var(--plate-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)] disabled:opacity-55"
                           >
                             Cancel
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <p className="type-prose-letter mt-[20px] italic text-[#fce1e3]">
+                      <p className="type-prose-letter mt-[20px] italic text-[var(--plate-text)]">
                         &ldquo;{mem.content}&rdquo;
                       </p>
                     )}
 
                     {/* Emotional Weight Bar */}
                     <div className="mt-[20px] flex items-center gap-[15px]">
-                      <span className="text-[18px] font-bold text-[#db404f]">
+                      <span className="text-[18px] font-bold text-[var(--plate-accent)]">
                         Resonance {mem.emotionalWeight}%
                       </span>
-                      <div className="h-[3px] flex-1 overflow-hidden rounded-[300px] bg-[#fce1e3]/15">
+                      <div className="h-[3px] flex-1 overflow-hidden rounded-[300px] bg-[var(--plate-text)]/15">
                         <div
-                          className="h-full bg-[#db404f]"
+                          className="h-full bg-[var(--plate-accent)]"
                           style={{ width: `${mem.emotionalWeight}%` }}
                         />
                       </div>
@@ -805,7 +805,7 @@ export function MemoryVaultSection({
 
             {/* CTA to Test Memories Live in Correspondence */}
             <div className="mt-[15px] flex flex-wrap items-center justify-between gap-[15px] pt-[15px]">
-              <p className="type-body text-[#fce1e3]/85">
+              <p className="type-body text-[var(--plate-muted)]">
                 {activeConversation
                   ? `${memories.length} approved ${memories.length === 1 ? 'memory is' : 'memories are'} bound to "${activeConversation.title}".`
                   : `Open the chamber to begin a new conversation with ${activeCharacter.name}.`}

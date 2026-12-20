@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check, Copy, KeyRound, RefreshCw, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { api, ApiClientError, type SetupStatusResponse } from '@/lib/client/api'
 
 // Compact pure-TypeScript QR Code encoder (Byte mode, ECC Level L, Versions 1..10)
@@ -460,7 +461,7 @@ export default function TwoFactorPage() {
     try {
       const result = await api.enableTwoFactor({
         password: enablePassword,
-        issuer: "L'Heure Corail",
+        issuer: 'Maison du Désir',
       })
       setEnablePassword('')
       if (result.totpURI) {
@@ -557,28 +558,29 @@ export default function TwoFactorPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fce1e3] px-[20px] py-[40px] text-[#db404f] md:px-[40px] md:py-[58px]">
+    <main className="min-h-screen bg-[var(--surface-canvas)] px-[20px] py-[40px] text-[var(--ink-body)] transition-colors duration-300 md:px-[40px] md:py-[58px]">
       <div className="mx-auto max-w-[1040px]">
-        <header className="flex flex-wrap items-center justify-between gap-[15px] border-b border-[#db404f]/20 pb-[24px]">
+        <header className="flex flex-wrap items-center justify-between gap-[15px] border-b border-[var(--border-subtle)] pb-[24px]">
           <div className="flex items-center gap-[15px]">
             <Link
               href="/"
-              aria-label="L'Heure Corail — Salon Home"
-              className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+              aria-label="Maison du Désir — Salon Home"
+              className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
-              <span className="font-display-sansita text-[22px] leading-none">LC</span>
+              <span className="font-display-sansita text-[22px] leading-none">MD</span>
             </Link>
             <div>
-              <p className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[#db404f]">
-                L&apos;Heure Corail
+              <p className="font-display-sansita text-[28px] leading-[1.1] tracking-[-0.56px] text-[var(--ink-heading)]">
+                Maison du Désir
               </p>
-              <p className="font-prose-clarkson italic text-[18px] text-[#db404f]/85">
+              <p className="font-prose-clarkson italic text-[18px] text-[var(--ink-muted)]">
                 two-factor authenticator &amp; recovery ledger
               </p>
             </div>
           </div>
 
-          <nav aria-label="Security navigation" className="flex flex-wrap items-center gap-[20px]">
+          <nav aria-label="Security navigation" className="flex flex-wrap items-center gap-[16px]">
+            <ThemeToggle compact />
             <Link href="/" className="editorial-link type-body font-bold">
               Salon Workspace
             </Link>
@@ -594,14 +596,14 @@ export default function TwoFactorPage() {
         <section className="mt-[48px]">
           <div className="flex flex-wrap items-end justify-between gap-[20px]">
             <div>
-              <p className="font-body-nunito text-[18px] font-bold uppercase tracking-[0.08em] text-[#db404f]/80">
+              <p className="font-body-nunito text-[18px] font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 Owner Security
               </p>
-              <h1 className="type-heading-lg mt-[8px] text-[#db404f]">
+              <h1 className="type-heading-lg mt-[8px] text-[var(--ink-heading)]">
                 Two-Factor Authentication
               </h1>
               {ownerEmail ? (
-                <p className="type-prose-letter italic mt-[8px] text-[#db404f]/85">
+                <p className="type-prose-letter italic mt-[8px] text-[var(--ink-muted)]">
                   Signed in as {ownerEmail}
                 </p>
               ) : null}
@@ -613,22 +615,22 @@ export default function TwoFactorPage() {
             <div className="plasmamorphic-blush-vessel rounded-[36px] p-[24px]">
               <div className="flex items-center gap-[10px]">
                 {setupStatus?.twoFactorEnabled ? (
-                  <ShieldCheck aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
+                  <ShieldCheck aria-hidden="true" className="h-[22px] w-[22px] text-[var(--ink-heading)]" />
                 ) : (
-                  <ShieldAlert aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
+                  <ShieldAlert aria-hidden="true" className="h-[22px] w-[22px] text-[var(--ink-heading)]" />
                 )}
-                <h2 className="font-body-nunito text-[18px] font-bold text-[#db404f]">2FA Status</h2>
+                <h2 className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">2FA Status</h2>
               </div>
-              <p className="mt-[10px] font-display-sansita text-[26px] text-[#db404f]">
+              <p className="mt-[10px] font-display-sansita text-[26px] text-[var(--ink-heading)]">
                 {loading ? 'Checking…' : setupStatus?.twoFactorEnabled ? 'Enabled & Verified' : 'Not Enabled'}
               </p>
             </div>
 
             <div className="plasmamorphic-blush-vessel rounded-[36px] p-[24px]">
-              <h2 className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+              <h2 className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                 Deployment Enforcement
               </h2>
-              <p className="mt-[10px] font-display-sansita text-[26px] text-[#db404f]">
+              <p className="mt-[10px] font-display-sansita text-[26px] text-[var(--ink-heading)]">
                 {loading
                   ? 'Checking…'
                   : setupStatus?.hostedRequire2fa
@@ -638,10 +640,10 @@ export default function TwoFactorPage() {
             </div>
 
             <div className="plasmamorphic-blush-vessel rounded-[36px] p-[24px]">
-              <h2 className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+              <h2 className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                 21+ Owner Gate
               </h2>
-              <p className="mt-[10px] font-display-sansita text-[26px] text-[#db404f]">
+              <p className="mt-[10px] font-display-sansita text-[26px] text-[var(--ink-heading)]">
                 {loading
                   ? 'Checking…'
                   : setupStatus?.ageDeclared21Plus
@@ -654,7 +656,7 @@ export default function TwoFactorPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="mt-[24px] rounded-[24px] border border-[#db404f] bg-[#db404f]/10 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[#db404f]"
+              className="mt-[24px] rounded-[24px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
             >
               {errorMessage}
             </div>
@@ -663,7 +665,7 @@ export default function TwoFactorPage() {
           {noticeMessage ? (
             <div
               role="status"
-              className="mt-[24px] rounded-[24px] border border-[#db404f]/35 bg-[#ffffff]/75 px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[#db404f]"
+              className="mt-[24px] rounded-[24px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[14px] font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
             >
               {noticeMessage}
             </div>
@@ -672,10 +674,10 @@ export default function TwoFactorPage() {
           {/* Enrollment Form when 2FA is not enabled */}
           {!loading && setupStatus && !setupStatus.twoFactorEnabled ? (
             <section className="mt-[32px] plasmamorphic-blush-vessel rounded-[48px] p-[28px] md:p-[48px]">
-              <h2 className="type-heading text-[#db404f]">
+              <h2 className="type-heading text-[var(--ink-heading)]">
                 Set up TOTP Authenticator
               </h2>
-              <p className="type-body mt-[10px] text-[#db404f]/90">
+              <p className="type-body mt-[10px] text-[var(--ink-body)]">
                 Confirm your owner password to generate a secret key for Google Authenticator, 1Password, or any RFC 6238 TOTP app.
               </p>
 
@@ -683,7 +685,7 @@ export default function TwoFactorPage() {
                 <div className="flex-1">
                   <label
                     htmlFor={enablePasswordId}
-                    className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                    className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                   >
                     Owner password
                   </label>
@@ -695,14 +697,14 @@ export default function TwoFactorPage() {
                     value={enablePassword}
                     onChange={(event) => setEnablePassword(event.target.value)}
                     placeholder="Confirm password to generate TOTP secret"
-                    className="mt-[8px] w-full rounded-[24px] border border-[#db404f]/35 bg-[#ffffff]/75 px-[20px] py-[12px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                    className="mt-[8px] w-full rounded-[24px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[12px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={busyAction !== null}
-                  className="pill-button-coral shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="pill-button-coral shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <KeyRound aria-hidden="true" className="h-[18px] w-[18px]" />
                   <span>{busyAction === 'enable' ? 'Generating…' : 'Generate TOTP Secret'}</span>
@@ -710,11 +712,11 @@ export default function TwoFactorPage() {
               </form>
 
               {totpUri ? (
-                <form onSubmit={handleVerifyEnrollment} className="mt-[28px] border-t border-[#db404f]/20 pt-[28px]">
-                  <h3 className="type-heading-sm text-[#db404f]">
+                <form onSubmit={handleVerifyEnrollment} className="mt-[28px] border-t border-[var(--border-subtle)] pt-[28px]">
+                  <h3 className="type-heading-sm text-[var(--ink-heading)]">
                     Verify your authenticator code
                   </h3>
-                  <p className="type-body mt-[8px] text-[#db404f]/85">
+                  <p className="type-body mt-[8px] text-[var(--ink-muted)]">
                     After scanning the QR code below, enter the current 6-digit code to activate two-factor protection.
                   </p>
 
@@ -722,7 +724,7 @@ export default function TwoFactorPage() {
                     <div className="flex-1">
                       <label
                         htmlFor={verifyCodeId}
-                        className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                        className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                       >
                         6-digit verification code
                       </label>
@@ -735,14 +737,14 @@ export default function TwoFactorPage() {
                         value={verifyCode}
                         onChange={(event) => setVerifyCode(event.target.value)}
                         placeholder="123456"
-                        className="mt-[8px] w-full rounded-[24px] border border-[#db404f]/35 bg-[#ffffff]/75 px-[20px] py-[12px] font-mono text-[20px] tracking-[0.12em] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                        className="mt-[8px] w-full rounded-[24px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[12px] font-mono text-[20px] tracking-[0.12em] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={busyAction !== null}
-                      className="pill-button-coral shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="pill-button-coral shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <ShieldCheck aria-hidden="true" className="h-[18px] w-[18px]" />
                       <span>{busyAction === 'verify' ? 'Verifying…' : 'Verify & Activate 2FA'}</span>
@@ -756,17 +758,17 @@ export default function TwoFactorPage() {
           {/* Active 2FA Management */}
           {!loading && setupStatus?.twoFactorEnabled ? (
             <section className="mt-[32px] plasmamorphic-blush-vessel rounded-[48px] p-[28px] md:p-[48px]">
-              <h2 className="type-heading text-[#db404f]">
+              <h2 className="type-heading text-[var(--ink-heading)]">
                 Manage Authenticator &amp; Recovery Codes
               </h2>
-              <p className="type-body mt-[10px] text-[#db404f]/90">
+              <p className="type-body mt-[10px] text-[var(--ink-body)]">
                 Enter your owner password to reveal your authenticator QR URI, regenerate single-use recovery codes, or disable 2FA.
               </p>
 
               <div className="mt-[22px]">
                 <label
                   htmlFor={managePasswordId}
-                  className="block font-body-nunito text-[18px] font-bold text-[#db404f]"
+                  className="block font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]"
                 >
                   Confirm owner password
                 </label>
@@ -777,7 +779,7 @@ export default function TwoFactorPage() {
                   value={managePassword}
                   onChange={(event) => setManagePassword(event.target.value)}
                   placeholder="Enter password to unlock 2FA actions"
-                  className="mt-[8px] w-full max-w-[460px] rounded-[24px] border border-[#db404f]/35 bg-[#ffffff]/75 px-[20px] py-[12px] font-body-nunito text-[18px] text-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                  className="mt-[8px] w-full max-w-[460px] rounded-[24px] border border-[var(--border-accent)] bg-[var(--surface-input)] px-[20px] py-[12px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 />
               </div>
 
@@ -786,7 +788,7 @@ export default function TwoFactorPage() {
                   type="button"
                   onClick={() => void handleRevealTotpUri()}
                   disabled={busyAction !== null}
-                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <KeyRound aria-hidden="true" className="h-[18px] w-[18px]" />
                   <span>{busyAction === 'uri' ? 'Loading…' : 'Show Authenticator QR / URI'}</span>
@@ -796,7 +798,7 @@ export default function TwoFactorPage() {
                   type="button"
                   onClick={() => void handleRegenerateBackupCodes()}
                   disabled={busyAction !== null}
-                  className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <RefreshCw aria-hidden="true" className="h-[18px] w-[18px]" />
                   <span>{busyAction === 'backup' ? 'Regenerating…' : 'Regenerate Recovery Codes'}</span>
@@ -806,7 +808,7 @@ export default function TwoFactorPage() {
                   type="button"
                   onClick={() => void handleDisableTwoFactor()}
                   disabled={busyAction !== null}
-                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <ShieldOff aria-hidden="true" className="h-[18px] w-[18px]" />
                   <span>{busyAction === 'disable' ? 'Disabling…' : 'Disable 2FA'}</span>
@@ -814,22 +816,22 @@ export default function TwoFactorPage() {
               </div>
 
               {setupStatus.hostedRequire2fa ? (
-                <p className="mt-[16px] font-prose-clarkson italic text-[18px] text-[#db404f]/85">
+                <p className="mt-[16px] font-prose-clarkson italic text-[18px] text-[var(--ink-muted)]">
                   Note: Hosted enforcement is active. Disabling 2FA will immediately lock protected salon endpoints until 2FA is re-enabled.
                 </p>
               ) : null}
             </section>
           ) : null}
 
-          {/* QR Code & Secret URI Display */}
+          {/* QR Code & Secret URI Display (keeps light QR modules + white quiet zone for scanner reliability) */}
           {totpUri ? (
-            <section className="mt-[28px] rounded-[48px] border border-[#db404f]/30 bg-[#ffffff]/75 p-[28px] md:p-[40px]">
-              <h2 className="type-heading-sm text-[#db404f]">
+            <section className="mt-[28px] rounded-[48px] border border-[var(--border-accent)] bg-[var(--surface-input)] p-[28px] md:p-[40px]">
+              <h2 className="type-heading-sm text-[var(--ink-heading)]">
                 Authenticator QR &amp; Secret Key
               </h2>
               <div className="mt-[20px] flex flex-col items-start gap-[28px] md:flex-row md:items-center">
                 {qrMatrix ? (
-                  <div className="shrink-0 rounded-[28px] border border-[#db404f]/25 bg-[#ffffff] p-[16px]">
+                  <div className="shrink-0 rounded-[28px] border border-[var(--border-accent)] bg-[#ffffff] p-[16px]">
                     <svg
                       role="img"
                       aria-label="TOTP Authenticator QR Code"
@@ -859,17 +861,17 @@ export default function TwoFactorPage() {
                 <div className="min-w-0 flex-1 space-y-[16px]">
                   {extractedSecret ? (
                     <div>
-                      <p className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+                      <p className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                         Manual setup secret
                       </p>
                       <div className="mt-[6px] flex flex-wrap items-center gap-[10px]">
-                        <code className="rounded-[16px] border border-[#db404f]/25 bg-[#fce1e3] px-[14px] py-[8px] font-mono text-[18px] text-[#0e1736] break-all">
+                        <code className="rounded-[16px] border border-[var(--border-accent)] bg-[var(--surface-canvas)] px-[14px] py-[8px] font-mono text-[18px] text-[var(--ink-body)] break-all">
                           {extractedSecret}
                         </code>
                         <button
                           type="button"
                           onClick={() => void copyValue('secret', extractedSecret)}
-                          className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         >
                           {copiedLabel === 'secret' ? (
                             <Check aria-hidden="true" className="h-[16px] w-[16px]" />
@@ -883,17 +885,17 @@ export default function TwoFactorPage() {
                   ) : null}
 
                   <div>
-                    <p className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+                    <p className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                       otpauth URI
                     </p>
                     <div className="mt-[6px] flex flex-wrap items-center gap-[10px]">
-                      <code className="block max-w-full break-all rounded-[16px] border border-[#db404f]/25 bg-[#fce1e3] px-[14px] py-[8px] font-mono text-[15px] text-[#0e1736]">
+                      <code className="block max-w-full break-all rounded-[16px] border border-[var(--border-accent)] bg-[var(--surface-canvas)] px-[14px] py-[8px] font-mono text-[15px] text-[var(--ink-body)]">
                         {totpUri}
                       </code>
                       <button
                         type="button"
                         onClick={() => void copyValue('uri', totpUri)}
-                        className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                        className="pill-button-outline px-[18px] py-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         {copiedLabel === 'uri' ? (
                           <Check aria-hidden="true" className="h-[16px] w-[16px]" />
@@ -911,13 +913,13 @@ export default function TwoFactorPage() {
 
           {/* Recovery Backup Codes */}
           {backupCodes && backupCodes.length > 0 ? (
-            <section className="mt-[28px] rounded-[48px] bg-[#0e1736] p-[28px] text-[#fce1e3] md:p-[40px]">
+            <section className="mt-[28px] rounded-[48px] border border-[var(--plate-border)] bg-[var(--plate-bg)] p-[28px] text-[var(--plate-text)] md:p-[40px]">
               <div className="flex flex-wrap items-center justify-between gap-[14px]">
                 <div>
-                  <h2 className="type-heading-sm text-[#fce1e3]">
+                  <h2 className="type-heading-sm text-[var(--plate-text)]">
                     Single-Use Recovery Codes
                   </h2>
-                  <p className="type-body mt-[6px] text-[#fce1e3]/85">
+                  <p className="type-body mt-[6px] text-[var(--plate-muted)]">
                     Store these codes offline. Each recovery code can only be used once if you lose access to your authenticator.
                   </p>
                 </div>
@@ -925,7 +927,7 @@ export default function TwoFactorPage() {
                 <button
                   type="button"
                   onClick={() => void copyValue('codes', backupCodes.join('\n'))}
-                  className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3]"
+                  className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--plate-focus)]"
                 >
                   {copiedLabel === 'codes' ? (
                     <Check aria-hidden="true" className="h-[17px] w-[17px]" />
@@ -940,7 +942,7 @@ export default function TwoFactorPage() {
                 {backupCodes.map((code) => (
                   <li
                     key={code}
-                    className="rounded-[20px] border border-[#fce1e3]/25 bg-[#fce1e3]/10 px-[14px] py-[10px] text-center font-mono text-[17px] tracking-[0.06em] text-[#fce1e3]"
+                    className="rounded-[20px] border border-[var(--plate-border)] bg-[var(--plate-bg-elevated)] px-[14px] py-[10px] text-center font-mono text-[17px] tracking-[0.06em] text-[var(--plate-text)]"
                   >
                     {code}
                   </li>

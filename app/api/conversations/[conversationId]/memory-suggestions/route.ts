@@ -225,7 +225,7 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
           messages,
           maxTokens: 1024,
           appUrl: env.appUrl,
-          appTitle: "L'Heure Corail",
+          appTitle: 'Maison du Désir',
           signal: request.signal,
           spendPolicy: {
             enabled: settingsForStream.openrouterEnabled,

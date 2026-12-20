@@ -83,7 +83,7 @@ export function ConflictResolutionDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1736]/75 p-[15px] backdrop-blur-md md:p-[28px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-overlay)] p-[15px] backdrop-blur-md md:p-[28px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose()
@@ -96,14 +96,14 @@ export function ConflictResolutionDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="no-scrollbar relative max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-[48px] border border-[#db404f]/35 bg-[#fce1e3] p-[28px] text-[#db404f] [scrollbar-width:none] [-ms-overflow-style:none] md:p-[48px] [&::-webkit-scrollbar]:hidden"
+        className="no-scrollbar relative max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-[48px] border border-[var(--border-accent)] bg-[var(--surface-canvas)] p-[28px] text-[var(--ink-body)] [scrollbar-width:none] [-ms-overflow-style:none] md:p-[48px] [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex items-start justify-between gap-[15px]">
           <div className="flex items-center gap-[11px]">
-            <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[90px] bg-[#db404f] text-[#ffffff]">
+            <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[90px] bg-[var(--accent-primary)] text-[var(--ink-on-accent)]">
               <RefreshCw aria-hidden="true" className="h-[20px] w-[20px]" />
             </span>
-            <h2 id={titleId} className="type-heading-sm text-[#db404f]">
+            <h2 id={titleId} className="type-heading-sm text-[var(--ink-heading)]">
               {entityLabel} changed elsewhere
             </h2>
           </div>
@@ -112,21 +112,21 @@ export function ConflictResolutionDialog({
             type="button"
             onClick={onClose}
             aria-label="Close conflict resolution dialog"
-            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[300px] border border-[#db404f]/35 text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[300px] border border-[var(--border-accent)] text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <X aria-hidden="true" className="h-[18px] w-[18px]" />
           </button>
         </div>
 
-        <p id={descriptionId} className="type-body mt-[20px] text-[#db404f]">
+        <p id={descriptionId} className="type-body mt-[20px] text-[var(--ink-body)]">
           Another session saved a newer revision of this {entityLabel.toLowerCase()}. Your unsaved edits are still preserved here so nothing is overwritten blindly.
         </p>
 
-        <div className="mt-[20px] rounded-[28px] border border-[#db404f]/25 bg-[#ffffff]/65 p-[20px]">
-          <p className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+        <div className="mt-[20px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-input)] p-[20px]">
+          <p className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
             Latest server snapshot
           </p>
-          <p className="mt-[8px] font-prose-clarkson italic text-[18px] leading-[1.55] text-[#db404f]/90">
+          <p className="mt-[8px] font-prose-clarkson italic text-[18px] leading-[1.55] text-[var(--ink-muted)]">
             {serverSummary}
           </p>
         </div>
@@ -135,7 +135,7 @@ export function ConflictResolutionDialog({
           <button
             type="button"
             onClick={onClose}
-            className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+            className="pill-button-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             Keep editing draft
           </button>
@@ -143,7 +143,7 @@ export function ConflictResolutionDialog({
             ref={reloadButtonRef}
             type="button"
             onClick={onKeepDraftAndReload}
-            className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736]"
+            className="pill-button-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             Keep draft &amp; reload revision
           </button>

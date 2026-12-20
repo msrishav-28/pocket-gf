@@ -59,6 +59,16 @@ Thumbs.db
 *.tmp
 .cache/
 .data/
+.local-docs/
 *.lhcbak
 playwright-report/
 test-results/
+
+# Local AI CLI / tooling workspace artifacts
+.agents/
+.codex/
+.devin/
+.kiro/
+.windsurf/
+.opencode/
+graphify-out/

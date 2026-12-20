@@ -55,6 +55,7 @@ export interface HealthResponse {
     migrationsApplied?: number
     storage: 'configured' | 'unconfigured' | 'unknown'
     provider: 'configured' | 'unconfigured' | 'unknown'
+    redis: 'disabled' | 'ready' | 'degraded' | 'unknown'
   }
 }
 

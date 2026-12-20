@@ -58,24 +58,24 @@ export function createPool(databaseUrl: string, options: PoolOptions = {}): Pool
   return pool
 }
 
-const globalForPool = globalThis as { __lheureCorailPools?: Map<string, Pool> }
+const globalForPool = globalThis as { __maisonDuDesirPools?: Map<string, Pool> }
 
 export function getServerPool(databaseUrl: string): Pool {
   assertPostgresUrl(databaseUrl)
-  if (!globalForPool.__lheureCorailPools) {
-    globalForPool.__lheureCorailPools = new Map()
+  if (!globalForPool.__maisonDuDesirPools) {
+    globalForPool.__maisonDuDesirPools = new Map()
   }
-  const existing = globalForPool.__lheureCorailPools.get(databaseUrl)
+  const existing = globalForPool.__maisonDuDesirPools.get(databaseUrl)
   if (existing) return existing
   const pool = createPool(databaseUrl)
-  globalForPool.__lheureCorailPools.set(databaseUrl, pool)
+  globalForPool.__maisonDuDesirPools.set(databaseUrl, pool)
   return pool
 }
 
 export async function closeServerPools(): Promise<void> {
-  if (!globalForPool.__lheureCorailPools) return
-  const pools = [...globalForPool.__lheureCorailPools.values()]
-  globalForPool.__lheureCorailPools.clear()
+  if (!globalForPool.__maisonDuDesirPools) return
+  const pools = [...globalForPool.__maisonDuDesirPools.values()]
+  globalForPool.__maisonDuDesirPools.clear()
   await Promise.all(pools.map((pool) => pool.end()))
 }
 

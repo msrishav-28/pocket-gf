@@ -84,8 +84,63 @@ describe('server configuration boundary', () => {
     expect(configured.blobReadWriteToken).toBe('vercel_blob_rw_synthetic_token')
     expect(configured.openrouterApiKey).toBe('sk-or-synthetic')
     expect(configured.backupEncryptionKey).toBe('synthetic-backup-key-material-32-chars')
+    expect(configured.redisMode).toBe('disabled')
 
     expect(() => readServerEnvironment({ ...valid, STORAGE_DRIVER: 's3' })).toThrow(ConfigurationError)
     expect(() => readServerEnvironment({ ...valid, OLLAMA_BASE_URL: 'ftp://127.0.0.1:11434' })).toThrow(ConfigurationError)
+  })
+
+  it('validates optional Redis TCP and Upstash REST modes safely without leaking credentials', () => {
+    const tcpLocal = readServerEnvironment({ ...valid, REDIS_URL: 'redis://127.0.0.1:6379' })
+    expect(tcpLocal.redisMode).toBe('tcp')
+    expect(tcpLocal.redisUrl).toBe('redis://127.0.0.1:6379')
+
+    const hostedTls = readServerEnvironment({
+      ...valid,
+      APP_URL: 'https://salon.example',
+      REDIS_URL: 'rediss://default:synthetic-pass@redis.example:6379',
+    })
+    expect(hostedTls.redisMode).toBe('tcp')
+
+    const upstash = readServerEnvironment({
+      ...valid,
+      APP_URL: 'https://salon.example',
+      UPSTASH_REDIS_REST_URL: 'https://example-db.upstash.io/',
+      UPSTASH_REDIS_REST_TOKEN: 'synthetic-upstash-token',
+    })
+    expect(upstash.redisMode).toBe('upstash-rest')
+    expect(upstash.upstashRedisRestUrl).toBe('https://example-db.upstash.io')
+
+    expect(() => readServerEnvironment({ ...valid, UPSTASH_REDIS_REST_URL: 'https://example-db.upstash.io' })).toThrow(ConfigurationError)
+    expect(() => readServerEnvironment({ ...valid, UPSTASH_REDIS_REST_TOKEN: 'synthetic-only-token' })).toThrow(ConfigurationError)
+    expect(() =>
+      readServerEnvironment({
+        ...valid,
+        REDIS_URL: 'redis://127.0.0.1:6379',
+        UPSTASH_REDIS_REST_URL: 'https://example-db.upstash.io',
+        UPSTASH_REDIS_REST_TOKEN: 'synthetic-upstash-token',
+      }),
+    ).toThrow(ConfigurationError)
+
+    expect(() =>
+      readServerEnvironment({
+        ...valid,
+        APP_URL: 'https://salon.example',
+        REDIS_URL: 'redis://default:SECRET-PASS@remote-redis.example:6379',
+      }),
+    ).toThrow(ConfigurationError)
+
+    try {
+      readServerEnvironment({
+        ...valid,
+        APP_URL: 'https://salon.example',
+        UPSTASH_REDIS_REST_URL: 'http://remote.upstash.io',
+        UPSTASH_REDIS_REST_TOKEN: 'SUPER-SECRET-TOKEN',
+      })
+      expect.fail('Expected non-TLS hosted Upstash configuration to throw')
+    } catch (error) {
+      expect(error).toBeInstanceOf(ConfigurationError)
+      expect(String(error)).not.toContain('SUPER-SECRET-TOKEN')
+    }
   })
 })

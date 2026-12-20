@@ -1,6 +1,6 @@
 'use client'
 
-// Generative Web Audio API Tactile Soundscape Engine for L'Heure Corail
+// Generative Web Audio API Tactile Soundscape Engine for Maison du Désir
 // Produces warm paper rustles, fountain-pen nib ticks, wax-seal chords, and hushed room tone
 
 export type SoundAudioState = AudioContextState | 'uninitialized' | 'unsupported'

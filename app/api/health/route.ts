@@ -3,6 +3,7 @@ import { getServerPool, type DbExecutor } from '../../../lib/data/pool.ts'
 import { OwnerRepo } from '../../../lib/data/repositories/owner-repo.ts'
 import { SettingsRepo } from '../../../lib/data/repositories/settings-repo.ts'
 import { moneyToMicros } from '../../../lib/generation/send-service.ts'
+import { pingRedis, type RedisHealthStatus } from '../../../lib/redis/client.ts'
 
 const REQUIRED_MIGRATIONS = [
   '000001-initial-domain',
@@ -40,6 +41,7 @@ export async function GET(): Promise<Response> {
           db: 'unknown',
           storage: 'unknown',
           provider: 'unknown',
+          redis: 'unknown',
         },
       },
       {
@@ -93,6 +95,8 @@ export async function GET(): Promise<Response> {
       ? (process.env.BLOB_READ_WRITE_TOKEN?.trim() ? 'configured' : 'unconfigured')
       : 'configured'
 
+  const redisStatus: RedisHealthStatus = await pingRedis(env)
+
   const ok = dbStatus === 'ready'
   return Response.json(
     {
@@ -104,6 +108,7 @@ export async function GET(): Promise<Response> {
         migrationsApplied,
         storage: storageStatus,
         provider: providerStatus,
+        redis: redisStatus,
       },
     },
     {

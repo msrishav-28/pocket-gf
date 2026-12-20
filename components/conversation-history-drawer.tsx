@@ -142,7 +142,7 @@ export function ConversationHistoryDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#0e1736]/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-[var(--surface-overlay)] backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose()
@@ -154,14 +154,14 @@ export function ConversationHistoryDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="no-scrollbar flex h-full w-full max-w-[480px] flex-col overflow-y-auto border-l border-[#db404f]/30 bg-[#fce1e3] p-[24px] text-[#db404f] [scrollbar-width:none] [-ms-overflow-style:none] md:p-[36px] [&::-webkit-scrollbar]:hidden"
+        className="no-scrollbar flex h-full w-full max-w-[480px] flex-col overflow-y-auto border-l border-[var(--border-accent)] bg-[var(--surface-canvas)] p-[24px] text-[var(--ink-body)] [scrollbar-width:none] [-ms-overflow-style:none] md:p-[36px] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex items-start justify-between gap-[15px] border-b border-[#db404f]/20 pb-[18px]">
+        <div className="flex items-start justify-between gap-[15px] border-b border-[var(--border-subtle)] pb-[18px]">
           <div>
-            <p className="font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[#db404f]/75">
+            <p className="font-body-nunito text-[18px] font-bold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Correspondence Ledger
             </p>
-            <h2 id={headingId} className="type-heading-sm mt-[4px] text-[#db404f]">
+            <h2 id={headingId} className="type-heading-sm mt-[4px] text-[var(--ink-heading)]">
               Threads with {firstName}
             </h2>
           </div>
@@ -171,7 +171,7 @@ export function ConversationHistoryDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close conversation history drawer"
-            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[300px] border border-[#db404f]/35 text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[300px] border border-[var(--border-accent)] text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <X aria-hidden="true" className="h-[18px] w-[18px]" />
           </button>
@@ -180,18 +180,18 @@ export function ConversationHistoryDrawer({
         {/* New Conversation Form — fresh empty ledger by default */}
         <form
           onSubmit={handleCreateSubmit}
-          className="mt-[20px] rounded-[28px] border border-[#db404f]/25 bg-[#ffffff]/60 p-[20px]"
+          className="mt-[20px] rounded-[28px] border border-[var(--border-subtle)] bg-[var(--surface-input)] p-[20px]"
         >
           <div className="flex items-center gap-[8px]">
-            <MessageSquarePlus aria-hidden="true" className="h-[18px] w-[18px] text-[#db404f]" />
-            <h3 className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+            <MessageSquarePlus aria-hidden="true" className="h-[18px] w-[18px] text-[var(--ink-heading)]" />
+            <h3 className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
               Begin a new chapter
             </h3>
           </div>
 
           <label
             htmlFor={titleInputId}
-            className="mt-[12px] block font-body-nunito text-[18px] font-semibold text-[#db404f]"
+            className="mt-[12px] block font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
           >
             Conversation title
           </label>
@@ -202,10 +202,10 @@ export function ConversationHistoryDrawer({
             onChange={(event) => setNewTitle(event.target.value)}
             placeholder={defaultTitle}
             maxLength={200}
-            className="mt-[6px] w-full rounded-[20px] border border-[#db404f]/30 bg-[#fce1e3]/75 px-[16px] py-[10px] font-body-nunito text-[18px] text-[#db404f] placeholder:text-[#db404f]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+            className="mt-[6px] w-full rounded-[20px] border border-[var(--border-accent)] bg-[var(--surface-input-soft)] px-[16px] py-[10px] font-body-nunito text-[18px] text-[var(--ink-body)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           />
 
-          <div className="mt-[14px] rounded-[20px] border border-[#db404f]/20 bg-[#fce1e3]/65 p-[14px]">
+          <div className="mt-[14px] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-input-soft)]/80 p-[14px]">
             <label htmlFor={starterCheckboxId} className="flex cursor-pointer items-start gap-[10px]">
               <input
                 id={starterCheckboxId}
@@ -214,9 +214,9 @@ export function ConversationHistoryDrawer({
                 onChange={(event) => setIncludeStarterMemories(event.target.checked)}
                 className="blush-checkbox mt-[4px] shrink-0"
               />
-              <span className="font-body-nunito text-[18px] leading-[1.4] text-[#db404f]">
+              <span className="font-body-nunito text-[18px] leading-[1.4] text-[var(--ink-body)]">
                 Seed with <strong>Fictional starter context</strong>{' '}
-                <span className="block text-[16px] text-[#db404f]/80">
+                <span className="block text-[16px] text-[var(--ink-muted)]">
                   Off by default — new conversations begin as a clean slate unless checked.
                 </span>
               </span>
@@ -228,7 +228,7 @@ export function ConversationHistoryDrawer({
                   type="button"
                   onClick={() => setShowStarterPreview((prev) => !prev)}
                   aria-expanded={showStarterPreview}
-                  className="inline-flex items-center gap-[6px] font-body-nunito text-[16px] font-bold text-[#db404f] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                  className="inline-flex items-center gap-[6px] font-body-nunito text-[16px] font-bold text-[var(--ink-heading)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <BookOpen aria-hidden="true" className="h-[16px] w-[16px]" />
                   <span>
@@ -246,9 +246,9 @@ export function ConversationHistoryDrawer({
                     {starterMemoriesPreview.map((item, idx) => (
                       <li
                         key={`${item.category}-${idx}`}
-                        className="rounded-[14px] border border-[#db404f]/20 bg-[#ffffff]/70 px-[12px] py-[8px] text-[16px] leading-[1.4] text-[#db404f]"
+                        className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-input)] px-[12px] py-[8px] text-[16px] leading-[1.4] text-[var(--ink-body)]"
                       >
-                        <span className="font-bold">{item.category}:</span> {item.content}
+                        <span className="font-bold text-[var(--ink-heading)]">{item.category}:</span> {item.content}
                       </li>
                     ))}
                   </ul>
@@ -260,7 +260,7 @@ export function ConversationHistoryDrawer({
           <button
             type="submit"
             disabled={isCreating}
-            className="pill-button-coral mt-[14px] w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1736] disabled:cursor-not-allowed disabled:opacity-60"
+            className="pill-button-coral mt-[14px] w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isCreating ? 'Creating chapter…' : 'Start conversation'}
           </button>
@@ -269,7 +269,7 @@ export function ConversationHistoryDrawer({
         {errorMessage ? (
           <div
             role="alert"
-            className="mt-[15px] rounded-[20px] border border-[#db404f] bg-[#db404f]/10 px-[16px] py-[10px] font-body-nunito text-[18px] font-semibold text-[#db404f]"
+            className="mt-[15px] rounded-[20px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-[16px] py-[10px] font-body-nunito text-[18px] font-semibold text-[var(--ink-heading)]"
           >
             {errorMessage}
           </div>
@@ -278,13 +278,13 @@ export function ConversationHistoryDrawer({
         {/* Existing Conversations List */}
         <div className="mt-[24px] flex-1">
           <div className="mb-[12px] flex items-center justify-between">
-            <h3 className="font-body-nunito text-[18px] font-bold text-[#db404f]">
+            <h3 className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
               Saved chapters ({conversations.length})
             </h3>
           </div>
 
           {conversations.length === 0 ? (
-            <p className="rounded-[24px] border border-dashed border-[#db404f]/30 p-[20px] font-prose-clarkson italic text-[18px] text-[#db404f]/80">
+            <p className="rounded-[24px] border border-dashed border-[var(--border-accent)] p-[20px] font-prose-clarkson italic text-[18px] text-[var(--ink-muted)]">
               No saved threads yet for {firstName}. Begin your first chapter above.
             </p>
           ) : (
@@ -296,30 +296,30 @@ export function ConversationHistoryDrawer({
                     key={conversation.id}
                     className={`rounded-[24px] border p-[16px] transition-colors ${
                       isActive
-                        ? 'border-[#db404f] bg-[#ffffff]/80'
-                        : 'border-[#db404f]/25 bg-[#ffffff]/45 hover:border-[#db404f]/60'
+                        ? 'border-[var(--accent-primary)] bg-[var(--surface-input)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-raised)]/45 hover:border-[var(--accent-primary)]/60'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-[10px]">
                       <button
                         type="button"
                         onClick={() => onSelectConversation(conversation.id)}
-                        className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                        className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <div className="flex items-center gap-[8px]">
-                          <span className="truncate font-display-sansita text-[22px] leading-[1.2] text-[#db404f]">
+                          <span className="truncate font-display-sansita text-[22px] leading-[1.2] text-[var(--ink-heading)]">
                             {conversation.title}
                           </span>
                           {isActive ? (
-                            <span className="shrink-0 rounded-[300px] bg-[#db404f] px-[10px] py-[2px] font-body-nunito text-[14px] font-bold text-[#ffffff]">
+                            <span className="shrink-0 rounded-[300px] bg-[var(--accent-primary)] px-[10px] py-[2px] font-body-nunito text-[14px] font-bold text-[var(--ink-on-accent)]">
                               Active
                             </span>
                           ) : null}
                         </div>
-                        <p className="mt-[4px] truncate font-prose-clarkson italic text-[17px] text-[#db404f]/85">
+                        <p className="mt-[4px] truncate font-prose-clarkson italic text-[17px] text-[var(--ink-body)]">
                           {conversation.scene.title}
                         </p>
-                        <p className="mt-[4px] font-body-nunito text-[15px] text-[#db404f]/70">
+                        <p className="mt-[4px] font-body-nunito text-[15px] text-[var(--ink-muted)]">
                           Updated {formatConversationTimestamp(conversation.updatedAt)} · Intensity {conversation.scene.intensity}/5
                         </p>
                       </button>
@@ -328,7 +328,7 @@ export function ConversationHistoryDrawer({
                         type="button"
                         onClick={() => onDeleteConversation(conversation.id)}
                         aria-label={`Delete conversation ${conversation.title}`}
-                        className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[300px] border border-[#db404f]/30 text-[#db404f] transition-colors hover:bg-[#db404f] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                        className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[300px] border border-[var(--border-accent)] text-[var(--ink-heading)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <Trash2 aria-hidden="true" className="h-[16px] w-[16px]" />
                       </button>
@@ -344,7 +344,7 @@ export function ConversationHistoryDrawer({
               type="button"
               onClick={onLoadMore}
               disabled={isLoadingMore}
-              className="pill-button-outline mt-[16px] w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f] disabled:cursor-not-allowed disabled:opacity-60"
+              className="pill-button-outline mt-[16px] w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoadingMore ? 'Loading earlier chapters…' : 'Load earlier conversations'}
             </button>
