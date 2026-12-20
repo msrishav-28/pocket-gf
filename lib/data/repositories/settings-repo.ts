@@ -188,7 +188,7 @@ async function settleSpendInClient(
   actualAmount: string,
   note?: string,
 ): Promise<{ settings: ProviderSettingsRecord; ledgerEntry: SpendLedgerRecord }> {
-  await lockSettings(client, ownerId)
+  const settings = await lockSettings(client, ownerId)
   const reserveRes = await client.query<LedgerRow>(
     `SELECT ${LEDGER_COLUMNS}
      FROM spend_ledger
@@ -211,6 +211,11 @@ async function settleSpendInClient(
   }
 
   const deltaMicros = moneyToMicros(actualAmount) - moneyToMicros(reserve.amount_numeric)
+  const capMicros = moneyToMicros(settings.openrouter_prepaid_cap_numeric)
+  const projectedSpentMicros = moneyToMicros(settings.openrouter_spent_numeric) + deltaMicros
+  if (capMicros <= 0n || projectedSpentMicros > capMicros) {
+    throw new DomainError('SPEND_LIMIT_EXCEEDED', 'Actual OpenRouter request cost exceeds prepaid spend cap.')
+  }
   const deltaStr = microsToMoney(deltaMicros)
 
   const ledgerRes = await client.query<LedgerRow>(
@@ -324,6 +329,16 @@ export const SettingsRepo = {
     return mapSettingsRow(result.rows[0])
   },
 
+  async getLockedSettings(
+    client: PoolClient,
+    ownerId: string,
+    options?: { defaultOllamaBaseUrl?: string },
+  ): Promise<ProviderSettingsRecord> {
+    const parsedOwnerId = parseInput(IdSchema, ownerId)
+    await SettingsRepo.getSettings(client, parsedOwnerId, options)
+    return mapSettingsRow(await lockSettings(client, parsedOwnerId))
+  },
+
   async updateSettings(
     db: DbExecutor,
     ownerId: string,
@@ -432,6 +447,48 @@ export const SettingsRepo = {
       return withTransaction(db, (client) => releaseSpendInClient(client, parsedOwnerId, parsedAttemptId, parsedNote))
     }
     return releaseSpendInClient(db, parsedOwnerId, parsedAttemptId, parsedNote)
+  },
+
+  async ensureSettingsLockOrder(client: PoolClient, ownerId: string): Promise<void> {
+    const parsedOwnerId = parseInput(IdSchema, ownerId)
+    await client.query(`SELECT owner_id FROM provider_settings WHERE owner_id = $1 FOR UPDATE`, [parsedOwnerId])
+  },
+
+  async releaseOpenReservationsForAttempts(
+    client: PoolClient,
+    ownerId: string,
+    attemptIds: readonly string[],
+    note?: string,
+  ): Promise<number> {
+    if (attemptIds.length === 0) return 0
+    const parsedOwnerId = parseInput(IdSchema, ownerId)
+    const parsedIds = attemptIds.map((id) => parseInput(IdSchema, id))
+    const parsedNote = parseInput(NoteSchema, note)
+
+    const openRes = await client.query<{ attempt_id: string; amount_numeric: string }>(
+      `SELECT r.generation_attempt_id::text AS attempt_id, r.amount_numeric::text
+       FROM spend_ledger r
+       WHERE r.owner_id = $1
+         AND r.generation_attempt_id = ANY($2::bigint[])
+         AND r.entry_type = 'reserve'
+         AND NOT EXISTS (
+           SELECT 1
+           FROM spend_ledger c
+           WHERE c.owner_id = r.owner_id
+             AND c.generation_attempt_id = r.generation_attempt_id
+             AND c.entry_type IN ('settle', 'release')
+         )`,
+      [parsedOwnerId, parsedIds],
+    )
+    if (openRes.rows.length === 0) return 0
+
+    await lockSettings(client, parsedOwnerId)
+    let releasedCount = 0
+    for (const row of openRes.rows) {
+      await releaseSpendInClient(client, parsedOwnerId, row.attempt_id, parsedNote)
+      releasedCount += 1
+    }
+    return releasedCount
   },
 
   async reserveStandaloneOpenRouterSpend(

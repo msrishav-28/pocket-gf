@@ -160,6 +160,13 @@ export function CorrespondenceChamberModal({
   const activeAttemptIdRef = useRef<string | null>(null)
   const streamAbortRef = useRef<AbortController | null>(null)
   const loadAbortRef = useRef<AbortController | null>(null)
+  const onClickSoundRef = useRef(onClickSound)
+  const onGenerationSettledRef = useRef(onGenerationSettled)
+
+  useEffect(() => {
+    onClickSoundRef.current = onClickSound
+    onGenerationSettledRef.current = onGenerationSettled
+  }, [onClickSound, onGenerationSettled])
 
   // Idempotency key preserved across network errors prior to 202 Accepted
   const pendingRequestRef = useRef<{
@@ -225,7 +232,7 @@ export function CorrespondenceChamberModal({
           },
           onCompleted: ({ assistantMessage }) => {
             if (!isBound()) return
-            onClickSound(0.95)
+            onClickSoundRef.current(0.95)
             if (assistantMessage) {
               setMessages((prev) => mergeMessagesChronologically(prev, [assistantMessage]))
             }
@@ -233,7 +240,7 @@ export function CorrespondenceChamberModal({
             activeAttemptIdRef.current = null
             setStreamingText('')
             setStreamError(null)
-            onGenerationSettled?.(conversationId)
+            onGenerationSettledRef.current?.(conversationId)
           },
           onFailed: ({ attempt, errorMessage }) => {
             if (!isBound()) return
@@ -272,7 +279,7 @@ export function CorrespondenceChamberModal({
             activeAttemptIdRef.current = null
             setStreamingText('')
             setStreamError(null)
-            onGenerationSettled?.(conversationId)
+            onGenerationSettledRef.current?.(conversationId)
           } else if (
             serverAttempt.status === 'failed' ||
             serverAttempt.status === 'interrupted' ||
@@ -307,7 +314,7 @@ export function CorrespondenceChamberModal({
         }
       }
     },
-    [abortActiveStream, onClickSound, onGenerationSettled],
+    [abortActiveStream],
   )
 
   // Load persisted messages and recover active/failed generation state on open or conversation switch
@@ -444,10 +451,16 @@ export function CorrespondenceChamberModal({
         }
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
-        if (event.shiftKey && document.activeElement === first) {
+        const activeEl = document.activeElement
+        if (!activeEl || !dialogRef.current.contains(activeEl)) {
+          event.preventDefault()
+          ;(event.shiftKey ? last : first).focus()
+          return
+        }
+        if (event.shiftKey && activeEl === first) {
           event.preventDefault()
           last.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && activeEl === last) {
           event.preventDefault()
           first.focus()
         }

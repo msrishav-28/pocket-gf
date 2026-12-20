@@ -83,6 +83,8 @@ export function ConversationHistoryDrawer({
     if (!isOpen) return
 
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const focusTimer = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus()
     })
@@ -102,10 +104,16 @@ export function ConversationHistoryDrawer({
         }
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
-        if (event.shiftKey && document.activeElement === first) {
+        const activeEl = document.activeElement
+        if (!activeEl || !drawerRef.current.contains(activeEl)) {
+          event.preventDefault()
+          ;(event.shiftKey ? last : first).focus()
+          return
+        }
+        if (event.shiftKey && activeEl === first) {
           event.preventDefault()
           last.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && activeEl === last) {
           event.preventDefault()
           first.focus()
         }
@@ -116,6 +124,7 @@ export function ConversationHistoryDrawer({
     return () => {
       window.cancelAnimationFrame(focusTimer)
       document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = prevOverflow
       previousFocusRef.current?.focus()
     }
   }, [isOpen, onClose])

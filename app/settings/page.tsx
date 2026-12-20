@@ -557,13 +557,13 @@ export default function SettingsPage() {
                 <div className="grid gap-[24px] lg:grid-cols-2">
                   {/* Ollama Panel */}
                   <div
-                    className={`rounded-[36px] border p-[24px] transition-colors ${
+                    className={`min-w-0 rounded-[36px] border p-[24px] transition-colors ${
                       draft.activeProvider === 'ollama'
                         ? 'border-[var(--accent-primary)] bg-[var(--surface-input)]'
                         : 'border-[var(--border-subtle)] bg-[var(--surface-input-soft)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-[10px]">
+                    <div className="flex flex-wrap items-center justify-between gap-[10px]">
                       <h2 className="type-heading-sm text-[var(--ink-heading)]">Ollama</h2>
                       <span className="rounded-[300px] border border-[var(--border-accent)] px-[12px] py-[3px] font-body-nunito text-[15px] font-bold text-[var(--ink-heading)]">
                         {providerStatus?.ollamaConfigured ? 'Model ready' : 'Model required'}
@@ -617,13 +617,13 @@ export default function SettingsPage() {
 
                   {/* OpenRouter Panel */}
                   <div
-                    className={`rounded-[36px] border p-[24px] transition-colors ${
+                    className={`min-w-0 rounded-[36px] border p-[24px] transition-colors ${
                       draft.activeProvider === 'openrouter'
                         ? 'border-[var(--accent-primary)] bg-[var(--surface-input)]'
                         : 'border-[var(--border-subtle)] bg-[var(--surface-input-soft)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-[10px]">
+                    <div className="flex flex-wrap items-center justify-between gap-[10px]">
                       <h2 className="type-heading-sm text-[var(--ink-heading)]">OpenRouter</h2>
                       <span className="rounded-[300px] border border-[var(--border-accent)] px-[12px] py-[3px] font-body-nunito text-[15px] font-bold text-[var(--ink-heading)]">
                         {providerStatus?.openrouterKeyConfigured
@@ -786,7 +786,7 @@ export default function SettingsPage() {
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-[10px]">
-                          <span className="font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
+                          <span className="break-words [overflow-wrap:anywhere] font-body-nunito text-[18px] font-bold text-[var(--ink-heading)]">
                             {sessionItem.userAgent?.slice(0, 72) || 'Authenticated Browser Session'}
                           </span>
                           {isCurrent ? (
@@ -821,8 +821,8 @@ export default function SettingsPage() {
 
             {/* 3. Redacted Health Diagnostics & 4. Disabled-by-default Backups */}
             <div className="grid gap-[24px] lg:grid-cols-2">
-              <section className="plasmamorphic-blush-vessel rounded-[40px] p-[28px] md:p-[36px]">
-                <div className="flex items-center justify-between gap-[12px]">
+              <section className="plasmamorphic-blush-vessel min-w-0 rounded-[40px] p-[28px] md:p-[36px]">
+                <div className="flex flex-wrap items-center justify-between gap-[12px]">
                   <div className="flex items-center gap-[10px]">
                     <Activity aria-hidden="true" className="h-[22px] w-[22px] text-[var(--ink-heading)]" />
                     <h2 className="type-heading-sm text-[var(--ink-heading)]">Health Diagnostics</h2>
@@ -874,7 +874,7 @@ export default function SettingsPage() {
                 ) : null}
               </section>
 
-              <section className="rounded-[40px] border border-[var(--plate-border)] bg-[var(--plate-bg)] p-[28px] text-[var(--plate-text)] md:p-[36px]">
+              <section className="min-w-0 rounded-[40px] border border-[var(--plate-border)] bg-[var(--plate-bg)] p-[28px] text-[var(--plate-text)] md:p-[36px]">
                 <div className="flex flex-wrap items-center justify-between gap-[10px]">
                   <div className="flex items-center gap-[10px]">
                     <Archive aria-hidden="true" className="h-[22px] w-[22px] text-[var(--plate-accent)]" />
@@ -936,7 +936,7 @@ export default function SettingsPage() {
                   </label>
 
                   <div className="flex flex-wrap items-end gap-[12px]">
-                    <div className="w-[170px]">
+                    <div className="w-full max-w-[170px]">
                       <label
                         htmlFor={backupRetentionId}
                         className="block font-body-nunito text-[16px] font-bold text-[var(--plate-text)]"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildConversationPrompt, type PromptCharacterInput, type PromptMemoryInput } from '../../lib/ai/prompt-builder.ts'
-import type { Scene } from '../../lib/domain/contracts.ts'
+import { DomainError, type Scene } from '../../lib/domain/contracts.ts'
 
 const character: PromptCharacterInput = {
   id: '1',
@@ -195,17 +195,21 @@ describe('prompt-builder', () => {
   })
 
   it('rejects characters under 21 and invalid non-positive budgets', () => {
-    expect(() =>
+    try {
       buildConversationPrompt({
         conversationId: '101',
         character: { ...character, age: 20 },
         scene: activeScene,
         memories: [],
         history: [],
-      }),
-    ).toThrow()
+      })
+      throw new Error('Expected under-21 character to throw DomainError')
+    } catch (error) {
+      expect(error).toBeInstanceOf(DomainError)
+      expect((error as DomainError).code).toBe('INVALID_INPUT')
+    }
 
-    expect(() =>
+    try {
       buildConversationPrompt({
         conversationId: '101',
         character,
@@ -213,8 +217,12 @@ describe('prompt-builder', () => {
         memories: [],
         history: [],
         budget: { maxPromptChars: 0, maxPromptTokens: 100 },
-      }),
-    ).toThrow()
+      })
+      throw new Error('Expected non-positive budget to throw DomainError')
+    } catch (error) {
+      expect(error).toBeInstanceOf(DomainError)
+      expect((error as DomainError).code).toBe('INVALID_INPUT')
+    }
   })
 
   it('caps oversized system and latest user turn cleanly when budget is very tight', () => {

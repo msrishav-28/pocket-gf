@@ -34,6 +34,7 @@ export async function subscribeGenerationUpdates(
   attemptId: string,
   onWake: () => void,
   onDegraded?: () => void,
+  connectSignal?: AbortSignal,
 ): Promise<RedisSubscriptionHandle> {
   if (env.redisMode === 'disabled') {
     return {
@@ -41,5 +42,5 @@ export async function subscribeGenerationUpdates(
       close: async () => {},
     }
   }
-  return subscribeChannelSignals(env, getGenerationChannelSuffix(attemptId), onWake, onDegraded)
+  return subscribeChannelSignals(env, getGenerationChannelSuffix(attemptId), onWake, onDegraded, connectSignal)
 }

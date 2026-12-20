@@ -322,17 +322,24 @@ describe('P1-004 private single-owner authentication, 2FA, and 21+ gate', () => 
     )
     expect(recoveredSession.twoFactorVerified).toBe(true)
 
-    // Reusing the spent backup code fails
+    // Reusing the spent backup code fails explicitly (4xx, never 5xx) and session remains 2FA-unverified
     const reuseJar = new Map<string, string>()
-    await callAuth('/api/auth/sign-in/email', {
+    const reuseSignIn = await callAuth('/api/auth/sign-in/email', {
       body: { email: ownerEmail, password: ownerPassword },
       jar: reuseJar,
     })
+    expect(reuseSignIn.status).toBe(200)
     const reuseRes = await callAuth('/api/auth/two-factor/verify-backup-code', {
       body: { code: backupCode, trustDevice: false },
       jar: reuseJar,
     })
-    expect(reuseRes.ok).toBe(false)
+    expect(reuseRes.status).toBeGreaterThanOrEqual(400)
+    expect(reuseRes.status).toBeLessThan(500)
+    await expect(
+      requireOwnerSession(
+        new Request(`${appUrl}/api/test`, { headers: { Cookie: formatCookieHeader(reuseJar) } }),
+      ),
+    ).rejects.toMatchObject({ code: 'TWO_FACTOR_REQUIRED' })
 
     // Server-side age_declared_21_plus flag revocation fails closed even with a valid session
     await fixture.pool.query(`UPDATE owners SET age_declared_21_plus = FALSE WHERE id = $1`, [hostedSession.ownerId])

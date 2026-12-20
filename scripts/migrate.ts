@@ -2,9 +2,8 @@ import nextEnv from '@next/env'
 import { readServerEnvironment, ConfigurationError } from '../lib/config/environment.ts'
 import { runMigrations } from '../lib/data/migrations.ts'
 
-nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
-
 try {
+  nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
   const config = readServerEnvironment(process.env)
   const migrations = await runMigrations(config.databaseDirectUrl)
   console.log(`Applied ${migrations.length} pending migration(s).`)

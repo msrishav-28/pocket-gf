@@ -82,6 +82,10 @@ export class AiProviderError extends Error {
   }
 }
 
+function usdToMicrosRounded(usd: number): number {
+  return Math.round(usd * 1_000_000)
+}
+
 export function assertOpenRouterSpendPolicy(policy: SpendPolicy): void {
   if (!policy.enabled) {
     throw new AiProviderError('PROVIDER_UNAVAILABLE', 'openrouter', 'Paid OpenRouter generation is disabled.')
@@ -89,14 +93,16 @@ export function assertOpenRouterSpendPolicy(policy: SpendPolicy): void {
   if (policy.allowAutoTopUp === true) {
     throw new AiProviderError('INSUFFICIENT_FUNDS', 'openrouter', 'Automatic OpenRouter top-ups are not allowed.')
   }
-  if (!Number.isFinite(policy.prepaidCapUsd) || policy.prepaidCapUsd <= 0) {
+  if (!Number.isFinite(policy.prepaidCapUsd) || usdToMicrosRounded(policy.prepaidCapUsd) <= 0) {
     throw new AiProviderError(
       'INSUFFICIENT_FUNDS',
       'openrouter',
       'OpenRouter prepaid spend cap must be configured above zero.',
     )
   }
-  if (!Number.isFinite(policy.spentUsd) || policy.spentUsd < 0 || policy.spentUsd >= policy.prepaidCapUsd) {
+  const capMicros = usdToMicrosRounded(policy.prepaidCapUsd)
+  const spentMicros = Number.isFinite(policy.spentUsd) ? usdToMicrosRounded(policy.spentUsd) : -1
+  if (!Number.isFinite(policy.spentUsd) || policy.spentUsd < 0 || spentMicros >= capMicros) {
     throw new AiProviderError(
       'INSUFFICIENT_FUNDS',
       'openrouter',
@@ -104,10 +110,13 @@ export function assertOpenRouterSpendPolicy(policy: SpendPolicy): void {
     )
   }
   if (policy.estimatedMaxRequestCostUsd !== undefined) {
+    const estMicros = Number.isFinite(policy.estimatedMaxRequestCostUsd)
+      ? usdToMicrosRounded(policy.estimatedMaxRequestCostUsd)
+      : -1
     if (
       !Number.isFinite(policy.estimatedMaxRequestCostUsd) ||
       policy.estimatedMaxRequestCostUsd < 0 ||
-      policy.spentUsd + policy.estimatedMaxRequestCostUsd > policy.prepaidCapUsd
+      spentMicros + estMicros > capMicros
     ) {
       throw new AiProviderError(
         'INSUFFICIENT_FUNDS',

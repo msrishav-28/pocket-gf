@@ -87,18 +87,23 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await page.reload({ waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
 
-  // Reopen chamber and verify full persisted user turn and recovered assistant reply.
-  await page.getByRole('button', { name: /Write to Clara/i }).click()
+  // Reopen chamber via keyboard and verify persisted turn, body scroll lock, and Escape focus restoration (CR-026).
+  const triggerBtn = page.getByRole('button', { name: /Write to Clara/i }).first()
+  await triggerBtn.focus()
+  await triggerBtn.press('Enter')
   const recoveredChamber = page.getByRole('dialog')
   await expect(recoveredChamber).toBeVisible()
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
   await expect(recoveredChamber.getByText('Please write slowly SLOW_RELOAD_CHECK')).toBeVisible()
   await expect(recoveredChamber.getByText('Candlelight flickers across the blush folio.')).toBeVisible({
     timeout: 15_000,
   })
 
-  // Test Escape closes dialog and restores focus to trigger button (CR-026).
+  // Test Escape closes dialog, restores body scroll lock, and restores focus to trigger button (CR-026).
   await page.keyboard.press('Escape')
   await expect(recoveredChamber).toBeHidden()
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
+  await expect(triggerBtn).toBeFocused()
 
   // 3. Edit character traits/profile -> dirty/Save works, transcript NOT reset (CR-005), and 21+ guard works.
   const devotionSlider = page.locator('#slider-devotion')
@@ -115,13 +120,13 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await expect(chamberAfterEdit.getByText('Please write slowly SLOW_RELOAD_CHECK')).toBeVisible()
   await expect(chamberAfterEdit.getByText('Candlelight flickers across the blush folio.')).toBeVisible()
 
-  // Test Tab focus trap inside CorrespondenceChamberModal (CR-026).
-  await page.keyboard.press('Tab')
-  const focusInsideChamber = await page.evaluate(() => {
+  // Test Tab boundary wrapping inside CorrespondenceChamberModal (CR-026).
+  await page.keyboard.press('Shift+Tab')
+  const wrappedBoundary = await page.evaluate(() => {
     const dialog = document.querySelector('[role="dialog"]')
     return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement))
   })
-  expect(focusInsideChamber).toBe(true)
+  expect(wrappedBoundary).toBe(true)
   await page.keyboard.press('Escape')
   await expect(chamberAfterEdit).toBeHidden()
 
@@ -175,9 +180,11 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await page.keyboard.press('Escape')
 
   const capturedPromptsRes = await fetch(`${harness.mockOllamaUrl}/__e2e__/prompts`)
+  expect(capturedPromptsRes.ok).toBe(true)
   const capturedPromptsJson = (await capturedPromptsRes.json()) as {
     prompts: Array<{ messages: Array<{ content: string }> }>
   }
+  expect(capturedPromptsJson.prompts.length).toBeGreaterThan(0)
   const convBPromptText = capturedPromptsJson.prompts
     .flatMap((p) => p.messages.map((m) => m.content))
     .join('\n')
@@ -253,11 +260,25 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await fluidityBtn.click()
   await expect(page.getByRole('button', { name: /Paper animation mode: Still Cotton/i })).toBeVisible()
 
+  await page.evaluate(() => document.fonts.ready)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForTimeout(150)
+  await page.waitForTimeout(250)
+  const mobileOverflow = await page.evaluate(() => {
+    const vw = window.innerWidth
+    const offending = [...document.querySelectorAll<HTMLElement>('*')]
+      .filter((el) => el.getBoundingClientRect().right > vw + 1)
+      .slice(0, 8)
+      .map((el) => `${el.tagName.toLowerCase()}.${el.className.toString().split(' ').slice(0, 3).join('.')}(right=${Math.round(el.getBoundingClientRect().right)})`)
+    return { overflow: document.documentElement.scrollWidth - vw, offending }
+  })
+  expect(mobileOverflow.overflow, `mobile overflow: ${JSON.stringify(mobileOverflow)}`).toBeLessThanOrEqual(1)
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  )
   const cornerClip = await page.screenshot({
     clip: { x: 4, y: 180, width: 16, height: 16 },
     animations: 'disabled',
+    timeout: 30_000,
   })
   const stats = await sharp(cornerClip).stats()
   expect(stats.channels[0].mean).toBeGreaterThan(200)
@@ -279,6 +300,10 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await page.setViewportSize({ width: 1524, height: 727 })
   await page.goto('/settings', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { name: 'Provider & Spend Controls' })).toBeVisible({ timeout: 15_000 })
+  const settingsDesktopOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(settingsDesktopOverflow).toBeLessThanOrEqual(1)
   await expect(page.getByText('Disabled by default')).toBeVisible()
 
   const providerTrigger = page.getByRole('combobox').first()

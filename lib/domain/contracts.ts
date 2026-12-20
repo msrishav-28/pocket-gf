@@ -54,7 +54,13 @@ export const MoneyAmountSchema = z
 const HttpUrlSchema = z.string().trim().min(1).max(500).refine((value) => {
   try {
     const url = new URL(value)
-    return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash
+    )
   } catch {
     return false
   }

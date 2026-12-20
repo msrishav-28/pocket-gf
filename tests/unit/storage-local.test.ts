@@ -188,7 +188,7 @@ describe('LocalPortraitStorage', () => {
     await expectStorageError(storage.delete(badKey), ['INVALID_KEY', 'PATH_TRAVERSAL'])
   })
 
-  it('closes file handle cleanly when getStream is cancelled early', async () => {
+  it('closes file handle cleanly under repeated early stream cancellations', async () => {
     const payload = createValidPng(64, 64, 128 * 1024)
     await storage.put({
       key: 'owners/1/cancel-test.png',
@@ -196,11 +196,21 @@ describe('LocalPortraitStorage', () => {
       mediaType: 'image/png',
     })
 
-    const stream = await storage.getStream('owners/1/cancel-test.png')
-    const reader = stream.getReader()
-    const firstChunk = await reader.read()
-    expect(firstChunk.done).toBe(false)
-    await reader.cancel('abort-early')
+    for (let i = 0; i < 20; i += 1) {
+      const stream = await storage.getStream('owners/1/cancel-test.png')
+      const reader = stream.getReader()
+      const firstChunk = await reader.read()
+      expect(firstChunk.done).toBe(false)
+      await reader.cancel(`abort-early-${i}`)
+      await expect(reader.closed).resolves.toBeUndefined()
+    }
+
+    const activeResources = (
+      process as unknown as { getActiveResourcesInfo?: () => string[] }
+    ).getActiveResourcesInfo?.()
+    if (activeResources) {
+      expect(activeResources.filter((r) => r === 'FSReqCallback' || r === 'FileHandle')).toHaveLength(0)
+    }
 
     await expect(storage.delete('owners/1/cancel-test.png')).resolves.toBeUndefined()
   })
@@ -269,7 +279,12 @@ describe('LocalPortraitStorage', () => {
       )
     }
 
-    expect(dirLinked || fileLinked).toBe(true)
+    if (process.platform !== 'win32') {
+      expect(dirLinked).toBe(true)
+      expect(fileLinked).toBe(true)
+    } else {
+      expect(dirLinked || fileLinked).toBe(true)
+    }
 
     // Outside file must remain untouched
     expect(await fs.readFile(secretFile, 'utf8')).toBe('do-not-expose')

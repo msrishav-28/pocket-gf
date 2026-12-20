@@ -14,6 +14,7 @@ import {
 } from '../../domain/contracts.ts'
 import { getPgError, isPool, toIsoString, type DbExecutor } from '../pool.ts'
 import { withTransaction } from '../transaction.ts'
+import { SettingsRepo } from './settings-repo.ts'
 
 interface CharacterRow {
   id: string
@@ -82,6 +83,7 @@ async function deleteCharacterInClient(
   ownerId: string,
   characterId: string,
 ): Promise<{ deletedId: string; portraitAssetId: string | null }> {
+  await SettingsRepo.ensureSettingsLockOrder(client, ownerId)
   const convRows = await client.query<{ id: string }>(
     `SELECT id::text
      FROM conversations
@@ -92,6 +94,15 @@ async function deleteCharacterInClient(
   const convIds = convRows.rows.map((r) => r.id)
 
   if (convIds.length > 0) {
+    const attemptRows = await client.query<{ id: string }>(
+      `SELECT id::text
+       FROM generation_attempts
+       WHERE owner_id = $1 AND conversation_id = ANY($2::bigint[])
+       FOR UPDATE`,
+      [ownerId, convIds],
+    )
+    const attemptIds = attemptRows.rows.map((r) => r.id)
+
     await client.query(
       `UPDATE generation_attempts
        SET status = 'cancelled',
@@ -105,6 +116,14 @@ async function deleteCharacterInClient(
          AND status IN ('queued', 'streaming')`,
       [ownerId, convIds],
     )
+    if (attemptIds.length > 0) {
+      await SettingsRepo.releaseOpenReservationsForAttempts(
+        client,
+        ownerId,
+        attemptIds,
+        'Released reservation on character deletion',
+      )
+    }
     await client.query(
       `INSERT INTO deletion_tombstones (owner_id, entity_type, entity_id)
        SELECT $1, 'conversation', cid

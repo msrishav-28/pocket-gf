@@ -46,6 +46,7 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
     let closed = false
     let pollTimer: ReturnType<typeof setTimeout> | null = null
     let subscription: { active: boolean; close(): Promise<void> } | null = null
+    let cancelCleanup: (() => void) | null = null
     const encoder = new TextEncoder()
 
     const stream = new ReadableStream<Uint8Array>({
@@ -63,6 +64,7 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
           }
           request.signal.removeEventListener('abort', onAbort)
         }
+        cancelCleanup = cleanup
 
         const closeSafely = () => {
           if (closed) return
@@ -205,7 +207,7 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
             }
           }
 
-          subscription = await subscribeGenerationUpdates(
+          const pendingSub = await subscribeGenerationUpdates(
             env,
             attemptId,
             () => {
@@ -215,12 +217,15 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
               pollIntervalMs = GENERATION_FALLBACK_POLL_MS
               triggerImmediatePoll()
             },
+            request.signal,
           )
 
-          if (closed) {
-            await subscription.close()
+          if (closed || request.signal.aborted) {
+            await pendingSub.close()
+            closeSafely()
             return
           }
+          subscription = pendingSub
 
           pollIntervalMs = subscription.active
             ? GENERATION_RECONCILE_POLL_MS
@@ -235,14 +240,18 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
       },
       cancel() {
         closed = true
-        if (pollTimer !== null) {
-          clearTimeout(pollTimer)
-          pollTimer = null
-        }
-        if (subscription) {
-          const activeSub = subscription
-          subscription = null
-          void activeSub.close()
+        if (cancelCleanup) {
+          cancelCleanup()
+        } else {
+          if (pollTimer !== null) {
+            clearTimeout(pollTimer)
+            pollTimer = null
+          }
+          if (subscription) {
+            const activeSub = subscription
+            subscription = null
+            void activeSub.close()
+          }
         }
       },
     })

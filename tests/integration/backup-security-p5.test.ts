@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GET as getBackupsRoute, PATCH as patchBackupsRoute, POST as postBackupsRoute } from '../../app/api/backups/route.ts'
 import {
@@ -40,6 +41,7 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
 
   beforeAll(async () => {
     const cacheRoot = resolve('.cache')
+    await mkdir(cacheRoot, { recursive: true })
     workRoot = await mkdtemp(join(cacheRoot, 'backup-p5-'))
     sourceDb = await createPostgresFixture()
     targetDb = await createPostgresFixture()
@@ -60,16 +62,16 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
     const keyB = generateBackupKey()
     const plaintext = Buffer.from(JSON.stringify({ secret: 'synthetic-archive' }), 'utf8')
 
-    expect(() => encryptBackupPayload(plaintext, 'too-short')).toThrow()
+    expect(() => encryptBackupPayload(plaintext, 'too-short')).toThrow(/at least 32 characters/i)
     const sealed = encryptBackupPayload(plaintext, keyA)
     expect(sealed.includes(Buffer.from('synthetic-archive'))).toBe(false)
 
     expect(decryptBackupPayload(sealed, keyA).equals(plaintext)).toBe(true)
-    expect(() => decryptBackupPayload(sealed, keyB)).toThrow()
+    expect(() => decryptBackupPayload(sealed, keyB)).toThrow(/decrypt|corrupted|key/i)
 
     const tampered = Buffer.from(sealed)
     tampered[tampered.length - 1] ^= 0xff
-    expect(() => decryptBackupPayload(tampered, keyA)).toThrow()
+    expect(() => decryptBackupPayload(tampered, keyA)).toThrow(/decrypt|corrupted|key/i)
   })
 
   it('defaults to disabled and writes zero files or snapshot rows when disabled', async () => {
@@ -128,9 +130,21 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
     const sourcePortraitsDir = join(workRoot, 'source-portraits')
     const sourceStorage = new LocalPortraitStorage({ rootDir: sourcePortraitsDir })
     const portraitKey = `owners/${ownerId}/custom-portrait.png`
+    const portraitKey2 = `owners/${ownerId}/custom-portrait-2.png`
+    const secondPng = await sharp({
+      create: { width: 2, height: 2, channels: 3, background: { r: 192, g: 43, b: 61 } },
+    })
+      .png()
+      .toBuffer()
+    expect(secondPng.equals(TINY_PNG)).toBe(false)
     await sourceStorage.put({
       key: portraitKey,
       bytes: TINY_PNG,
+      mediaType: 'image/png',
+    })
+    await sourceStorage.put({
+      key: portraitKey2,
+      bytes: secondPng,
       mediaType: 'image/png',
     })
 
@@ -144,6 +158,14 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
       )
       const assetId = assetRes.rows[0].id
 
+      const assetRes2 = await client.query<{ id: string }>(
+        `INSERT INTO portrait_assets (owner_id, storage_driver, object_key, media_type, byte_length, width, height)
+         VALUES ($1, 'local', $2, 'image/png', $3, 2, 2)
+         RETURNING id::text`,
+        [ownerId, portraitKey2, secondPng.length],
+      )
+      const assetId2 = assetRes2.rows[0].id
+
       const charRes = await client.query<{ id: string }>(
         `UPDATE characters
             SET portrait_seed_key = NULL, portrait_asset_id = $1, revision = revision + 1
@@ -151,7 +173,17 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
           RETURNING id::text`,
         [assetId, ownerId],
       )
+      expect(charRes.rowCount).toBe(1)
       const characterId = charRes.rows[0].id
+
+      const charRes2 = await client.query<{ id: string }>(
+        `UPDATE characters
+            SET portrait_seed_key = NULL, portrait_asset_id = $1, revision = revision + 1
+          WHERE owner_id = $2 AND portrait_seed_key = 'sienna'
+          RETURNING id::text`,
+        [assetId2, ownerId],
+      )
+      expect(charRes2.rowCount).toBe(1)
 
       const convRes = await client.query<{ id: string }>(
         `INSERT INTO conversations (owner_id, character_id, title, scene_title, scene_setting, user_role, intensity, next_message_sequence)
@@ -184,6 +216,7 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
     const backupDir = join(workRoot, 'enabled-backups')
 
     let latestArchivePath = ''
+    const createdSnapshots: Array<{ id: string; snapshotKey: string }> = []
     for (let i = 0; i < 9; i += 1) {
       const exported = await exportOwnerBackup({
         pool: sourceDb.pool,
@@ -195,21 +228,25 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
       expect(exported.skipped).toBe(false)
       if (!exported.skipped) {
         latestArchivePath = exported.archivePath
+        createdSnapshots.push({ id: exported.snapshot.id, snapshotKey: exported.snapshot.snapshotKey })
       }
     }
 
-    const filesAfterPrune = (await readdir(backupDir)).filter((name) => name.endsWith('.lhcbak'))
+    const expectedNewestSeven = createdSnapshots.slice(-7)
+    const filesAfterPrune = (await readdir(backupDir)).filter((name) => name.endsWith('.lhcbak')).sort()
     expect(filesAfterPrune).toHaveLength(7)
+    expect(filesAfterPrune).toEqual(expectedNewestSeven.map((s) => s.snapshotKey).sort())
 
-    const snapshotRows = await sourceDb.pool.query<{ id: string }>(
-      `SELECT id::text FROM backup_snapshots WHERE owner_id = $1`,
+    const snapshotRows = await sourceDb.pool.query<{ id: string; snapshot_key: string }>(
+      `SELECT id::text, snapshot_key FROM backup_snapshots WHERE owner_id = $1 ORDER BY id ASC`,
       [ownerId],
     )
     expect(snapshotRows.rows).toHaveLength(7)
+    expect(snapshotRows.rows.map((r) => r.id)).toEqual(expectedNewestSeven.map((s) => s.id))
 
     // Verify encrypted archive rejects wrong key before restore.
     const encryptedBytes = await readFile(latestArchivePath)
-    expect(() => decryptBackupPayload(encryptedBytes, generateBackupKey())).toThrow()
+    expect(() => decryptBackupPayload(encryptedBytes, generateBackupKey())).toThrow(/decrypt|corrupted|key/i)
 
     // Verify tampered archive on disk fails restore cleanly without mutating target DB.
     const tamperedPath = join(workRoot, 'tampered.lhcbak')
@@ -227,12 +264,32 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
         encryptionKey: backupKey,
         portraitStorage: targetStorage,
       }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject({ name: 'DomainError', code: 'FORBIDDEN' })
 
-    const preRestoreOwners = await targetDb.pool.query<{ count: string }>(
-      `SELECT COUNT(*)::text AS count FROM owners`,
+    const preRestoreCounts = await targetDb.pool.query<{
+      owners: number
+      chars: number
+      convs: number
+      msgs: number
+      memories: number
+      portraits: number
+    }>(
+      `SELECT
+        (SELECT COUNT(*)::int FROM owners) AS owners,
+        (SELECT COUNT(*)::int FROM characters) AS chars,
+        (SELECT COUNT(*)::int FROM conversations) AS convs,
+        (SELECT COUNT(*)::int FROM messages) AS msgs,
+        (SELECT COUNT(*)::int FROM conversation_memories) AS memories,
+        (SELECT COUNT(*)::int FROM portrait_assets) AS portraits`,
     )
-    expect(preRestoreOwners.rows[0].count).toBe('0')
+    expect(preRestoreCounts.rows[0]).toEqual({
+      owners: 0,
+      chars: 0,
+      convs: 0,
+      msgs: 0,
+      memories: 0,
+      portraits: 0,
+    })
 
     // Perform full verified restore into targetDb + targetPortraitsDir.
     const restored = await restoreOwnerBackup({
@@ -242,7 +299,7 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
       portraitStorage: targetStorage,
     })
     expect(restored.ownerId).toBe(ownerId)
-    expect(restored.restoredPortraits).toBe(1)
+    expect(restored.restoredPortraits).toBe(2)
 
     const restoredChars = await targetDb.pool.query<{ count: string }>(
       `SELECT COUNT(*)::text AS count FROM characters WHERE owner_id = $1`,
@@ -267,19 +324,37 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
       { content: 'She keeps a pressed camellia inside her ledger.' },
     ])
 
-    // Verify portrait file bytes match byte-for-byte.
-    const stream = await targetStorage.getStream(portraitKey)
-    const reader = stream.getReader()
-    const chunks: Uint8Array[] = []
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (value) chunks.push(value)
+    // Verify portrait file bytes match distinct expected buffers for both restored portraits.
+    const expectedPortraitBytes: Record<string, Buffer> = {
+      [portraitKey]: TINY_PNG,
+      [portraitKey2]: secondPng,
     }
-    reader.releaseLock()
-    expect(Buffer.concat(chunks).equals(TINY_PNG)).toBe(true)
+    for (const [key, expectedBytes] of Object.entries(expectedPortraitBytes)) {
+      const stream = await targetStorage.getStream(key)
+      const reader = stream.getReader()
+      const chunks: Uint8Array[] = []
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (value) chunks.push(value)
+      }
+      reader.releaseLock()
+      expect(Buffer.concat(chunks).equals(expectedBytes)).toBe(true)
+    }
 
-    // Verify identity sequences were advanced so new inserts work after restore.
+    // Verify identity sequences were advanced across tables so new inserts work after restore.
+    const postRestoreChar = await targetDb.pool.query<{ id: string }>(
+      `INSERT INTO characters (
+         owner_id, seed_key, name, age, archetype, passion, boldness, devotion,
+         command, profile, portrait_seed_key
+       )
+       SELECT owner_id, NULL, 'Camille', 27, archetype, 70, 50, 80, 40, profile, 'clara'
+       FROM characters WHERE owner_id = $1 LIMIT 1
+       RETURNING id::text`,
+      [ownerId],
+    )
+    expect(Number(postRestoreChar.rows[0].id)).toBeGreaterThan(0)
+
     const postRestoreConv = await targetDb.pool.query<{ id: string }>(
       `INSERT INTO conversations (owner_id, character_id, title, scene_title, scene_setting, user_role, intensity)
        SELECT owner_id, id, 'Follow-up', 'Dawn', 'Quiet terrace.', 'Reader', 2
@@ -287,25 +362,51 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
        RETURNING id::text`,
       [ownerId],
     )
-    expect(Number(postRestoreConv.rows[0].id)).toBeGreaterThan(0)
+    const followUpConvId = postRestoreConv.rows[0].id
+    expect(Number(followUpConvId)).toBeGreaterThan(0)
 
-    // Verify failed overwrite restore preserves existing portrait bytes on storage.
+    const postRestoreMsg = await targetDb.pool.query<{ id: string }>(
+      `INSERT INTO messages (owner_id, conversation_id, sequence, role, content, client_request_id)
+       VALUES ($1, $2, 1, 'user', 'Sequence advance check.', $3)
+       RETURNING id::text`,
+      [ownerId, followUpConvId, randomUUID()],
+    )
+    expect(Number(postRestoreMsg.rows[0].id)).toBeGreaterThan(0)
+
+    const postRestoreMem = await targetDb.pool.query<{ id: string }>(
+      `INSERT INTO conversation_memories (owner_id, conversation_id, category, content, pinned, emotional_weight, source)
+       VALUES ($1, $2, 'Shared Secret', 'Prefers Darjeeling at dusk.', FALSE, 60, 'manual')
+       RETURNING id::text`,
+      [ownerId, followUpConvId],
+    )
+    expect(Number(postRestoreMem.rows[0].id)).toBeGreaterThan(0)
+
+    // Verify real partial-overwrite failure: let portrait 1 overwrite disk bytes, fail on portrait 2,
+    // and assert BOTH portrait 1 original bytes and pre-restore DB state are rolled back cleanly.
     const existingBytes = Buffer.from('EXISTING-ORIGINAL-BYTES')
     await targetStorage.put({
       key: portraitKey,
       bytes: existingBytes,
       mediaType: 'image/png',
     })
+    await targetStorage.delete(portraitKey2)
+
+    let putAttempts = 0
     const failingStorage = {
       driver: 'local' as const,
       async getStream(key: string) {
         return targetStorage.getStream(key)
       },
       async put(input: { key: string; bytes: Uint8Array; mediaType: 'image/jpeg' | 'image/png' | 'image/webp' }) {
-        if (Buffer.from(input.bytes).equals(existingBytes)) {
+        putAttempts += 1
+        if (input.key === portraitKey && putAttempts === 1) {
+          // Physically overwrite portrait 1 on disk BEFORE the second portrait fails.
           return targetStorage.put(input)
         }
-        throw new Error('Simulated storage failure during overwrite restore')
+        if (input.key === portraitKey2) {
+          throw new Error('Simulated storage failure during overwrite restore')
+        }
+        return targetStorage.put(input)
       },
       async delete(key: string) {
         return targetStorage.delete(key)
@@ -320,6 +421,7 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
         allowOverwrite: true,
       }),
     ).rejects.toThrow('Simulated storage failure')
+
     const preservedStream = await targetStorage.getStream(portraitKey)
     const preservedReader = preservedStream.getReader()
     const preservedChunks: Uint8Array[] = []
@@ -330,6 +432,12 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
     }
     preservedReader.releaseLock()
     expect(Buffer.concat(preservedChunks).equals(existingBytes)).toBe(true)
+
+    const rolledBackFollowUp = await targetDb.pool.query<{ count: number }>(
+      `SELECT COUNT(*)::int AS count FROM conversations WHERE id = $1`,
+      [followUpConvId],
+    )
+    expect(rolledBackFollowUp.rows[0].count).toBe(1)
   })
 
   it('serves /api/backups endpoints safely (disabled default, opt-in, export, download, delete) and seeds OLLAMA_BASE_URL', async () => {

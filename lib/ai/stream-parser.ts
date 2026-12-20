@@ -40,6 +40,7 @@ async function* decodeUtf8Lines(
 ): AsyncGenerator<{ readonly line: string; readonly isEofTail: boolean }, void, undefined> {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false })
   let buffer = ''
+  let strippedLeadingBom = false
 
   const decodeChunk = (chunk?: Uint8Array): string => {
     try {
@@ -55,8 +56,15 @@ async function* decodeUtf8Lines(
     buffer += decodeChunk(chunk)
     let newlineIdx = buffer.indexOf('\n')
     while (newlineIdx !== -1) {
-      const rawLine = buffer.slice(0, newlineIdx)
+      let rawLine = buffer.slice(0, newlineIdx)
       buffer = buffer.slice(newlineIdx + 1)
+      if (rawLine.length > MAX_STREAM_LINE_CHARS) {
+        throw new AiProviderError('MALFORMED_STREAM', provider, 'Stream frame exceeded maximum bounded line size.')
+      }
+      if (!strippedLeadingBom) {
+        strippedLeadingBom = true
+        if (rawLine.startsWith('\uFEFF')) rawLine = rawLine.slice(1)
+      }
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine
       yield { line, isEofTail: false }
       newlineIdx = buffer.indexOf('\n')
@@ -68,6 +76,9 @@ async function* decodeUtf8Lines(
 
   buffer += decodeChunk()
   if (buffer.length > 0) {
+    if (!strippedLeadingBom && buffer.startsWith('\uFEFF')) {
+      buffer = buffer.slice(1)
+    }
     const line = buffer.endsWith('\r') ? buffer.slice(0, -1) : buffer
     yield { line, isEofTail: true }
   }
@@ -137,9 +148,11 @@ export async function* parseSseStream(
   provider: ProviderKind = 'openrouter',
 ): AsyncGenerator<SseFrame, void, undefined> {
   const dataLines: string[] = []
+  let bufferedDataChars = 0
 
   for await (const { line } of decodeUtf8Lines(input, provider)) {
     if (line === '') {
+      bufferedDataChars = 0
       const event = flushSseDataBuffer(dataLines, provider)
       if (event) yield event
       continue
@@ -159,10 +172,16 @@ export async function* parseSseStream(
         const complete = tryParseCompleteSsePayload(dataLines.join('\n'))
         if (complete) {
           dataLines.length = 0
+          bufferedDataChars = 0
           yield complete
         }
       }
 
+      const nextChars = bufferedDataChars + value.length + (dataLines.length > 0 ? 1 : 0)
+      if (nextChars > MAX_STREAM_LINE_CHARS) {
+        throw new AiProviderError('MALFORMED_STREAM', provider, 'Stream event payload exceeded maximum bounded frame size.')
+      }
+      bufferedDataChars = nextChars
       dataLines.push(value)
       continue
     }
@@ -170,6 +189,7 @@ export async function* parseSseStream(
     throw new AiProviderError('MALFORMED_STREAM', provider, 'Unexpected non-SSE line encountered in stream.')
   }
 
+  bufferedDataChars = 0
   const trailingEvent = flushSseDataBuffer(dataLines, provider)
   if (trailingEvent) {
     yield trailingEvent

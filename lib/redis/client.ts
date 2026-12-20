@@ -15,12 +15,14 @@ const REDIS_COOLDOWN_MS = 15_000
 interface RedisState {
   configKey: string | null
   publisher: Redis | null
+  connectingPromise: Promise<Redis | null> | null
   degradedUntilMs: number
 }
 
 const state: RedisState = {
   configKey: null,
   publisher: null,
+  connectingPromise: null,
   degradedUntilMs: 0,
 }
 
@@ -60,6 +62,7 @@ function syncStateConfig(fingerprint: string): void {
     state.publisher = null
   }
   state.configKey = fingerprint
+  state.connectingPromise = null
   state.degradedUntilMs = 0
 }
 
@@ -85,46 +88,64 @@ async function getReadyTcpPublisher(env: ServerEnvironment): Promise<Redis | nul
   const fingerprint = getConfigFingerprint(env)
   syncStateConfig(fingerprint)
 
-  if (!state.publisher || state.publisher.status === 'end') {
-    state.publisher = createTcpClient(env.redisUrl)
+  if (state.publisher?.status === 'ready') {
+    return state.publisher
   }
 
-  const client = state.publisher
-  if (client.status === 'ready') {
-    return client
+  if (state.connectingPromise) {
+    return state.connectingPromise
   }
 
-  if (client.status === 'wait') {
-    await client.connect()
-    return client
-  }
+  const redisUrl = env.redisUrl
+  const connectPromise = (async (): Promise<Redis | null> => {
+    if (!state.publisher || state.publisher.status === 'end') {
+      state.publisher = createTcpClient(redisUrl)
+    }
 
-  if (client.status === 'connecting' || client.status === 'connect') {
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        cleanup()
-        reject(new Error('Redis TCP connection timed out.'))
-      }, REDIS_COMMAND_TIMEOUT_MS)
-      const onReady = () => {
-        cleanup()
-        resolve()
-      }
-      const onError = (err: Error) => {
-        cleanup()
-        reject(err)
-      }
-      const cleanup = () => {
-        clearTimeout(timer)
-        client.off('ready', onReady)
-        client.off('error', onError)
-      }
-      client.once('ready', onReady)
-      client.once('error', onError)
-    })
-    return client
-  }
+    const client = state.publisher
+    if (client.status === 'ready') {
+      return client
+    }
 
-  return null
+    if (client.status === 'wait') {
+      await client.connect()
+      return client
+    }
+
+    if (client.status === 'connecting' || client.status === 'connect') {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          cleanup()
+          reject(new Error('Redis TCP connection timed out.'))
+        }, REDIS_COMMAND_TIMEOUT_MS)
+        const onReady = () => {
+          cleanup()
+          resolve()
+        }
+        const onError = (err: Error) => {
+          cleanup()
+          reject(err)
+        }
+        const cleanup = () => {
+          clearTimeout(timer)
+          client.off('ready', onReady)
+          client.off('error', onError)
+        }
+        client.once('ready', onReady)
+        client.once('error', onError)
+      })
+      return client
+    }
+
+    return null
+  })().finally(() => {
+    if (state.connectingPromise === connectPromise) {
+      state.connectingPromise = null
+    }
+  })
+
+  state.connectingPromise = connectPromise
+  return connectPromise
 }
 
 async function callUpstashRestCommand(
@@ -242,8 +263,9 @@ export async function subscribeChannelSignals(
   channelSuffix: string,
   onSignal: () => void,
   onDegraded?: () => void,
+  connectSignal?: AbortSignal,
 ): Promise<RedisSubscriptionHandle> {
-  if (env.redisMode === 'disabled') {
+  if (env.redisMode === 'disabled' || isInCooldown() || connectSignal?.aborted) {
     return {
       active: false,
       close: async () => {},
@@ -259,6 +281,7 @@ export async function subscribeChannelSignals(
     const cleanupSubscriber = async () => {
       if (closed) return
       closed = true
+      connectSignal?.removeEventListener('abort', onConnectAbort)
       try {
         subscriber.removeAllListeners('message')
         subscriber.removeAllListeners('error')
@@ -278,9 +301,23 @@ export async function subscribeChannelSignals(
       }
     }
 
+    const onConnectAbort = () => {
+      void cleanupSubscriber()
+    }
+    connectSignal?.addEventListener('abort', onConnectAbort, { once: true })
+
     try {
       await subscriber.connect()
+      if (closed || connectSignal?.aborted) {
+        await cleanupSubscriber()
+        return { active: false, close: async () => {} }
+      }
       await subscriber.subscribe(channel)
+      if (closed || connectSignal?.aborted) {
+        await cleanupSubscriber()
+        return { active: false, close: async () => {} }
+      }
+      connectSignal?.removeEventListener('abort', onConnectAbort)
       subscriber.on('message', (incomingChannel) => {
         if (!closed && incomingChannel === channel) {
           onSignal()
@@ -310,12 +347,30 @@ export async function subscribeChannelSignals(
 
   if (env.redisMode === 'upstash-rest' && env.upstashRedisRestUrl && env.upstashRedisRestToken) {
     const abortController = new AbortController()
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
     let closed = false
+
+    const onConnectAbort = () => {
+      abortController.abort()
+    }
+    connectSignal?.addEventListener('abort', onConnectAbort, { once: true })
+    const handshakeTimer = setTimeout(() => {
+      abortController.abort(new DOMException('Redis REST subscribe handshake timed out', 'TimeoutError'))
+    }, REDIS_COMMAND_TIMEOUT_MS)
 
     const closeRestStream = async () => {
       if (closed) return
       closed = true
+      clearTimeout(handshakeTimer)
+      connectSignal?.removeEventListener('abort', onConnectAbort)
       abortController.abort()
+      if (reader) {
+        try {
+          await reader.cancel()
+        } catch {
+          // Stream reader already cancelled or released.
+        }
+      }
     }
 
     try {
@@ -329,6 +384,8 @@ export async function subscribeChannelSignals(
         body: JSON.stringify([channel]),
         signal: abortController.signal,
       })
+      clearTimeout(handshakeTimer)
+      connectSignal?.removeEventListener('abort', onConnectAbort)
 
       if (!response.ok || !response.body) {
         markDegraded()
@@ -336,14 +393,15 @@ export async function subscribeChannelSignals(
         return { active: false, close: async () => {} }
       }
 
-      const reader = response.body.getReader()
+      reader = response.body.getReader()
+      const activeReader = reader
       const decoder = new TextDecoder()
 
       const pump = async () => {
         let buffer = ''
         try {
           while (!closed) {
-            const { value, done } = await reader.read()
+            const { value, done } = await activeReader.read()
             if (done) {
               if (!closed) onDegraded?.()
               break
@@ -398,5 +456,6 @@ export async function resetRedisClientForTests(): Promise<void> {
     state.publisher = null
   }
   state.configKey = null
+  state.connectingPromise = null
   state.degradedUntilMs = 0
 }

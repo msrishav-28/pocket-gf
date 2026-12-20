@@ -55,44 +55,53 @@ export async function GET(): Promise<Response> {
   let migrationsApplied = 0
   let providerStatus: 'configured' | 'unconfigured' | 'unknown' = 'unknown'
 
+  let pool: ReturnType<typeof getServerPool> | null = null
   try {
-    const pool = getServerPool(env.databaseUrl)
+    pool = getServerPool(env.databaseUrl)
     await pool.query('SELECT 1')
     const migrations = await listAppliedMigrations(pool)
     migrationsApplied = migrations.length
     const appliedSet = new Set(migrations)
     dbStatus = REQUIRED_MIGRATIONS.every((name) => appliedSet.has(name)) ? 'ready' : 'unavailable'
-
-    const owner = await OwnerRepo.getOwner(pool)
-    if (!owner) {
-      providerStatus = 'unconfigured'
-    } else {
-      const settings = await SettingsRepo.getSettings(pool, owner.id, {
-        defaultOllamaBaseUrl: env.ollamaBaseUrl,
-      })
-      if (settings.activeProvider === 'ollama') {
-        providerStatus = settings.ollamaModel ? 'configured' : 'unconfigured'
-      } else {
-        const hasKey = Boolean(process.env.OPENROUTER_API_KEY?.trim())
-        const hasRemainingCap =
-          moneyToMicros(settings.openrouterPrepaidCap) > moneyToMicros(settings.openrouterSpent)
-        providerStatus =
-          settings.openrouterEnabled
-          && Boolean(settings.openrouterModel?.trim())
-          && hasKey
-          && hasRemainingCap
-            ? 'configured'
-            : 'unconfigured'
-      }
-    }
-  } catch {
+  } catch (error) {
+    console.warn('[health] Database readiness check failed:', error instanceof Error ? error.name : 'UnknownError')
     dbStatus = 'unavailable'
+    pool = null
   }
 
-  const storageDriver = process.env.STORAGE_DRIVER === 'vercel' ? 'vercel' : 'local'
+  if (pool && dbStatus === 'ready') {
+    try {
+      const owner = await OwnerRepo.getOwner(pool)
+      if (!owner) {
+        providerStatus = 'unconfigured'
+      } else {
+        const settings = await SettingsRepo.getSettings(pool, owner.id, {
+          defaultOllamaBaseUrl: env.ollamaBaseUrl,
+        })
+        if (settings.activeProvider === 'ollama') {
+          providerStatus = settings.ollamaModel ? 'configured' : 'unconfigured'
+        } else {
+          const hasKey = Boolean(env.openrouterApiKey?.trim())
+          const hasRemainingCap =
+            moneyToMicros(settings.openrouterPrepaidCap) > moneyToMicros(settings.openrouterSpent)
+          providerStatus =
+            settings.openrouterEnabled
+            && Boolean(settings.openrouterModel?.trim())
+            && hasKey
+            && hasRemainingCap
+              ? 'configured'
+              : 'unconfigured'
+        }
+      }
+    } catch (error) {
+      console.warn('[health] Provider settings inspection failed:', error instanceof Error ? error.name : 'UnknownError')
+      providerStatus = 'unknown'
+    }
+  }
+
   const storageStatus =
-    storageDriver === 'vercel'
-      ? (process.env.BLOB_READ_WRITE_TOKEN?.trim() ? 'configured' : 'unconfigured')
+    env.storageDriver === 'vercel'
+      ? (env.blobReadWriteToken?.trim() ? 'configured' : 'unconfigured')
       : 'configured'
 
   const redisStatus: RedisHealthStatus = await pingRedis(env)

@@ -179,6 +179,14 @@ class SalonSoundEngine {
     return this.enabled && this.ctx !== null && this.ctx.state !== 'closed'
   }
 
+  public mute(): void {
+    if (!this.enabled && !this.ambientNodes) return
+    this.enabled = false
+    this.lastError = null
+    this.stopAmbientDrone()
+    this.notifyListeners()
+  }
+
   public toggleSound(): boolean {
     if (this.enabled) {
       this.enabled = false
@@ -315,6 +323,16 @@ class SalonSoundEngine {
       bandpass.connect(gain)
       gain.connect(ctx.destination)
 
+      noise.onended = () => {
+        for (const node of [noise, bandpass, gain]) {
+          try {
+            node.disconnect()
+          } catch {
+            // Audio node may already be disconnected when context closes.
+          }
+        }
+      }
+
       noise.start()
       return true
     } catch (error) {
@@ -342,6 +360,15 @@ class SalonSoundEngine {
 
       osc.connect(gain)
       gain.connect(ctx.destination)
+      osc.onended = () => {
+        for (const node of [osc, gain]) {
+          try {
+            node.disconnect()
+          } catch {
+            // Audio node may already be disconnected when context closes.
+          }
+        }
+      }
       osc.start()
       osc.stop(ctx.currentTime + 0.065)
       return true
@@ -380,6 +407,16 @@ class SalonSoundEngine {
         filter.connect(gain)
         gain.connect(ctx.destination)
 
+        osc.onended = () => {
+          for (const node of [osc, filter, gain]) {
+            try {
+              node.disconnect()
+            } catch {
+              // Audio node may already be disconnected when context closes.
+            }
+          }
+        }
+
         osc.start(now + idx * 0.04)
         osc.stop(now + 1.3)
       })
@@ -414,6 +451,15 @@ class SalonSoundEngine {
 
       osc.connect(gain)
       gain.connect(ctx.destination)
+      osc.onended = () => {
+        for (const node of [osc, gain]) {
+          try {
+            node.disconnect()
+          } catch {
+            // Audio node may already be disconnected when context closes.
+          }
+        }
+      }
       osc.start(now)
       osc.stop(now + 0.42)
       return true

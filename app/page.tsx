@@ -450,6 +450,7 @@ export default function MaisonDuDesirPage() {
     return () => {
       window.clearTimeout(timer)
       workspaceLoadAbortRef.current?.abort()
+      soundEngine.mute()
     }
   }, [runBootstrap])
 
@@ -753,6 +754,20 @@ export default function MaisonDuDesirPage() {
     redirectForAuthError,
     sceneDraft,
   ])
+
+  const handleGenerationSettled = useCallback((settledConvId: string) => {
+    if (activeConversationIdRef.current === settledConvId) {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === settledConvId ? { ...c, updatedAt: new Date().toISOString() } : c,
+        ),
+      )
+    }
+  }, [])
+
+  const handleNibClickSound = useCallback((p?: number) => {
+    soundEngine.playNibClick(p)
+  }, [])
 
   const handleCreateNewCharacter = useCallback(
     async (draft: CharacterDraft) => {
@@ -1480,16 +1495,8 @@ export default function MaisonDuDesirPage() {
           setIsHistoryDrawerOpen(true)
         }}
         onAddMemoryFromChat={handleAddMemoryFromChat}
-        onGenerationSettled={(settledConvId) => {
-          if (activeConversationIdRef.current === settledConvId) {
-            setConversations((prev) =>
-              prev.map((c) =>
-                c.id === settledConvId ? { ...c, updatedAt: new Date().toISOString() } : c,
-              ),
-            )
-          }
-        }}
-        onClickSound={(p) => soundEngine.playNibClick(p)}
+        onGenerationSettled={handleGenerationSettled}
+        onClickSound={handleNibClickSound}
       />
 
       {/* Multiple Named Conversations Drawer with Cursor Pagination */}

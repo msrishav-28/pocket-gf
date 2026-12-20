@@ -497,7 +497,7 @@ export function MemoryVaultSection({
           {/* Left 5 Cols: Inscribe a New Long-Term Memory */}
           <form
             onSubmit={(e) => void handleCreateMemory(e)}
-            className="plasmamorphic-midnight-vessel shape-90 flex flex-col justify-between gap-[28px] p-[28px] md:p-[48px] lg:col-span-5"
+            className="plasmamorphic-midnight-vessel shape-90 flex min-w-0 flex-col justify-between gap-[28px] p-[28px] md:p-[48px] lg:col-span-5"
           >
             <div className="flex flex-col gap-[20px]">
               <div className="flex items-center justify-between">
@@ -586,7 +586,7 @@ export function MemoryVaultSection({
           </form>
 
           {/* Right 7 Cols: Interactive List of Stored Memories */}
-          <div className="flex flex-col gap-[28px] lg:col-span-7">
+          <div className="flex min-w-0 flex-col gap-[28px] lg:col-span-7">
             {!activeConversation ? (
               <div className="plasmamorphic-midnight-vessel shape-90 flex flex-col items-center justify-center p-[40px] text-center md:p-[58px]">
                 <p className="type-heading-sm text-[var(--plate-text)]">
@@ -633,7 +633,7 @@ export function MemoryVaultSection({
                 return (
                   <article
                     key={mem.id}
-                    className="plasmamorphic-midnight-vessel rounded-[48px] p-[28px] transition-all md:p-[40px]"
+                    className="plasmamorphic-midnight-vessel min-w-0 rounded-[48px] p-[28px] transition-all md:p-[40px]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-[11px]">
                       <div className="flex flex-wrap items-center gap-[11px]">
@@ -652,7 +652,7 @@ export function MemoryVaultSection({
                       </div>
 
                       {/* Memory Controls: Pin, Edit, Delete */}
-                      <div className="flex items-center gap-[11px]">
+                      <div className="flex flex-wrap items-center gap-[11px]">
                         <button
                           type="button"
                           disabled={isPinBusy}
@@ -767,7 +767,7 @@ export function MemoryVaultSection({
                         </div>
                       </div>
                     ) : (
-                      <p className="type-prose-letter mt-[20px] italic text-[var(--plate-text)]">
+                      <p className="type-prose-letter mt-[20px] break-words [overflow-wrap:anywhere] italic text-[var(--plate-text)]">
                         &ldquo;{mem.content}&rdquo;
                       </p>
                     )}

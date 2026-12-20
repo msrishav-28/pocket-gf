@@ -81,27 +81,38 @@ export async function initializeOwner(
       })
     })
   } finally {
-    await pool.end()
+    await pool.end().catch(() => {})
   }
 }
 
 function parseCliFlag(flag: string): string | undefined {
   const index = process.argv.indexOf(flag)
-  if (index === -1 || index + 1 >= process.argv.length) return undefined
-  return process.argv[index + 1]
+  if (index === -1) return undefined
+  const value = process.argv[index + 1]
+  if (!value || value.startsWith('--')) {
+    throw new DomainError('INVALID_INPUT', `Flag ${flag} requires a value.`)
+  }
+  return value
 }
 
 async function runCli(): Promise<void> {
   nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
   const env = readServerEnvironment(process.env)
   const ageInput = parseCliFlag('--age') ?? process.env.OWNER_AGE
-  const rawAge = ageInput ? Number.parseInt(ageInput, 10) : undefined
+  let rawAge: number | undefined
+  if (ageInput !== undefined && ageInput.trim().length > 0) {
+    const trimmedAge = ageInput.trim()
+    if (!/^\d{1,3}$/.test(trimmedAge)) {
+      throw new DomainError('INVALID_INPUT', 'Age must be a whole integer.', ['age'])
+    }
+    rawAge = Number.parseInt(trimmedAge, 10)
+  }
   const result = await initializeOwner(env, {
     email: parseCliFlag('--email') ?? process.env.OWNER_EMAIL ?? '',
     password: process.env.OWNER_PASSWORD ?? '',
     name: parseCliFlag('--name') ?? (process.env.OWNER_NAME || 'Owner'),
     birthDate: parseCliFlag('--birth-date') ?? process.env.OWNER_BIRTH_DATE,
-    age: rawAge !== undefined && !Number.isNaN(rawAge) ? rawAge : undefined,
+    age: rawAge,
   })
   console.log(`Initialized single owner (id=${result.owner.id}) and seeded ${result.newlySeededCount} character(s).`)
 }

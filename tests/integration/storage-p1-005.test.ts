@@ -27,7 +27,7 @@ function extractSessionCookie(setCookieHeader: string | null): string {
   }
   const match = /(?:^|,\s*)((?:__Secure-)?better-auth\.session_token=[^;]+)/.exec(setCookieHeader)
   if (!match) {
-    throw new Error(`Missing better-auth.session_token in Set-Cookie: ${setCookieHeader}`)
+    throw new Error('Missing better-auth.session_token in Set-Cookie header.')
   }
   return match[1]
 }
@@ -156,12 +156,15 @@ describe('P1-005 private portrait storage integration', () => {
 
     const svgRes = await sendUpload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'), 'xss.svg', 'image/svg+xml')
     expect(svgRes.status).toBe(400)
+    expect(((await svgRes.json()) as { error: { code: string } }).error.code).toBe('INVALID_IMAGE')
 
     const corruptJpegRes = await sendUpload(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x00]), 'broken.jpg', 'image/jpeg')
     expect(corruptJpegRes.status).toBe(400)
+    expect(((await corruptJpegRes.json()) as { error: { code: string } }).error.code).toBe('INVALID_IMAGE')
 
     const oversizedRes = await sendUpload(Buffer.alloc(MAX_PORTRAIT_BYTES + 1, 0x41), 'too-big.png')
     expect(oversizedRes.status).toBe(400)
+    expect(((await oversizedRes.json()) as { error: { code: string } }).error.code).toBe('IMAGE_TOO_LARGE')
 
     const hugePng = await sharp({
       create: {
@@ -175,6 +178,14 @@ describe('P1-005 private portrait storage integration', () => {
       .toBuffer()
     const tooWideRes = await sendUpload(hugePng, 'too-wide.png')
     expect(tooWideRes.status).toBe(400)
+    expect(((await tooWideRes.json()) as { error: { code: string } }).error.code).toBe('INVALID_DIMENSIONS')
+
+    const dbCountAfterRejections = await postgres.pool.query<{ count: number }>(
+      `SELECT COUNT(*)::int AS count FROM portrait_assets WHERE owner_id = $1`,
+      [ownerId],
+    )
+    expect(dbCountAfterRejections.rows[0].count).toBe(0)
+    expect(await fs.readdir(portraitsDir)).toEqual([])
   })
 
   it('strips EXIF metadata on upload, stores privately, serves authenticated bytes, and deletes file + row', async () => {

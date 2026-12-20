@@ -29,9 +29,9 @@ export function MemorySuggestionsPanel({
   const reviewedCount = suggestions.length - pendingSuggestions.length
 
   return (
-    <div className="plasmamorphic-midnight-vessel rounded-[48px] p-[28px] text-[var(--plate-text)] md:p-[40px]">
+    <div className="plasmamorphic-midnight-vessel min-w-0 rounded-[48px] p-[28px] text-[var(--plate-text)] md:p-[40px]">
       <div className="flex flex-col justify-between gap-[18px] md:flex-row md:items-center">
-        <div>
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-[8px] rounded-[300px] border border-[var(--plate-border)] bg-[var(--plate-text)]/10 px-[14px] py-[4px] font-body-nunito text-[15px] font-bold text-[var(--plate-text)]">
             <Sparkles aria-hidden="true" className="h-[15px] w-[15px] text-[var(--plate-accent)]" />
             <span>On-Demand Suggestion Queue · Not active until approved</span>
@@ -92,7 +92,7 @@ export function MemorySuggestionsPanel({
                   </span>
                 </div>
 
-                <p className="mt-[12px] font-prose-clarkson text-[18px] leading-[1.6] text-[var(--plate-text)]">
+                <p className="mt-[12px] break-words [overflow-wrap:anywhere] font-prose-clarkson text-[18px] leading-[1.6] text-[var(--plate-text)]">
                   {suggestion.content}
                 </p>
 

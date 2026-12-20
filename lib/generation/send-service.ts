@@ -105,8 +105,13 @@ export function computeOpenRouterReserveAmount(
   }
 
   const defaultMicros = moneyToMicros(DEFAULT_OPENROUTER_RESERVE_USD)
-  const reserveMicros = remainingMicros < defaultMicros ? remainingMicros : defaultMicros
-  return microsToMoney(reserveMicros)
+  if (remainingMicros < defaultMicros) {
+    throw new DomainError(
+      'SPEND_LIMIT_EXCEEDED',
+      'Remaining OpenRouter prepaid cap is below the minimum request reservation.',
+    )
+  }
+  return microsToMoney(defaultMicros)
 }
 
 async function findExistingIdempotentSend(
@@ -181,7 +186,7 @@ export async function enqueueSend(params: EnqueueSendParams): Promise<EnqueueSen
       )
       if (existing) return existing
 
-      const settings = await SettingsRepo.getSettings(client, ownerId, {
+      const settings = await SettingsRepo.getLockedSettings(client, ownerId, {
         defaultOllamaBaseUrl: params.defaultOllamaBaseUrl ?? process.env.OLLAMA_BASE_URL,
       })
       const selection = resolveExplicitProviderAndModel(settings, params.openRouterApiKey)
@@ -222,12 +227,14 @@ export async function enqueueSend(params: EnqueueSendParams): Promise<EnqueueSen
       if (pgErr.constraint === 'generation_attempts_one_active_per_owner') {
         throw new DomainError('GENERATION_IN_PROGRESS', 'Another generation is already in progress.')
       }
-      const existing = await findExistingIdempotentSend(
-        params.pool,
-        ownerId,
-        conversationId,
-        parsedMessage.clientRequestId,
-        parsedMessage.content,
+      const existing = await withTransaction(params.pool, (client) =>
+        findExistingIdempotentSend(
+          client,
+          ownerId,
+          conversationId,
+          parsedMessage.clientRequestId,
+          parsedMessage.content,
+        ),
       )
       if (existing) return existing
     }

@@ -185,6 +185,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
   }
 
   let accumulated = ''
+  let abortedForDeletionOrCancel = false
   const deadlineScope = createDeadlineAbortScope(deadlineMs, options.signal)
   const startedAtMs = now()
   const deadlineAtMs = startedAtMs + deadlineMs
@@ -317,6 +318,7 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
           leaseDurationMs,
         )
         if (!flushed) {
+          abortedForDeletionOrCancel = true
           deadlineScope.abort()
           if (leased.provider === 'openrouter') {
             await releaseOpenRouterReservationIfOpen(
@@ -378,7 +380,11 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
       assistantMessage: completed.assistantMessage,
     }
   } catch (error) {
-    if (error instanceof DomainError && error.code === 'DELETED') {
+    if (
+      abortedForDeletionOrCancel ||
+      (error instanceof DomainError && error.code === 'DELETED') ||
+      (await ConversationRepo.isDeleted(options.pool, ownerId, leased.conversationId).catch(() => false))
+    ) {
       if (leased.provider === 'openrouter') {
         await releaseOpenRouterReservationIfOpen(options.pool, ownerId, attemptId, 'Conversation deleted before commit')
       }
@@ -464,7 +470,7 @@ export async function retryGeneration(
   const attemptId = parseInput(IdSchema, params.attemptId)
 
   return withTransaction(params.pool, async (client) => {
-    const settings = await SettingsRepo.getSettings(client, ownerId, {
+    const settings = await SettingsRepo.getLockedSettings(client, ownerId, {
       defaultOllamaBaseUrl: process.env.OLLAMA_BASE_URL,
     })
     const selection = resolveExplicitProviderAndModel(settings, params.openRouterApiKey)

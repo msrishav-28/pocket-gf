@@ -16,6 +16,7 @@ import {
 import { getPgError, isPool, toIsoString, type DbExecutor } from '../pool.ts'
 import { withTransaction } from '../transaction.ts'
 import { mapMessageRow } from './message-repo.ts'
+import { SettingsRepo } from './settings-repo.ts'
 
 const ProviderModelSchema = z.strictObject({
   provider: z.enum(PROVIDER_KINDS),
@@ -592,25 +593,57 @@ export const GenerationRepo = {
       convFilter = `AND conversation_id = $2`
     }
 
-    const result = await db.query<{ id: string }>(
-      `UPDATE generation_attempts
-       SET status = 'interrupted',
-           error_code = 'INTERRUPTED',
-           error_message = 'Generation lease expired before completion.',
-           lease_expires_at = NULL,
-           finished_at = CURRENT_TIMESTAMP,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE owner_id = $1
-         ${convFilter}
-         AND status IN ('queued', 'streaming')
-         AND (
-           (lease_expires_at IS NOT NULL AND lease_expires_at < CURRENT_TIMESTAMP)
-           OR (lease_expires_at IS NULL AND created_at < CURRENT_TIMESTAMP - interval '45 seconds')
-         )
-       RETURNING id::text`,
-      params,
-    )
-    return result.rows.length
+    const expireInClient = async (client: PoolClient): Promise<number> => {
+      await SettingsRepo.ensureSettingsLockOrder(client, parsedOwnerId)
+      const result = await client.query<{ id: string }>(
+        `UPDATE generation_attempts
+         SET status = 'interrupted',
+             error_code = 'INTERRUPTED',
+             error_message = 'Generation lease expired before completion.',
+             lease_expires_at = NULL,
+             finished_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE owner_id = $1
+           ${convFilter}
+           AND status IN ('queued', 'streaming')
+           AND (
+             (lease_expires_at IS NOT NULL AND lease_expires_at < CURRENT_TIMESTAMP)
+             OR (lease_expires_at IS NULL AND created_at < CURRENT_TIMESTAMP - interval '45 seconds')
+           )
+         RETURNING id::text`,
+        params,
+      )
+      const expiredIds = result.rows.map((r) => r.id)
+      if (expiredIds.length > 0) {
+        await SettingsRepo.releaseOpenReservationsForAttempts(
+          client,
+          parsedOwnerId,
+          expiredIds,
+          'Released reservation after generation lease expiration',
+        )
+      }
+      return expiredIds.length
+    }
+
+    if (isPool(db)) {
+      const candidateCheck = await db.query<{ exists: boolean }>(
+        `SELECT EXISTS(
+           SELECT 1
+           FROM generation_attempts
+           WHERE owner_id = $1
+             ${convFilter}
+             AND status IN ('queued', 'streaming')
+             AND (
+               (lease_expires_at IS NOT NULL AND lease_expires_at < CURRENT_TIMESTAMP)
+               OR (lease_expires_at IS NULL AND created_at < CURRENT_TIMESTAMP - interval '45 seconds')
+             )
+         ) AS exists`,
+        params,
+      )
+      if (!candidateCheck.rows[0]?.exists) return 0
+      return withTransaction(db, expireInClient)
+    }
+    return expireInClient(db)
   },
 
   async createRetryAttempt(

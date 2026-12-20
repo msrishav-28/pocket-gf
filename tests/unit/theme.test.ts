@@ -6,6 +6,7 @@ import {
   getStoredThemePreference,
   resolveThemePreference,
   setThemePreference,
+  subscribeTheme,
   toggleResolvedTheme,
 } from '../../lib/client/theme.ts'
 
@@ -178,5 +179,37 @@ describe('theme preference store and document application', () => {
 
     expect(setThemePreference('system')).toBe('light')
     expect(mock.store.has(THEME_STORAGE_KEY)).toBe(false)
+  })
+
+  it('syncs across tabs on storage events and tracks system media changes when unpinned', () => {
+    const mock = installMockBrowser({ darkMedia: false })
+    let calls = 0
+    const unsubscribe = subscribeTheme(() => {
+      calls += 1
+    })
+
+    // Ignore unrelated localStorage keys
+    mock.emitStorageChange('unrelated-key', 'value')
+    expect(calls).toBe(0)
+
+    // Cross-tab dark preference triggers listener and updates document
+    mock.emitStorageChange(THEME_STORAGE_KEY, 'dark')
+    expect(calls).toBe(1)
+    expect(getResolvedTheme()).toBe('dark')
+
+    // OS media change does NOT override explicit 'dark' pin
+    mock.setDarkMedia(false)
+    expect(getResolvedTheme()).toBe('dark')
+
+    // Switch back to 'system' preference -> OS media change now flips theme live
+    mock.emitStorageChange(THEME_STORAGE_KEY, null)
+    expect(getResolvedTheme()).toBe('light')
+    mock.setDarkMedia(true)
+    expect(getResolvedTheme()).toBe('dark')
+
+    const callsBeforeUnsub = calls
+    unsubscribe()
+    mock.setDarkMedia(false)
+    expect(calls).toBe(callsBeforeUnsub)
   })
 })

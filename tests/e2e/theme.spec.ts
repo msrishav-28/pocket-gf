@@ -260,6 +260,86 @@ test.describe.serial('Blush Light & Midnight Dark theme system', () => {
     await page.locator('[data-theme-toggle="true"]').click()
     await expect(page.locator('html')).toHaveClass(/\blight\b/)
 
+    // Stress rapid 5x toggling + modal focus trap containment + zero overflow across mobile & desktop
+    await page.goto('/', { waitUntil: 'networkidle' })
+    const toggleBtn = page.locator('[data-theme-toggle="true"]')
+    await expect(toggleBtn).toBeVisible()
+    for (let i = 0; i < 5; i += 1) {
+      await toggleBtn.click()
+    }
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
+    // Open Correspondence Chamber modal via keyboard in Midnight Dark, assert scroll lock, boundary Tab wrapping & Escape focus restore
+    const openChamberBtn = page.getByRole('button', { name: /Begin Correspondence|Open Conversation|Write to/i }).first()
+    await openChamberBtn.focus()
+    await openChamberBtn.press('Enter')
+    const chamberDialog = page.getByRole('dialog').first()
+    await expect(chamberDialog).toBeVisible()
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
+
+    // Wait for initial requestAnimationFrame focus inside modal before running Tab trap assertions
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const dialog = document.querySelector('[role="dialog"]')
+          return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement))
+        }),
+      )
+      .toBe(true)
+
+    const getVisibleDialogFocusBounds = () =>
+      page.evaluate(() => {
+        const dialog = document.querySelector('[role="dialog"]')
+        if (!dialog) return { activeMatchesFirst: false, activeMatchesLast: false }
+        const selector =
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(
+          (el) => el.offsetParent !== null || el === document.activeElement,
+        )
+        return {
+          activeMatchesFirst: Boolean(focusable.length > 0 && document.activeElement === focusable[0]),
+          activeMatchesLast: Boolean(focusable.length > 0 && document.activeElement === focusable[focusable.length - 1]),
+        }
+      })
+
+    // Escaped focus snaps back in; Tab from last wraps to first; Shift+Tab from first wraps to last
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await page.keyboard.press('Tab')
+    expect((await getVisibleDialogFocusBounds()).activeMatchesFirst).toBe(true)
+
+    await page.keyboard.press('Shift+Tab')
+    expect((await getVisibleDialogFocusBounds()).activeMatchesLast).toBe(true)
+
+    await page.keyboard.press('Tab')
+    expect((await getVisibleDialogFocusBounds()).activeMatchesFirst).toBe(true)
+
+    await page.keyboard.press('Escape')
+    await expect(chamberDialog).toBeHidden()
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
+    await expect(openChamberBtn).toBeFocused()
+
+    // Verify mobile 390px overflow <= 1px on / and /settings in Midnight Dark & Blush Light
+    const inspectOverflow = async () =>
+      page.evaluate(() => {
+        const vw = window.innerWidth
+        const offending = [...document.querySelectorAll<HTMLElement>('*')]
+          .filter((el) => el.getBoundingClientRect().right > vw + 1)
+          .slice(0, 8)
+          .map((el) => `${el.tagName.toLowerCase()}.${el.className.toString().split(' ').slice(0, 3).join('.')}(right=${Math.round(el.getBoundingClientRect().right)})`)
+        return { overflow: document.documentElement.scrollWidth - vw, offending }
+      })
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    const homeMob = await inspectOverflow()
+    expect(homeMob.overflow, `home mobile overflow: ${JSON.stringify(homeMob)}`).toBeLessThanOrEqual(1)
+    await page.goto('/settings', { waitUntil: 'networkidle' })
+    const settingsDarkMob = await inspectOverflow()
+    expect(settingsDarkMob.overflow, `settings dark mobile overflow: ${JSON.stringify(settingsDarkMob)}`).toBeLessThanOrEqual(1)
+    await page.locator('[data-theme-toggle="true"]').click()
+    await expect(page.locator('html')).toHaveClass(/\blight\b/)
+    const settingsLightMob = await inspectOverflow()
+    expect(settingsLightMob.overflow, `settings light mobile overflow: ${JSON.stringify(settingsLightMob)}`).toBeLessThanOrEqual(1)
+
     guards.assertClean()
   })
 

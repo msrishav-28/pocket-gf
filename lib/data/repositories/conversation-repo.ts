@@ -14,6 +14,7 @@ import {
 } from '../../domain/contracts.ts'
 import { getPgError, isPool, toIsoString, type DbExecutor } from '../pool.ts'
 import { withTransaction } from '../transaction.ts'
+import { SettingsRepo } from './settings-repo.ts'
 
 interface ConversationRow {
   id: string
@@ -111,6 +112,28 @@ async function deleteConversationInClient(
   ownerId: string,
   conversationId: string,
 ): Promise<{ deletedId: string }> {
+  // Enforce canonical lock DAG: provider_settings -> conversations -> generation_attempts.
+  await SettingsRepo.ensureSettingsLockOrder(client, ownerId)
+  const convLock = await client.query<{ id: string }>(
+    `SELECT id::text
+     FROM conversations
+     WHERE owner_id = $1 AND id = $2
+     FOR UPDATE`,
+    [ownerId, conversationId],
+  )
+  if (!convLock.rows[0]) {
+    throw new DomainError('NOT_FOUND', 'Conversation not found.')
+  }
+
+  const attemptRows = await client.query<{ id: string }>(
+    `SELECT id::text
+     FROM generation_attempts
+     WHERE owner_id = $1 AND conversation_id = $2
+     FOR UPDATE`,
+    [ownerId, conversationId],
+  )
+  const attemptIds = attemptRows.rows.map((r) => r.id)
+
   await client.query(
     `UPDATE generation_attempts
      SET status = 'cancelled',
@@ -124,6 +147,15 @@ async function deleteConversationInClient(
        AND status IN ('queued', 'streaming')`,
     [ownerId, conversationId],
   )
+
+  if (attemptIds.length > 0) {
+    await SettingsRepo.releaseOpenReservationsForAttempts(
+      client,
+      ownerId,
+      attemptIds,
+      'Released reservation on conversation deletion',
+    )
+  }
 
   await client.query(
     `INSERT INTO deletion_tombstones (owner_id, entity_type, entity_id)

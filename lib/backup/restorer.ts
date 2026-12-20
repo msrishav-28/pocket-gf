@@ -147,6 +147,19 @@ export async function restoreOwnerBackup(options: RestoreBackupOptions): Promise
   const addedPortraitKeys: string[] = []
   const overwrittenPortraits: Array<{ key: string; bytes: Buffer; mediaType: PortraitMediaType }> = []
 
+  const identityTables = [
+    'owners',
+    'portrait_assets',
+    'characters',
+    'conversations',
+    'messages',
+    'conversation_memories',
+    'generation_attempts',
+    'memory_suggestions',
+    'spend_ledger',
+    'deletion_tombstones',
+  ]
+
   try {
     await withTransaction(options.pool, async (client) => {
       const existingOwners = await client.query<{ count: string }>(
@@ -478,22 +491,6 @@ export async function restoreOwnerBackup(options: RestoreBackupOptions): Promise
         ],
       )
 
-      const identityTables = [
-        'owners',
-        'portrait_assets',
-        'characters',
-        'conversations',
-        'messages',
-        'conversation_memories',
-        'generation_attempts',
-        'memory_suggestions',
-        'spend_ledger',
-        'deletion_tombstones',
-      ]
-      for (const table of identityTables) {
-        await resetIdentitySequence(client, table)
-      }
-
       for (const blob of portraitBlobs) {
         try {
           const priorStream = await options.portraitStorage.getStream(blob.objectKey)
@@ -529,6 +526,14 @@ export async function restoreOwnerBackup(options: RestoreBackupOptions): Promise
     }
     throw error
   }
+
+  // Advance sequences ONLY after DB and portrait storage have durably committed,
+  // because PostgreSQL setval() mutations are non-transactional and survive rollbacks.
+  await withTransaction(options.pool, async (client) => {
+    for (const table of identityTables) {
+      await resetIdentitySequence(client, table)
+    }
+  })
 
   return {
     ownerId: payload.owner.id,

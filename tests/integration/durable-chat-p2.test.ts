@@ -381,6 +381,14 @@ describe('P2-001 & P2-003 durable conversations, idempotent sends, SSE recovery,
     expect(payloads.filter((payload) => !payload.deduplicated)).toHaveLength(1)
     expect(payloads.filter((payload) => payload.deduplicated)).toHaveLength(3)
 
+    const dedupCounts = await pool.query<{ msg_count: number; attempt_count: number }>(
+      `SELECT
+        (SELECT COUNT(*)::int FROM messages WHERE conversation_id = $1 AND client_request_id = $2) AS msg_count,
+        (SELECT COUNT(*)::int FROM generation_attempts WHERE conversation_id = $1 AND user_message_id IN (SELECT id FROM messages WHERE conversation_id = $1 AND client_request_id = $2)) AS attempt_count`,
+      [convA.id, clientRequestId],
+    )
+    expect(dedupCounts.rows[0]).toEqual({ msg_count: 1, attempt_count: 1 })
+
     // Second send with a DIFFERENT clientRequestId while active returns 409 GENERATION_IN_PROGRESS
     const concurrentOther = await postMessage(
       authedRequest(`http://127.0.0.1:3000/api/conversations/${convA.id}/messages`, {

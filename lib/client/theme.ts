@@ -83,7 +83,7 @@ export function toggleResolvedTheme(): ResolvedTheme {
   return setThemePreference(current === 'dark' ? 'light' : 'dark')
 }
 
-function subscribeTheme(onStoreChange: () => void): () => void {
+export function subscribeTheme(onStoreChange: () => void): () => void {
   if (typeof window === 'undefined') return () => {}
 
   const handleStorage = (event: StorageEvent) => {

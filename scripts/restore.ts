@@ -5,15 +5,18 @@ import { closeServerPools, getServerPool } from '../lib/data/pool.ts'
 import { DomainError } from '../lib/domain/contracts.ts'
 import { getPortraitStorage } from '../lib/storage/index.ts'
 
-nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
-
 function parseArg(flag: string): string | undefined {
   const index = process.argv.indexOf(flag)
-  if (index === -1 || index + 1 >= process.argv.length) return undefined
-  return process.argv[index + 1]
+  if (index === -1) return undefined
+  const value = process.argv[index + 1]
+  if (!value || value.startsWith('--')) {
+    throw new DomainError('INVALID_INPUT', `Flag ${flag} requires a value.`)
+  }
+  return value
 }
 
 try {
+  nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
   const config = readServerEnvironment(process.env)
   const archivePath = parseArg('--archive') ?? process.env.BACKUP_ARCHIVE_PATH
   const encryptionKey = process.env.BACKUP_ENCRYPTION_KEY
@@ -47,5 +50,5 @@ try {
   }
   process.exitCode = 1
 } finally {
-  await closeServerPools()
+  await closeServerPools().catch(() => {})
 }
