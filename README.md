@@ -1,4 +1,4 @@
-# Maison du Désir (Pocket GF)
+# Maison du Désir 
 
 ![Next.js 16.5](https://img.shields.io/badge/Next.js-16.5.3-0e1736?style=flat-square&logo=nextdotjs&logoColor=fce1e3)
 ![React 19](https://img.shields.io/badge/React-19-0e1736?style=flat-square&logo=react&logoColor=ff8797)
