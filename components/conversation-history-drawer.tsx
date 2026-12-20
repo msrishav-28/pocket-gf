@@ -212,7 +212,7 @@ export function ConversationHistoryDrawer({
                 type="checkbox"
                 checked={includeStarterMemories}
                 onChange={(event) => setIncludeStarterMemories(event.target.checked)}
-                className="mt-[5px] h-[18px] w-[18px] shrink-0 accent-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                className="blush-checkbox mt-[4px] shrink-0"
               />
               <span className="font-body-nunito text-[18px] leading-[1.4] text-[#db404f]">
                 Seed with <strong>Fictional starter context</strong>{' '}

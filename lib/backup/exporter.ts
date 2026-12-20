@@ -111,6 +111,39 @@ export async function getBackupSettings(
   }
 }
 
+export async function listBackupSnapshots(
+  db: DbExecutor,
+  ownerId: string,
+  limit = 20,
+): Promise<BackupSnapshotRecord[]> {
+  const safeLimit = Number.isInteger(limit) && limit >= 1 && limit <= 100 ? limit : 20
+  const res = await db.query<{
+    id: string
+    owner_id: string
+    snapshot_key: string
+    byte_length: string
+    sha256: string
+    record_counts: Record<string, number>
+    created_at: Date | string
+  }>(
+    `SELECT id::text, owner_id::text, snapshot_key, byte_length::text, sha256, record_counts, created_at
+       FROM backup_snapshots
+      WHERE owner_id = $1
+      ORDER BY id DESC
+      LIMIT $2`,
+    [ownerId, safeLimit],
+  )
+  return res.rows.map((row) => ({
+    id: row.id,
+    ownerId: row.owner_id,
+    snapshotKey: row.snapshot_key,
+    byteLength: Number.parseInt(row.byte_length, 10),
+    sha256: row.sha256,
+    recordCounts: row.record_counts,
+    createdAt: toIsoString(row.created_at),
+  }))
+}
+
 export async function setBackupSettings(
   db: DbExecutor,
   ownerId: string,
@@ -396,6 +429,7 @@ async function readConsistentOwnerData(
     ollama_base_url: string
     ollama_model: string | null
     openrouter_model: string | null
+    openrouter_provider: string | null
     openrouter_enabled: boolean
     openrouter_prepaid_cap_numeric: string
     openrouter_spent_numeric: string
@@ -404,8 +438,8 @@ async function readConsistentOwnerData(
     updated_at: Date | string
   }>(
     `SELECT owner_id::text, active_provider, ollama_base_url, ollama_model, openrouter_model,
-            openrouter_enabled, openrouter_prepaid_cap_numeric::text, openrouter_spent_numeric::text,
-            revision, created_at, updated_at
+            openrouter_provider, openrouter_enabled, openrouter_prepaid_cap_numeric::text,
+            openrouter_spent_numeric::text, revision, created_at, updated_at
        FROM provider_settings
       WHERE owner_id = $1`,
     [ownerId],
@@ -605,6 +639,7 @@ async function readConsistentOwnerData(
       ollamaBaseUrl: row.ollama_base_url,
       ollamaModel: row.ollama_model,
       openrouterModel: row.openrouter_model,
+      openrouterProvider: row.openrouter_provider,
       openrouterEnabled: row.openrouter_enabled,
       openrouterPrepaidCapNumeric: row.openrouter_prepaid_cap_numeric,
       openrouterSpentNumeric: row.openrouter_spent_numeric,

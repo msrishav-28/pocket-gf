@@ -322,8 +322,37 @@ function buildPaginationQuery(params: Record<string, string | number | undefined
   return encoded ? `?${encoded}` : ''
 }
 
+export interface BackupSettingsSummary {
+  ownerId: string
+  enabled: boolean
+  retentionCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface BackupSnapshotSummary {
+  id: string
+  ownerId: string
+  snapshotKey: string
+  byteLength: number
+  sha256: string
+  recordCounts: Record<string, number>
+  createdAt: string
+}
+
+export interface BackupsStatusResponse {
+  settings: BackupSettingsSummary
+  snapshots: BackupSnapshotSummary[]
+  encryptionKeyConfigured: boolean
+  storageDriver: 'local' | 'vercel'
+}
+
 export function getPortraitAssetUrl(assetId: string): string {
   return `/api/portraits/${encodeURIComponent(assetId)}`
+}
+
+export function getBackupDownloadUrl(snapshotId: string): string {
+  return `/api/backups/${encodeURIComponent(snapshotId)}`
 }
 
 export const api = {
@@ -333,6 +362,44 @@ export const api = {
 
   getHealth(signal?: AbortSignal): Promise<HealthResponse> {
     return requestJson<HealthResponse>('/api/health', { method: 'GET', signal }, { allowStatuses: [503] })
+  },
+
+  getBackups(signal?: AbortSignal): Promise<BackupsStatusResponse> {
+    return requestJson<BackupsStatusResponse>('/api/backups', { method: 'GET', signal })
+  },
+
+  updateBackupSettings(
+    input: { enabled: boolean; retentionCount: number },
+    signal?: AbortSignal,
+  ): Promise<Omit<BackupsStatusResponse, 'snapshots'>> {
+    return requestJson<Omit<BackupsStatusResponse, 'snapshots'>>('/api/backups', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+      signal,
+    })
+  },
+
+  createBackupSnapshot(signal?: AbortSignal): Promise<{
+    snapshot: BackupSnapshotSummary
+    prunedCount: number
+    snapshots: BackupSnapshotSummary[]
+  }> {
+    return requestJson<{
+      snapshot: BackupSnapshotSummary
+      prunedCount: number
+      snapshots: BackupSnapshotSummary[]
+    }>('/api/backups', {
+      method: 'POST',
+      body: JSON.stringify({}),
+      signal,
+    })
+  },
+
+  deleteBackupSnapshot(snapshotId: string, signal?: AbortSignal): Promise<{ deletedId: string }> {
+    return requestJson<{ deletedId: string }>(`/api/backups/${encodeURIComponent(snapshotId)}`, {
+      method: 'DELETE',
+      signal,
+    })
   },
 
   getSettings(signal?: AbortSignal): Promise<SettingsResponse> {

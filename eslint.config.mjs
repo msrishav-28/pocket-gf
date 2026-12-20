@@ -9,7 +9,6 @@ const eslintConfig = [
       '.next/**',
       '.cache/**',
       'graphify-out/**',
-      'backend/**',
       'node_modules/**',
       '.opencode/**',
       'out/**',

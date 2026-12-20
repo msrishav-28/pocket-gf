@@ -218,11 +218,11 @@ export function BlushSelect<T extends string = string>({
         onKeyDown={handleKeyDown}
         className={cn(
           'flex w-full items-center justify-between gap-[12px] rounded-[24px] border px-[20px] py-[13px] text-left font-body-nunito text-[18px] font-semibold transition-colors duration-200',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]',
+          'focus-visible:outline-2 focus-visible:outline-offset-2',
           'disabled:cursor-not-allowed disabled:opacity-55',
           isMidnight
-            ? 'border-[#fce1e3]/35 bg-[#0e1736]/90 text-[#fce1e3] hover:border-[#fce1e3]/70'
-            : 'border-[#db404f]/35 bg-[#fce1e3] text-[#db404f] hover:border-[#db404f]',
+            ? 'border-[#fce1e3]/35 bg-[#0e1736]/90 text-[#fce1e3] hover:border-[#fce1e3]/70 focus-visible:outline-[#fce1e3]'
+            : 'border-[#db404f]/35 bg-[#fce1e3] text-[#db404f] hover:border-[#db404f] focus-visible:outline-[#db404f]',
           buttonClassName,
         )}
       >
@@ -244,8 +244,11 @@ export function BlushSelect<T extends string = string>({
           aria-labelledby={ariaLabelledBy ?? labelId}
           aria-label={!ariaLabelledBy && !labelId ? ariaLabel ?? 'Options' : undefined}
           className={cn(
-            'no-scrollbar absolute left-0 right-0 z-50 mt-[8px] max-h-[264px] overflow-y-auto rounded-[24px] border border-[#db404f]/35 bg-[#fce1e3] p-[8px] text-[#db404f]',
+            'no-scrollbar absolute left-0 right-0 z-50 mt-[8px] max-h-[264px] overflow-y-auto rounded-[24px] border p-[8px]',
             '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
+            isMidnight
+              ? 'border-[#fce1e3]/35 bg-[#0e1736] text-[#fce1e3] shadow-[0_20px_48px_-12px_rgba(14,23,54,0.65)]'
+              : 'border-[#db404f]/35 bg-[#fce1e3] text-[#db404f] shadow-[0_18px_42px_-12px_rgba(219,64,79,0.25)]',
             menuClassName,
           )}
         >
@@ -275,8 +278,8 @@ export function BlushSelect<T extends string = string>({
                   'flex cursor-pointer items-start justify-between gap-[12px] rounded-[18px] px-[15px] py-[11px] font-body-nunito text-[18px] transition-colors',
                   option.disabled && 'cursor-not-allowed opacity-45',
                   isActive && !option.disabled && 'bg-[#db404f] text-[#ffffff]',
-                  !isActive && isSelected && 'bg-[#db404f]/12 font-bold text-[#db404f]',
-                  !isActive && !isSelected && 'text-[#db404f]',
+                  !isActive && isSelected && (isMidnight ? 'bg-[#fce1e3]/15 font-bold text-[#fce1e3]' : 'bg-[#db404f]/12 font-bold text-[#db404f]'),
+                  !isActive && !isSelected && (isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]'),
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -285,7 +288,7 @@ export function BlushSelect<T extends string = string>({
                     <div
                       className={cn(
                         'mt-[2px] text-[15px] leading-[1.35]',
-                        isActive ? 'text-[#ffffff]/90' : 'text-[#db404f]/80',
+                        isActive ? 'text-[#ffffff]/90' : isMidnight ? 'text-[#fce1e3]/80' : 'text-[#db404f]/80',
                       )}
                     >
                       {option.description}
@@ -297,7 +300,7 @@ export function BlushSelect<T extends string = string>({
                     aria-hidden="true"
                     className={cn(
                       'mt-[3px] h-[18px] w-[18px] shrink-0',
-                      isActive ? 'text-[#ffffff]' : 'text-[#db404f]',
+                      isActive ? 'text-[#ffffff]' : isMidnight ? 'text-[#fce1e3]' : 'text-[#db404f]',
                     )}
                   />
                 ) : null}

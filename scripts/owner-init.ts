@@ -77,6 +77,7 @@ export async function initializeOwner(
       return ensureOwnerAndSeedCharacters(client, authUserId, {
         ageDeclared21Plus: true,
         twoFactorEnforced,
+        defaultOllamaBaseUrl: env.ollamaBaseUrl,
       })
     })
   } finally {

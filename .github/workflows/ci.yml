@@ -41,13 +41,17 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
         run: pnpm build
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Audit production dependencies
+        run: pnpm audit --prod
 
-      - name: Run Playwright baseline checks
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Run Playwright cross-browser checks
         env:
           APP_URL: 'http://127.0.0.1:3199'
           DATABASE_URL: 'postgresql://synthetic:synthetic@127.0.0.1:5432/lheure_corail_ci_synthetic'
           BETTER_AUTH_SECRET: 'synthetic-ci-secret-value-at-least-32-characters-long'
           NEXT_TELEMETRY_DISABLED: '1'
-        run: pnpm test:e2e -- --project=chromium
+          PLAYWRIGHT_ALL_BROWSERS: '1'
+        run: pnpm test:e2e

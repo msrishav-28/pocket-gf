@@ -79,7 +79,7 @@ export interface EnsureOwnerAndSeedResult {
 async function seedInsideClient(
   client: PoolClient,
   authUserId: string,
-  options?: { ageDeclared21Plus?: boolean; twoFactorEnforced?: boolean },
+  options?: { ageDeclared21Plus?: boolean; twoFactorEnforced?: boolean; defaultOllamaBaseUrl?: string },
 ): Promise<EnsureOwnerAndSeedResult> {
   let owner = await OwnerRepo.getOwnerByAuthUserId(client, authUserId)
   if (!owner) {
@@ -98,9 +98,11 @@ async function seedInsideClient(
     })
   }
 
+  const initialOllamaBaseUrl =
+    options?.defaultOllamaBaseUrl?.trim() || process.env.OLLAMA_BASE_URL?.trim() || 'http://127.0.0.1:11434'
   await client.query(
-    `INSERT INTO provider_settings (owner_id) VALUES ($1) ON CONFLICT (owner_id) DO NOTHING`,
-    [owner.id],
+    `INSERT INTO provider_settings (owner_id, ollama_base_url) VALUES ($1, $2) ON CONFLICT (owner_id) DO NOTHING`,
+    [owner.id, initialOllamaBaseUrl],
   )
 
   let newlySeededCount = 0
@@ -142,7 +144,7 @@ async function seedInsideClient(
 export async function ensureOwnerAndSeedCharacters(
   db: DbExecutor,
   authUserId: string,
-  options?: { ageDeclared21Plus?: boolean; twoFactorEnforced?: boolean },
+  options?: { ageDeclared21Plus?: boolean; twoFactorEnforced?: boolean; defaultOllamaBaseUrl?: string },
 ): Promise<EnsureOwnerAndSeedResult> {
   if (isPool(db)) {
     return withTransaction(db, (client) => seedInsideClient(client, authUserId, options))

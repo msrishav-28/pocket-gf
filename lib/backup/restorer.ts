@@ -83,7 +83,23 @@ function decodeAndVerifyPortraitBlobs(payload: BackupArchivePayload): Array<{
   return decoded
 }
 
+const ALLOWED_IDENTITY_TABLES = new Set([
+  'owners',
+  'portrait_assets',
+  'characters',
+  'conversations',
+  'messages',
+  'conversation_memories',
+  'generation_attempts',
+  'memory_suggestions',
+  'spend_ledger',
+  'deletion_tombstones',
+])
+
 async function resetIdentitySequence(client: PoolClient, table: string): Promise<void> {
+  if (!ALLOWED_IDENTITY_TABLES.has(table)) {
+    throw new DomainError('INVALID_INPUT', `Unsupported identity sequence table: ${table}`)
+  }
   await client.query(
     `SELECT setval(
        pg_get_serial_sequence($1, 'id'),
@@ -337,16 +353,17 @@ export async function restoreOwnerBackup(options: RestoreBackupOptions): Promise
         await client.query(
           `INSERT INTO provider_settings (
              owner_id, active_provider, ollama_base_url, ollama_model, openrouter_model,
-             openrouter_enabled, openrouter_prepaid_cap_numeric, openrouter_spent_numeric,
-             revision, created_at, updated_at
+             openrouter_provider, openrouter_enabled, openrouter_prepaid_cap_numeric,
+             openrouter_spent_numeric, revision, created_at, updated_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
           [
             settings.ownerId,
             settings.activeProvider,
             settings.ollamaBaseUrl,
             settings.ollamaModel,
             settings.openrouterModel,
+            settings.openrouterProvider ?? null,
             settings.openrouterEnabled,
             settings.openrouterPrepaidCapNumeric,
             settings.openrouterSpentNumeric,

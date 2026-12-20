@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { GET as getBackupsRoute, PATCH as patchBackupsRoute, POST as postBackupsRoute } from '../../app/api/backups/route.ts'
+import {
+  DELETE as deleteBackupSnapshotRoute,
+  GET as downloadBackupSnapshotRoute,
+} from '../../app/api/backups/[snapshotId]/route.ts'
+import { GET as getSettingsRoute } from '../../app/api/settings/route.ts'
+import { clearAuthCache, getAuth } from '../../lib/auth/auth.ts'
 import {
   decryptBackupPayload,
   encryptBackupPayload,
@@ -12,10 +19,13 @@ import {
   setBackupSettings,
 } from '../../lib/backup/exporter.ts'
 import { restoreOwnerBackup } from '../../lib/backup/restorer.ts'
+import { readServerEnvironment } from '../../lib/config/environment.ts'
 import { runMigrations } from '../../lib/data/migrations.ts'
+import { closeServerPools } from '../../lib/data/pool.ts'
 import { ensureOwnerAndSeedCharacters } from '../../lib/data/seed.ts'
 import { withTransaction } from '../../lib/data/transaction.ts'
 import { LocalPortraitStorage } from '../../lib/storage/local-storage.ts'
+import { initializeOwner } from '../../scripts/owner-init.ts'
 import { createPostgresFixture, type PostgresFixture } from '../helpers/postgres.ts'
 
 const TINY_PNG = Buffer.from(
@@ -321,4 +331,152 @@ describe('P5-003 optional encrypted backups and verified restore', () => {
     preservedReader.releaseLock()
     expect(Buffer.concat(preservedChunks).equals(existingBytes)).toBe(true)
   })
+
+  it('serves /api/backups endpoints safely (disabled default, opt-in, export, download, delete) and seeds OLLAMA_BASE_URL', async () => {
+    const routeDb = await createPostgresFixture()
+    const routePortraits = join(workRoot, 'route-portraits')
+    const routeBackups = join(workRoot, 'route-backups')
+    const backupKey = generateBackupKey()
+    const savedEnv: Record<string, string | undefined> = {
+      APP_URL: process.env.APP_URL,
+      DATABASE_URL: process.env.DATABASE_URL,
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+      HOSTED_REQUIRE_2FA: process.env.HOSTED_REQUIRE_2FA,
+      BACKUP_ENCRYPTION_KEY: process.env.BACKUP_ENCRYPTION_KEY,
+      BACKUP_DIR: process.env.BACKUP_DIR,
+      LOCAL_PORTRAITS_DIR: process.env.LOCAL_PORTRAITS_DIR,
+      STORAGE_DRIVER: process.env.STORAGE_DRIVER,
+      OLLAMA_BASE_URL: process.env.OLLAMA_BASE_URL,
+    }
+
+    try {
+      await runMigrations(routeDb.url)
+      process.env.APP_URL = 'http://127.0.0.1:3000'
+      process.env.DATABASE_URL = routeDb.url
+      process.env.BETTER_AUTH_SECRET = 'synthetic-backup-route-secret-at-least-32-chars'
+      process.env.HOSTED_REQUIRE_2FA = 'false'
+      process.env.BACKUP_ENCRYPTION_KEY = backupKey
+      process.env.BACKUP_DIR = routeBackups
+      process.env.LOCAL_PORTRAITS_DIR = routePortraits
+      process.env.STORAGE_DRIVER = 'local'
+      process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11439'
+
+      clearAuthCache()
+      await closeServerPools()
+
+      const env = readServerEnvironment(process.env)
+      const email = 'backup-route@synthetic.local'
+      const password = 'synthetic-backup-password-1234'
+      await initializeOwner(env, {
+        email,
+        password,
+        name: 'Synthetic Backup Owner',
+        age: 26,
+        twoFactorEnforced: false,
+      })
+
+      const signInRes = await getAuth(env).handler(
+        new Request(`${env.appUrl}/api/auth/sign-in/email`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', origin: env.appUrl },
+          body: JSON.stringify({ email, password }),
+        }),
+      )
+      expect(signInRes.ok).toBe(true)
+      const setCookie = signInRes.headers.get('set-cookie') ?? ''
+      const cookieMatch = /(?:__Secure-)?better-auth\.session_token=[^;]+/.exec(setCookie)
+      if (!cookieMatch) throw new Error('Expected session cookie from sign-in')
+      const cookie = cookieMatch[0]
+
+      const unauthRes = await getBackupsRoute(new Request(`${env.appUrl}/api/backups`))
+      expect(unauthRes.status).toBe(401)
+
+      const settingsRes = await getSettingsRoute(
+        new Request(`${env.appUrl}/api/settings`, { headers: { cookie } }),
+      )
+      expect(settingsRes.status).toBe(200)
+      const settingsBody = (await settingsRes.json()) as {
+        settings: { ollamaBaseUrl: string }
+        providerStatus: { ollamaConfigured: boolean; openrouterReady: boolean }
+      }
+      expect(settingsBody.settings.ollamaBaseUrl).toBe('http://127.0.0.1:11439')
+      expect(settingsBody.providerStatus.ollamaConfigured).toBe(false)
+      expect(settingsBody.providerStatus.openrouterReady).toBe(false)
+
+      const initialRes = await getBackupsRoute(
+        new Request(`${env.appUrl}/api/backups`, { headers: { cookie } }),
+      )
+      expect(initialRes.status).toBe(200)
+      const initialBody = (await initialRes.json()) as {
+        settings: { enabled: boolean; retentionCount: number }
+        snapshots: unknown[]
+        encryptionKeyConfigured: boolean
+      }
+      expect(initialBody.settings.enabled).toBe(false)
+      expect(initialBody.snapshots).toHaveLength(0)
+      expect(initialBody.encryptionKeyConfigured).toBe(true)
+
+      const blockedPostRes = await postBackupsRoute(
+        new Request(`${env.appUrl}/api/backups`, {
+          method: 'POST',
+          headers: { cookie, origin: env.appUrl },
+        }),
+      )
+      expect(blockedPostRes.status).toBe(403)
+
+      const enableRes = await patchBackupsRoute(
+        new Request(`${env.appUrl}/api/backups`, {
+          method: 'PATCH',
+          headers: { cookie, 'content-type': 'application/json', origin: env.appUrl },
+          body: JSON.stringify({ enabled: true, retentionCount: 5 }),
+        }),
+      )
+      expect(enableRes.status).toBe(200)
+
+      const createRes = await postBackupsRoute(
+        new Request(`${env.appUrl}/api/backups`, {
+          method: 'POST',
+          headers: { cookie, origin: env.appUrl },
+        }),
+      )
+      expect(createRes.status).toBe(201)
+      const createBody = (await createRes.json()) as {
+        snapshot: { id: string; snapshotKey: string; byteLength: number }
+        snapshots: Array<{ id: string }>
+      }
+      expect(createBody.snapshot.id).toBeTruthy()
+      expect(createBody.snapshots).toHaveLength(1)
+
+      const downloadRes = await downloadBackupSnapshotRoute(
+        new Request(`${env.appUrl}/api/backups/${createBody.snapshot.id}`, { headers: { cookie } }),
+        { params: Promise.resolve({ snapshotId: createBody.snapshot.id }) },
+      )
+      expect(downloadRes.status).toBe(200)
+      expect(downloadRes.headers.get('content-disposition')).toContain('.lhcbak')
+      const downloadedBytes = Buffer.from(await downloadRes.arrayBuffer())
+      expect(downloadedBytes.byteLength).toBe(createBody.snapshot.byteLength)
+      const decrypted = JSON.parse(decryptBackupPayload(downloadedBytes, backupKey).toString('utf8')) as {
+        providerSettings: Array<{ ollamaBaseUrl: string }>
+      }
+      expect(decrypted.providerSettings[0]?.ollamaBaseUrl).toBe('http://127.0.0.1:11439')
+
+      const deleteRes = await deleteBackupSnapshotRoute(
+        new Request(`${env.appUrl}/api/backups/${createBody.snapshot.id}`, {
+          method: 'DELETE',
+          headers: { cookie, origin: env.appUrl },
+        }),
+        { params: Promise.resolve({ snapshotId: createBody.snapshot.id }) },
+      )
+      expect(deleteRes.status).toBe(200)
+      await expect(stat(join(routeBackups, createBody.snapshot.snapshotKey))).rejects.toThrow()
+    } finally {
+      for (const [key, value] of Object.entries(savedEnv)) {
+        if (value === undefined) delete process.env[key]
+        else process.env[key] = value
+      }
+      clearAuthCache()
+      await closeServerPools()
+      await routeDb.close()
+    }
+  }, 60_000)
 })

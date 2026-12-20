@@ -241,6 +241,7 @@ export const BackupProviderSettingsSchema = z.strictObject({
   ollamaBaseUrl: z.string().min(1).max(500),
   ollamaModel: z.string().nullable(),
   openrouterModel: z.string().nullable(),
+  openrouterProvider: z.string().nullable().optional(),
   openrouterEnabled: z.boolean(),
   openrouterPrepaidCapNumeric: z.string(),
   openrouterSpentNumeric: z.string(),

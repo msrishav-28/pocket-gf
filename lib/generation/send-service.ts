@@ -30,6 +30,7 @@ export interface EnqueueSendParams {
   readonly clientRequestId: string
   readonly content: string
   readonly openRouterApiKey?: string
+  readonly defaultOllamaBaseUrl?: string
   readonly estimatedOpenRouterCost?: string | number
 }
 
@@ -180,7 +181,9 @@ export async function enqueueSend(params: EnqueueSendParams): Promise<EnqueueSen
       )
       if (existing) return existing
 
-      const settings = await SettingsRepo.getSettings(client, ownerId)
+      const settings = await SettingsRepo.getSettings(client, ownerId, {
+        defaultOllamaBaseUrl: params.defaultOllamaBaseUrl ?? process.env.OLLAMA_BASE_URL,
+      })
       const selection = resolveExplicitProviderAndModel(settings, params.openRouterApiKey)
 
       const enqueued = await GenerationRepo.enqueueSend(client, ownerId, conversationId, {

@@ -10,7 +10,7 @@ Before starting, read:
 2. [PROJECT_PLAN.md](PROJECT_PLAN.md), the agreed product destination and phase gates.
 3. [TASK_LEDGER.md](TASK_LEDGER.md), especially Current handoff, the task registry, and the intended task's acceptance criteria.
 
-The owner's current instructions and applicable higher-priority instructions take precedence. Inspected code, configuration, and executable checks establish current behavior. The project plan establishes intended behavior. [Archived documents](docs/archive/2026-11-06-pre-completion-plan/ARCHIVE_INDEX.md) are historical reference, not current instructions or proof that a feature works.
+The owner's current instructions and applicable higher-priority instructions take precedence. Inspected code, configuration, and executable checks establish current behavior. The project plan establishes intended behavior. Historical pre-completion documents originally archived under `DOC-001` were later retired from the working tree (remaining preserved in Git history at `a69060ab0271e19db7ea5205da74de80f98b42db`) and are never current instructions or proof that a feature works.
 
 Do not claim a code review, successful build, passing test, or finished feature without actual evidence. The documentation bootstrap does not constitute the independent code-only review.
 

@@ -10,16 +10,23 @@ import {
   type ProviderSettingsRecord,
 } from '../../../lib/domain/contracts.ts'
 import { toErrorResponse } from '../../../lib/http/errors.ts'
+import { moneyToMicros } from '../../../lib/generation/send-service.ts'
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' } as const
 
 function buildProviderStatus(settings: ProviderSettingsRecord) {
   const openrouterKeyConfigured = Boolean(process.env.OPENROUTER_API_KEY?.trim())
-  const openrouterCapPositive = Number(settings.openrouterPrepaidCap) > 0
+  const openrouterHasRemainingCap =
+    moneyToMicros(settings.openrouterPrepaidCap) > moneyToMicros(settings.openrouterSpent)
+  const openrouterModelConfigured = Boolean(settings.openrouterModel?.trim())
   return {
     ollamaConfigured: Boolean(settings.ollamaModel?.trim()),
     openrouterKeyConfigured,
-    openrouterReady: openrouterKeyConfigured && settings.openrouterEnabled && openrouterCapPositive,
+    openrouterReady:
+      openrouterKeyConfigured &&
+      settings.openrouterEnabled &&
+      openrouterHasRemainingCap &&
+      openrouterModelConfigured,
   }
 }
 
@@ -29,7 +36,9 @@ export async function GET(request: Request): Promise<Response> {
     const env = readServerEnvironment(process.env)
     const pool = getServerPool(env.databaseUrl)
 
-    const settings = await SettingsRepo.getSettings(pool, session.ownerId)
+    const settings = await SettingsRepo.getSettings(pool, session.ownerId, {
+      defaultOllamaBaseUrl: env.ollamaBaseUrl,
+    })
     return NextResponse.json(
       { settings, providerStatus: buildProviderStatus(settings) },
       { status: 200, headers: NO_STORE_HEADERS },

@@ -4,7 +4,7 @@ This guide covers local setup, database migrations, owner initialization, verifi
 
 ## Tools and installation
 
-Use **Node.js `24.17.0`** (or a later Node 24 release `< 25`, recorded in `.node-version`) and **pnpm `12.5.1`**. Do not install or run the legacy `backend/` service separately.
+Use **Node.js `24.17.0`** (or a later Node 24 release `< 25`, recorded in `.node-version`) and **pnpm `12.5.1`**. All pages, APIs, authentication, portrait storage, and AI model streaming run inside this single Next.js application (the legacy `backend/` folder and prototype shell scripts have been removed).
 
 From the repository root:
 
@@ -91,6 +91,6 @@ Open `http://127.0.0.1:3000`. Visit `/setup` to verify readiness, `/login` to si
 ## Current limitations
 
 - **Live models & hosted deploy:** Live local Ollama qualification (`P6-001`), live OpenRouter qualification, and live Vercel preview/production deployment (`P2-004`, `P2-005`, `P6-003`) are not run by automated CI/unit/integration suites and await the owner's live environment/credentials.
-- **Legacy `backend/`:** Retained unreferenced for historical comparison only; never start or expose it (`scripts/setup.sh` and `scripts/download_models.sh` are legacy prototype scripts).
+- **Cross-browser Playwright:** Pass `PLAYWRIGHT_ALL_BROWSERS=1` after installing `chromium`, `firefox`, and `webkit` (`pnpm exec playwright install chromium firefox webkit`) to exercise all three engines.
 
 See [Operations Guide](OPERATIONS.md), [Project Plan](../PROJECT_PLAN.md), [Task Ledger](../TASK_LEDGER.md), and [Phase 0 Baseline](phase-0/BASELINE.md).

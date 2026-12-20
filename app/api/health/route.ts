@@ -2,6 +2,7 @@ import { ConfigurationError, readServerEnvironment, type ServerEnvironment } fro
 import { getServerPool, type DbExecutor } from '../../../lib/data/pool.ts'
 import { OwnerRepo } from '../../../lib/data/repositories/owner-repo.ts'
 import { SettingsRepo } from '../../../lib/data/repositories/settings-repo.ts'
+import { moneyToMicros } from '../../../lib/generation/send-service.ts'
 
 const REQUIRED_MIGRATIONS = [
   '000001-initial-domain',
@@ -64,16 +65,20 @@ export async function GET(): Promise<Response> {
     if (!owner) {
       providerStatus = 'unconfigured'
     } else {
-      const settings = await SettingsRepo.getSettings(pool, owner.id)
+      const settings = await SettingsRepo.getSettings(pool, owner.id, {
+        defaultOllamaBaseUrl: env.ollamaBaseUrl,
+      })
       if (settings.activeProvider === 'ollama') {
         providerStatus = settings.ollamaModel ? 'configured' : 'unconfigured'
       } else {
         const hasKey = Boolean(process.env.OPENROUTER_API_KEY?.trim())
+        const hasRemainingCap =
+          moneyToMicros(settings.openrouterPrepaidCap) > moneyToMicros(settings.openrouterSpent)
         providerStatus =
           settings.openrouterEnabled
-          && Boolean(settings.openrouterModel)
+          && Boolean(settings.openrouterModel?.trim())
           && hasKey
-          && Number(settings.openrouterPrepaidCap) > 0
+          && hasRemainingCap
             ? 'configured'
             : 'unconfigured'
       }

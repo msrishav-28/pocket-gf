@@ -17,7 +17,12 @@ async function readHarnessState(): Promise<HarnessState> {
 
 test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 preservation, memory isolation, suggestions, deletion, and UI/a11y invariants', async ({
   page,
-}) => {
+}, testInfo) => {
+  test.setTimeout(150_000)
+  const tag = testInfo.project.name
+  const alphaTitle = `E2E Midnight Chapter ${tag}`
+  const betaTitle = `E2E Isolated Thread ${tag}`
+  const alphaMemory = `E2E_ALPHA_MEMORY_${tag}`
   const harness = await readHarnessState()
   const consoleErrors: string[] = []
   const pageErrors: string[] = []
@@ -66,10 +71,10 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   const drawer = page.getByRole('dialog', { name: /Threads with Clara/i })
   await expect(drawer).toBeVisible()
 
-  await drawer.getByLabel('Conversation title').fill('E2E Midnight Chapter')
+  await drawer.getByLabel('Conversation title').fill(alphaTitle)
   await drawer.getByRole('button', { name: 'Start conversation' }).click()
   await expect(drawer).toBeHidden()
-  await expect(chamber.getByText('Clara Vance — E2E Midnight Chapter')).toBeVisible()
+  await expect(chamber.getByText(`Clara Vance — ${alphaTitle}`)).toBeVisible()
 
   const composer = chamber.getByPlaceholder(/Write to Clara/i)
   await composer.fill('Please write slowly SLOW_RELOAD_CHECK')
@@ -97,7 +102,9 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
 
   // 3. Edit character traits/profile -> dirty/Save works, transcript NOT reset (CR-005), and 21+ guard works.
   const devotionSlider = page.locator('#slider-devotion')
-  await devotionSlider.fill('89')
+  const currentDevotion = await devotionSlider.inputValue()
+  const nextDevotion = currentDevotion === '89' ? '83' : '89'
+  await devotionSlider.fill(nextDevotion)
   await devotionSlider.dispatchEvent('change')
   await expect(page.getByText('Unsaved edits on blush paper')).toBeVisible()
   await page.getByRole('button', { name: 'Save Character & Scene' }).click()
@@ -128,7 +135,7 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
 
   // 4. Conversation-scoped memory creation, AI suggestions, isolation across conversations, and deletion without resurrection.
   const vault = page.locator('#memory-vault')
-  await expect(vault.getByText('E2E Midnight Chapter').first()).toBeVisible()
+  await expect(vault.getByText(alphaTitle).first()).toBeVisible()
 
   // BlushSelect keyboard navigation (ArrowDown -> Enter -> Escape).
   const categorySelectTrigger = vault.getByRole('combobox').first()
@@ -139,9 +146,9 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await page.keyboard.press('Enter')
   await expect(vault.getByRole('listbox')).toBeHidden()
 
-  await vault.getByPlaceholder(/What should she remember|She knows that whenever/i).fill('E2E_ALPHA_MEMORY_ISOLATED')
+  await vault.getByPlaceholder(/What should she remember|She knows that whenever/i).fill(alphaMemory)
   await vault.getByRole('button', { name: 'Seal Memory into Ledger' }).click()
-  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toBeVisible({ timeout: 10_000 })
+  await expect(vault.getByText(alphaMemory)).toBeVisible({ timeout: 10_000 })
 
   // Generate on-demand AI memory suggestion (stays pending until approved).
   await vault.getByRole('button', { name: 'Suggest memories' }).click()
@@ -153,7 +160,7 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   const chamberForSwitch = page.getByRole('dialog')
   await chamberForSwitch.getByRole('button', { name: /Chapters \(/i }).click()
   const drawerB = page.getByRole('dialog', { name: /Threads with Clara/i })
-  await drawerB.getByLabel('Conversation title').fill('E2E Isolated Thread')
+  await drawerB.getByLabel('Conversation title').fill(betaTitle)
   await drawerB.getByRole('button', { name: 'Start conversation' }).click()
   await expect(drawerB).toBeHidden()
 
@@ -174,47 +181,47 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   const convBPromptText = capturedPromptsJson.prompts
     .flatMap((p) => p.messages.map((m) => m.content))
     .join('\n')
-  expect(convBPromptText).not.toContain('E2E_ALPHA_MEMORY_ISOLATED')
+  expect(convBPromptText).not.toContain(alphaMemory)
   expect(convBPromptText).not.toContain('E2E_SUGGESTED_MEMORY_CAMELIA')
 
   // Conversation B's Memory Vault does not show Conversation A's memories.
-  await expect(vault.getByText('E2E Isolated Thread').first()).toBeVisible()
-  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+  await expect(vault.getByText(betaTitle).first()).toBeVisible()
+  await expect(vault.getByText(alphaMemory)).toHaveCount(0)
 
   // Switch back to Conversation A, approve suggestion, and delete manual memory via ConfirmDeleteDialog.
   await page.getByRole('button', { name: /Write to Clara/i }).click()
   await page.getByRole('dialog').getByRole('button', { name: /Chapters \(/i }).click()
   const drawerBack = page.getByRole('dialog', { name: /Threads with Clara/i })
-  await drawerBack.getByRole('button', { name: /^E2E Midnight Chapter/i }).click()
+  await drawerBack.getByRole('button', { name: new RegExp(`^${alphaTitle}`, 'i') }).click()
   await expect(drawerBack).toBeHidden()
   await page.keyboard.press('Escape')
 
-  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toBeVisible()
+  await expect(vault.getByText(alphaMemory)).toBeVisible()
   await vault.getByRole('button', { name: /Approve/i }).first().click()
   await expect(vault.getByText(/“E2E_SUGGESTED_MEMORY_CAMELIA”/)).toBeVisible({ timeout: 10_000 })
 
   const deleteMemBtn = vault
     .locator('article')
-    .filter({ hasText: 'E2E_ALPHA_MEMORY_ISOLATED' })
+    .filter({ hasText: alphaMemory })
     .getByRole('button', { name: 'Delete memory' })
   await deleteMemBtn.click()
   const confirmDialog = page.getByRole('alertdialog')
   await expect(confirmDialog).toBeVisible()
   await confirmDialog.getByRole('button', { name: 'Burn Memory' }).click()
   await expect(confirmDialog).toBeHidden()
-  await expect(vault.getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+  await expect(vault.getByText(alphaMemory)).toHaveCount(0)
 
-  // Reload and confirm deleted memory did not resurrect while approved suggestion persisted in E2E Midnight Chapter.
+  // Reload and confirm deleted memory did not resurrect while approved suggestion persisted in Conversation A.
   await page.reload({ waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: /Write to Clara/i }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: /Chapters \(/i }).click()
   const drawerAfterReload = page.getByRole('dialog', { name: /Threads with Clara/i })
-  await drawerAfterReload.getByRole('button', { name: /^E2E Midnight Chapter/i }).click()
+  await drawerAfterReload.getByRole('button', { name: new RegExp(`^${alphaTitle}`, 'i') }).click()
   await expect(drawerAfterReload).toBeHidden()
   await page.keyboard.press('Escape')
 
-  await expect(page.locator('#memory-vault').getByText('E2E_ALPHA_MEMORY_ISOLATED')).toHaveCount(0)
+  await expect(page.locator('#memory-vault').getByText(alphaMemory)).toHaveCount(0)
   await expect(page.locator('#memory-vault').getByText(/E2E_SUGGESTED_MEMORY_CAMELIA/)).toBeVisible()
 
   // 5. Scrollbar suppression + wheel scroll reachability, Still Cotton mobile resize, reduced motion, 200% zoom.
@@ -233,13 +240,14 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight)
 
   const beforeWheelY = await page.evaluate(() => window.scrollY)
+  await page.mouse.move(400, 400)
   await page.mouse.wheel(0, 420)
-  await page.waitForTimeout(150)
-  const afterWheelY = await page.evaluate(() => window.scrollY)
-  expect(afterWheelY).toBeGreaterThan(beforeWheelY)
+  await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBeGreaterThan(
+    beforeWheelY,
+  )
 
   // Toggle Still Cotton, resize to 390x844 mobile, verify canvas background is blush (not black CR-027).
-  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   const fluidityBtn = page.getByRole('button', { name: /Paper animation mode:/i })
   await fluidityBtn.click()
   await fluidityBtn.click()
@@ -265,6 +273,36 @@ test('full-stack E2E journey: auth gate, durable chat reload recovery, CR-005 pr
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 762, height: 364 })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  // 6. Visit /settings on desktop, verify BlushSelect provider dropdown & opt-in Encrypted Backup lifecycle.
+  await page.setViewportSize({ width: 1524, height: 727 })
+  await page.goto('/settings', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { name: 'Provider & Spend Controls' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Disabled by default')).toBeVisible()
+
+  const providerTrigger = page.getByRole('combobox').first()
+  await providerTrigger.click()
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  const backupOptInCheckbox = page.getByLabel('Enable encrypted snapshots (opt-in)')
+  await backupOptInCheckbox.check()
+  await page.getByRole('button', { name: 'Save backup policy' }).click()
+  await expect(page.getByText('Opt-in enabled')).toBeVisible({ timeout: 10_000 })
+
+  await page.getByRole('button', { name: 'Create snapshot now' }).click()
+  await expect(page.getByText('Saved Encrypted Snapshots (1)')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('link', { name: 'Download' })).toBeVisible()
+
+  await page.getByRole('button', { name: /Delete encrypted snapshot/i }).first().click()
+  const deleteSnapshotDialog = page.getByRole('alertdialog')
+  await expect(deleteSnapshotDialog).toBeVisible()
+  await deleteSnapshotDialog.getByRole('button', { name: 'Delete snapshot' }).click()
+  await expect(page.getByText('Saved Encrypted Snapshots (0)')).toBeVisible({ timeout: 10_000 })
+
+  await backupOptInCheckbox.uncheck()
+  await page.getByRole('button', { name: 'Save backup policy' }).click()
+  await expect(page.getByText('Disabled by default')).toBeVisible({ timeout: 10_000 })
 
   expect(consoleErrors).toEqual([])
   expect(pageErrors).toEqual([])

@@ -147,7 +147,9 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
       throw new DomainError('GENERATION_IN_PROGRESS', 'Wait for the active reply to finish before generating memory suggestions.')
     }
 
-    const settings = await SettingsRepo.getSettings(pool, session.ownerId)
+    const settings = await SettingsRepo.getSettings(pool, session.ownerId, {
+      defaultOllamaBaseUrl: env.ollamaBaseUrl,
+    })
     const openRouterApiKey = env.openrouterApiKey?.trim() || process.env.OPENROUTER_API_KEY?.trim() || undefined
     const selection = resolveExplicitProviderAndModel(settings, openRouterApiKey)
 

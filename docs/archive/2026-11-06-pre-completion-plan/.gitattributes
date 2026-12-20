@@ -1,2 +1,0 @@
-# Preserve the original document bytes and SHA-256 hashes across platforms.
-*.md -text

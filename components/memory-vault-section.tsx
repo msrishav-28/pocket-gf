@@ -550,7 +550,7 @@ export function MemoryVaultSection({
                   disabled={!activeConversation || isCreatingMemory}
                   value={newWeight}
                   onChange={(e) => setNewWeight(Number(e.target.value))}
-                  className="coral-range"
+                  className="coral-range coral-range-midnight"
                 />
               </div>
 
@@ -560,7 +560,7 @@ export function MemoryVaultSection({
                   checked={newPinned}
                   disabled={!activeConversation || isCreatingMemory}
                   onChange={(e) => setNewPinned(e.target.checked)}
-                  className="h-[20px] w-[20px] accent-[#db404f]"
+                  className="blush-checkbox-midnight"
                 />
                 <span>Pin as Indelible Core Context (Never Evicted)</span>
               </label>
@@ -719,7 +719,7 @@ export function MemoryVaultSection({
                               disabled={isSavingEdit}
                               value={editingWeight}
                               onChange={(e) => setEditingWeight(Number(e.target.value))}
-                              className="coral-range w-[140px]"
+                              className="coral-range coral-range-midnight w-[140px]"
                             />
                           </div>
                         </div>

@@ -8,8 +8,10 @@ import {
   Archive,
   Check,
   Cpu,
+  Download,
   LogOut,
   Monitor,
+  Plus,
   RefreshCw,
   Save,
   ShieldCheck,
@@ -21,7 +23,10 @@ import { BlushSelect, type BlushSelectOption } from '@/components/ui/blush-selec
 import {
   api,
   ApiClientError,
+  getBackupDownloadUrl,
   type AuthSessionRecord,
+  type BackupSettingsSummary,
+  type BackupSnapshotSummary,
   type HealthResponse,
   type ProviderStatusSummary,
   type SetupStatusResponse,
@@ -74,6 +79,12 @@ function formatDateTime(iso: string): string {
   })
 }
 
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 1024) return `${Math.max(0, Math.round(bytes))} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
 export default function SettingsPage() {
   const router = useRouter()
   const ollamaUrlId = useId()
@@ -82,6 +93,8 @@ export default function SettingsPage() {
   const openrouterProviderId = useId()
   const openrouterCapId = useId()
   const openrouterEnabledId = useId()
+  const backupEnabledId = useId()
+  const backupRetentionId = useId()
 
   const [loading, setLoading] = useState(true)
   const [setupStatus, setSetupStatus] = useState<SetupStatusResponse | null>(null)
@@ -92,6 +105,17 @@ export default function SettingsPage() {
   const [sessions, setSessions] = useState<AuthSessionRecord[]>([])
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
   const [health, setHealth] = useState<HealthResponse | null>(null)
+
+  const [backupServerSettings, setBackupServerSettings] = useState<BackupSettingsSummary | null>(null)
+  const [backupEnabledDraft, setBackupEnabledDraft] = useState(false)
+  const [backupRetentionDraft, setBackupRetentionDraft] = useState('7')
+  const [backupSnapshots, setBackupSnapshots] = useState<BackupSnapshotSummary[]>([])
+  const [backupKeyConfigured, setBackupKeyConfigured] = useState(false)
+  const [backupStorageDriver, setBackupStorageDriver] = useState<'local' | 'vercel'>('local')
+  const [backupBusy, setBackupBusy] = useState<'policy' | 'create' | 'delete' | null>(null)
+  const [backupFeedback, setBackupFeedback] = useState<string | null>(null)
+  const [backupError, setBackupError] = useState<string | null>(null)
+  const [pendingBackupDelete, setPendingBackupDelete] = useState<BackupSnapshotSummary | null>(null)
 
   const [isSaving, setIsSaving] = useState(false)
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null)
@@ -128,11 +152,12 @@ export default function SettingsPage() {
           return
         }
 
-        const [settingsRes, sessionsList, authSession, healthRes] = await Promise.all([
+        const [settingsRes, sessionsList, authSession, healthRes, backupsRes] = await Promise.all([
           api.getSettings(controller.signal),
           api.listSessions(controller.signal),
           api.getAuthSession(controller.signal),
           api.getHealth(controller.signal),
+          api.getBackups(controller.signal),
         ])
 
         setServerSettings(settingsRes.settings)
@@ -141,6 +166,12 @@ export default function SettingsPage() {
         setSessions(sessionsList)
         setCurrentSessionId(authSession?.session?.id ?? null)
         setHealth(healthRes)
+        setBackupServerSettings(backupsRes.settings)
+        setBackupEnabledDraft(backupsRes.settings.enabled)
+        setBackupRetentionDraft(String(backupsRes.settings.retentionCount))
+        setBackupSnapshots(backupsRes.snapshots)
+        setBackupKeyConfigured(backupsRes.encryptionKeyConfigured)
+        setBackupStorageDriver(backupsRes.storageDriver)
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === 'AbortError') return
         if (error instanceof ApiClientError) {
@@ -164,7 +195,7 @@ export default function SettingsPage() {
     return () => controller.abort()
   }, [router])
 
-  const isDirty = Boolean(
+  const isProviderDirty = Boolean(
     serverSettings &&
       draft &&
       (draft.activeProvider !== serverSettings.activeProvider ||
@@ -175,6 +206,17 @@ export default function SettingsPage() {
         draft.openrouterEnabled !== serverSettings.openrouterEnabled ||
         draft.openrouterPrepaidCap.trim() !== serverSettings.openrouterPrepaidCap),
   )
+
+  const parsedBackupRetention = Number.parseInt(backupRetentionDraft.trim(), 10)
+  const isBackupRetentionValid =
+    Number.isInteger(parsedBackupRetention) && parsedBackupRetention >= 1 && parsedBackupRetention <= 365
+  const isBackupDirty = Boolean(
+    backupServerSettings &&
+      (backupEnabledDraft !== backupServerSettings.enabled ||
+        !isBackupRetentionValid ||
+        parsedBackupRetention !== backupServerSettings.retentionCount),
+  )
+  const isDirty = isProviderDirty || isBackupDirty
 
   useEffect(() => {
     if (!isDirty) return
@@ -244,6 +286,77 @@ export default function SettingsPage() {
       setSaveFeedback('Reloaded latest server revision while preserving your unsaved form edits.')
     } catch (error: unknown) {
       setErrorMessage(error instanceof ApiClientError ? error.message : 'Unable to reload server settings.')
+    }
+  }
+
+  const handleSaveBackupPolicy = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (backupBusy) return
+    if (!isBackupRetentionValid) {
+      setBackupError('Keep snapshots count must be a whole number between 1 and 365.')
+      return
+    }
+
+    setBackupBusy('policy')
+    setBackupError(null)
+    setBackupFeedback(null)
+    try {
+      const updated = await api.updateBackupSettings({
+        enabled: backupEnabledDraft,
+        retentionCount: parsedBackupRetention,
+      })
+      setBackupServerSettings(updated.settings)
+      setBackupEnabledDraft(updated.settings.enabled)
+      setBackupRetentionDraft(String(updated.settings.retentionCount))
+      setBackupKeyConfigured(updated.encryptionKeyConfigured)
+      setBackupStorageDriver(updated.storageDriver)
+      setBackupFeedback(
+        updated.settings.enabled
+          ? `Encrypted backups enabled (retaining up to ${updated.settings.retentionCount} snapshots).`
+          : 'Encrypted backups disabled.',
+      )
+    } catch (error: unknown) {
+      setBackupError(error instanceof ApiClientError ? error.message : 'Unable to save backup policy.')
+    } finally {
+      setBackupBusy(null)
+    }
+  }
+
+  const handleCreateBackupSnapshot = async () => {
+    if (backupBusy) return
+    setBackupBusy('create')
+    setBackupError(null)
+    setBackupFeedback(null)
+    try {
+      const created = await api.createBackupSnapshot()
+      setBackupSnapshots(created.snapshots)
+      setBackupFeedback(
+        created.prunedCount > 0
+          ? `Encrypted snapshot created (${formatBytes(created.snapshot.byteLength)}) and pruned ${created.prunedCount} older snapshot(s).`
+          : `Encrypted snapshot created (${formatBytes(created.snapshot.byteLength)}).`,
+      )
+    } catch (error: unknown) {
+      setBackupError(error instanceof ApiClientError ? error.message : 'Unable to create encrypted snapshot.')
+    } finally {
+      setBackupBusy(null)
+    }
+  }
+
+  const handleConfirmDeleteSnapshot = async () => {
+    if (!pendingBackupDelete || backupBusy) return
+    const targetId = pendingBackupDelete.id
+    setBackupBusy('delete')
+    setBackupError(null)
+    setBackupFeedback(null)
+    try {
+      await api.deleteBackupSnapshot(targetId)
+      setBackupSnapshots((prev) => prev.filter((item) => item.id !== targetId))
+      setPendingBackupDelete(null)
+      setBackupFeedback('Encrypted snapshot removed.')
+    } catch (error: unknown) {
+      setBackupError(error instanceof ApiClientError ? error.message : 'Unable to delete encrypted snapshot.')
+    } finally {
+      setBackupBusy(null)
     }
   }
 
@@ -451,9 +564,12 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between gap-[10px]">
                       <h2 className="type-heading-sm text-[#db404f]">Ollama</h2>
                       <span className="rounded-[300px] border border-[#db404f]/30 px-[12px] py-[3px] font-body-nunito text-[15px] font-bold">
-                        {providerStatus?.ollamaConfigured ? 'Model set' : 'Model required'}
+                        {providerStatus?.ollamaConfigured ? 'Model ready' : 'Model required'}
                       </span>
                     </div>
+                    <p className="mt-[8px] font-body-nunito text-[15px] text-[#db404f]/80">
+                      Local or tunneled Ollama runs with no paid account or cloud fallback. Save a pulled model tag to send chat messages immediately.
+                    </p>
 
                     <div className="mt-[18px] space-y-[16px]">
                       <div>
@@ -511,10 +627,13 @@ export default function SettingsPage() {
                         {providerStatus?.openrouterKeyConfigured
                           ? providerStatus.openrouterReady
                             ? 'Ready'
-                            : 'Cap or toggle needed'
+                            : 'Model, cap, or toggle needed'
                           : 'Server key missing'}
                       </span>
                     </div>
+                    <p className="mt-[8px] font-body-nunito text-[15px] text-[#db404f]/80">
+                      Add <code className="font-mono">OPENROUTER_API_KEY</code> on the server, set a model and positive prepaid USD cap, and tick enable below.
+                    </p>
 
                     <div className="mt-[18px] space-y-[16px]">
                       <label htmlFor={openrouterEnabledId} className="flex cursor-pointer items-center gap-[10px]">
@@ -527,7 +646,7 @@ export default function SettingsPage() {
                               prev ? { ...prev, openrouterEnabled: event.target.checked } : prev,
                             )
                           }
-                          className="h-[18px] w-[18px] accent-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                          className="blush-checkbox shrink-0"
                         />
                         <span className="font-body-nunito text-[18px] font-bold text-[#db404f]">
                           Enable OpenRouter requests
@@ -610,7 +729,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-[12px]">
-                  {isDirty ? (
+                  {isProviderDirty ? (
                     <button
                       type="button"
                       onClick={() => setDraft(toDraft(serverSettings))}
@@ -750,17 +869,161 @@ export default function SettingsPage() {
               </section>
 
               <section className="rounded-[40px] bg-[#0e1736] p-[28px] text-[#fce1e3] md:p-[36px]">
-                <div className="flex items-center gap-[10px]">
-                  <Archive aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
-                  <h2 className="type-heading-sm text-[#fce1e3]">Encrypted Backup Status</h2>
+                <div className="flex flex-wrap items-center justify-between gap-[10px]">
+                  <div className="flex items-center gap-[10px]">
+                    <Archive aria-hidden="true" className="h-[22px] w-[22px] text-[#db404f]" />
+                    <h2 className="type-heading-sm text-[#fce1e3]">Encrypted Backups</h2>
+                  </div>
+                  <span className="inline-flex rounded-[300px] border border-[#fce1e3]/30 bg-[#fce1e3]/10 px-[14px] py-[4px] font-body-nunito text-[15px] font-bold text-[#fce1e3]">
+                    {backupServerSettings?.enabled ? 'Opt-in enabled' : 'Disabled by default'}
+                  </span>
                 </div>
-                <p className="mt-[16px] inline-flex rounded-[300px] border border-[#fce1e3]/30 bg-[#fce1e3]/10 px-[14px] py-[4px] font-body-nunito text-[16px] font-bold text-[#fce1e3]">
-                  Disabled by default
+
+                <div className="mt-[12px] flex flex-wrap gap-[8px] font-body-nunito text-[14px]">
+                  <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#ffffff]/5 px-[12px] py-[3px] text-[#fce1e3]/90">
+                    {backupKeyConfigured
+                      ? 'Encryption key: Configured'
+                      : 'Encryption key: Missing (set BACKUP_ENCRYPTION_KEY)'}
+                  </span>
+                  <span className="rounded-[300px] border border-[#fce1e3]/25 bg-[#ffffff]/5 px-[12px] py-[3px] text-[#fce1e3]/90">
+                    Storage: {backupStorageDriver === 'vercel' ? 'Vercel Blob (private)' : 'Local server disk'}
+                  </span>
+                </div>
+
+                <p className="mt-[14px] font-prose-clarkson italic text-[17px] text-[#fce1e3]/80">
+                  Snapshots bundle your characters, conversations, messages, memories, portraits, and settings using authenticated AES-256-GCM encryption (<code className="font-mono">.lhcbak</code>). Off until opted in.
+                  {backupStorageDriver === 'vercel'
+                    ? ' On hosted serverless deployments, download exported snapshots immediately or run scripts/backup.ts from an operator host.'
+                    : ''}
                 </p>
-                <p className="type-body mt-[14px] text-[#fce1e3]/85">
-                  Automated snapshots remain disabled by default so private conversations, portraits, and memories are never exported without an explicit server-side <code className="font-mono">BACKUP_ENCRYPTION_KEY</code> and opt-in backup schedule.
-                </p>
-                <p className="mt-[14px] font-prose-clarkson italic text-[18px] text-[#fce1e3]/75">
+
+                {backupError ? (
+                  <div
+                    role="alert"
+                    className="mt-[14px] rounded-[20px] border border-[#db404f] bg-[#db404f]/20 px-[16px] py-[10px] font-body-nunito text-[16px] text-[#fce1e3]"
+                  >
+                    {backupError}
+                  </div>
+                ) : null}
+
+                {backupFeedback ? (
+                  <div
+                    role="status"
+                    className="mt-[14px] rounded-[20px] border border-[#fce1e3]/35 bg-[#fce1e3]/10 px-[16px] py-[10px] font-body-nunito text-[16px] text-[#fce1e3]"
+                  >
+                    {backupFeedback}
+                  </div>
+                ) : null}
+
+                <form onSubmit={handleSaveBackupPolicy} className="mt-[18px] space-y-[16px]">
+                  <label htmlFor={backupEnabledId} className="flex cursor-pointer items-center gap-[10px]">
+                    <input
+                      id={backupEnabledId}
+                      type="checkbox"
+                      checked={backupEnabledDraft}
+                      onChange={(event) => setBackupEnabledDraft(event.target.checked)}
+                      className="blush-checkbox-midnight shrink-0"
+                    />
+                    <span className="font-body-nunito text-[17px] font-bold text-[#fce1e3]">
+                      Enable encrypted snapshots (opt-in)
+                    </span>
+                  </label>
+
+                  <div className="flex flex-wrap items-end gap-[12px]">
+                    <div className="w-[170px]">
+                      <label
+                        htmlFor={backupRetentionId}
+                        className="block font-body-nunito text-[16px] font-bold text-[#fce1e3]/90"
+                      >
+                        Keep snapshots
+                      </label>
+                      <input
+                        id={backupRetentionId}
+                        type="number"
+                        min={1}
+                        max={365}
+                        required
+                        value={backupRetentionDraft}
+                        onChange={(event) => setBackupRetentionDraft(event.target.value)}
+                        className="mt-[6px] w-full rounded-[20px] border border-[#fce1e3]/30 bg-[#16234d] px-[16px] py-[9px] font-mono text-[17px] text-[#fce1e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={backupBusy !== null}
+                      className="rounded-[300px] border border-[#fce1e3]/35 bg-[#fce1e3]/15 px-[20px] py-[10px] font-body-nunito text-[16px] font-bold text-[#fce1e3] transition-colors hover:bg-[#fce1e3]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:cursor-not-allowed disabled:opacity-55"
+                    >
+                      {backupBusy === 'policy' ? 'Saving policy…' : 'Save backup policy'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCreateBackupSnapshot}
+                      disabled={
+                        backupBusy !== null || !backupServerSettings?.enabled || !backupKeyConfigured
+                      }
+                      className="inline-flex items-center gap-[8px] rounded-[300px] bg-[#db404f] px-[22px] py-[10px] font-body-nunito text-[16px] font-bold text-[#ffffff] transition-colors hover:bg-[#c83443] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Plus aria-hidden="true" className="h-[17px] w-[17px]" />
+                      <span>{backupBusy === 'create' ? 'Exporting…' : 'Create snapshot now'}</span>
+                    </button>
+                  </div>
+                </form>
+
+                <div className="mt-[22px] border-t border-[#fce1e3]/15 pt-[18px]">
+                  <div className="flex items-center justify-between gap-[10px]">
+                    <h3 className="font-body-nunito text-[17px] font-bold text-[#fce1e3]">
+                      Saved Encrypted Snapshots ({backupSnapshots.length})
+                    </h3>
+                  </div>
+
+                  {backupSnapshots.length === 0 ? (
+                    <p className="mt-[10px] font-body-nunito text-[16px] text-[#fce1e3]/75">
+                      No encrypted backup archives exported yet.
+                    </p>
+                  ) : (
+                    <ul className="mt-[12px] space-y-[10px]">
+                      {backupSnapshots.map((snap) => (
+                        <li
+                          key={snap.id}
+                          className="flex flex-wrap items-center justify-between gap-[10px] rounded-[22px] border border-[#fce1e3]/20 bg-[#ffffff]/5 px-[16px] py-[12px]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-body-nunito text-[16px] font-bold text-[#fce1e3]">
+                              {formatDateTime(snap.createdAt)} · {formatBytes(snap.byteLength)}
+                            </p>
+                            <p className="truncate font-mono text-[13px] text-[#fce1e3]/70">
+                              SHA-256 {snap.sha256.slice(0, 12)}… · {snap.recordCounts.characters ?? 0} personas · {snap.recordCounts.messages ?? 0} msgs
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-[8px]">
+                            <a
+                              href={getBackupDownloadUrl(snap.id)}
+                              download
+                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#fce1e3]/35 px-[14px] py-[6px] font-body-nunito text-[15px] font-bold text-[#fce1e3] transition-colors hover:bg-[#fce1e3]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3]"
+                            >
+                              <Download aria-hidden="true" className="h-[15px] w-[15px]" />
+                              <span>Download</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setPendingBackupDelete(snap)}
+                              disabled={backupBusy !== null}
+                              aria-label={`Delete encrypted snapshot from ${formatDateTime(snap.createdAt)}`}
+                              className="inline-flex items-center gap-[6px] rounded-[300px] border border-[#db404f]/60 px-[12px] py-[6px] font-body-nunito text-[15px] font-bold text-[#fce1e3] transition-colors hover:bg-[#db404f]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fce1e3] disabled:opacity-50"
+                            >
+                              <Trash2 aria-hidden="true" className="h-[15px] w-[15px]" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <p className="mt-[16px] font-prose-clarkson italic text-[17px] text-[#fce1e3]/75">
                   2FA enforcement: {setupStatus?.hostedRequire2fa ? 'Hosted strict mode' : 'Local mode'} ({setupStatus?.twoFactorEnabled ? '2FA enabled' : '2FA disabled'}).
                 </p>
               </section>
@@ -791,6 +1054,25 @@ export default function SettingsPage() {
           setPendingLeaveAction(null)
           if (action) void action()
         }}
+      />
+
+      <ConfirmDeleteDialog
+        isOpen={pendingBackupDelete !== null}
+        title="Delete encrypted backup snapshot?"
+        description="This permanently removes the encrypted snapshot archive from storage. Active conversations and personas remain untouched."
+        affectedItems={
+          pendingBackupDelete
+            ? [
+                `${formatDateTime(pendingBackupDelete.createdAt)} (${formatBytes(pendingBackupDelete.byteLength)})`,
+                `SHA-256 ${pendingBackupDelete.sha256.slice(0, 16)}…`,
+              ]
+            : []
+        }
+        confirmLabel="Delete snapshot"
+        pendingLabel="Deleting…"
+        isDeleting={backupBusy === 'delete'}
+        onCancel={() => setPendingBackupDelete(null)}
+        onConfirm={() => void handleConfirmDeleteSnapshot()}
       />
     </main>
   )

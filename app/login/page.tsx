@@ -399,7 +399,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={trustDevice}
                     onChange={(event) => setTrustDevice(event.target.checked)}
-                    className="h-[18px] w-[18px] accent-[#db404f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#db404f]"
+                    className="blush-checkbox"
                   />
                   <span className="font-body-nunito text-[18px] text-[#db404f]/90">
                     Trust this browser device for future challenges

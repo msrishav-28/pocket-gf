@@ -2,7 +2,6 @@
 
 import React from 'react'
 import { CharacterMuse } from '@/lib/characters-data'
-import { Feather } from 'lucide-react'
 
 interface EditorialFooterProps {
   characters: CharacterMuse[]

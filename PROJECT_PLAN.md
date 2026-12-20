@@ -62,7 +62,7 @@ Add typed, server-validated interfaces for characters, conversations, messages, 
 
 ## 3. Delivery phases and acceptance gates
 
-The documentation bootstrap is tracked as **DOC-001**. Historical documents are preserved unchanged in the [archive](docs/archive/2026-11-06-pre-completion-plan/ARCHIVE_INDEX.md). Current documentation replaces their guidance without rewriting the historical evidence.
+The documentation bootstrap is tracked as **DOC-001** (original pre-completion files archived during `DOC-001` remain preserved in Git history at `a69060ab0271e19db7ea5205da74de80f98b42db` and were removed from the active workspace after Phases 1–5 superseded them). Current documentation replaces their guidance without rewriting historical commits.
 
 | Phase | Work | Required evidence before proceeding |
 | --- | --- | --- |

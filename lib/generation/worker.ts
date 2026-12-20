@@ -244,7 +244,9 @@ export async function runGeneration(options: GenerationWorkerOptions): Promise<G
     const [approvedMemories, historyPage, settings, openReservation] = await Promise.all([
       MemoryRepo.listApprovedForPrompt(options.pool, ownerId, conversation.id),
       MessageRepo.listByConversation(options.pool, ownerId, conversation.id, { limit: 100 }),
-      SettingsRepo.getSettings(options.pool, ownerId),
+      SettingsRepo.getSettings(options.pool, ownerId, {
+        defaultOllamaBaseUrl: process.env.OLLAMA_BASE_URL,
+      }),
       leased.provider === 'openrouter' ? getOpenSpendReservation(options.pool, ownerId, attemptId) : Promise.resolve(null),
     ])
 
@@ -451,7 +453,9 @@ export async function retryGeneration(
   const attemptId = parseInput(IdSchema, params.attemptId)
 
   return withTransaction(params.pool, async (client) => {
-    const settings = await SettingsRepo.getSettings(client, ownerId)
+    const settings = await SettingsRepo.getSettings(client, ownerId, {
+      defaultOllamaBaseUrl: process.env.OLLAMA_BASE_URL,
+    })
     const selection = resolveExplicitProviderAndModel(settings, params.openRouterApiKey)
 
     const retryAttempt = await GenerationRepo.createRetryAttempt(client, ownerId, conversationId, attemptId, {

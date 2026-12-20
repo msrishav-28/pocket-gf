@@ -2,6 +2,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import * as fs from 'node:fs/promises'
 import http from 'node:http'
 import * as path from 'node:path'
+import { generateBackupKey } from '../../lib/backup/crypto.ts'
 import { readServerEnvironment } from '../../lib/config/environment.ts'
 import { runMigrations } from '../../lib/data/migrations.ts'
 import { closeServerPools, createPool } from '../../lib/data/pool.ts'
@@ -146,6 +147,8 @@ export default async function globalSetup() {
   const e2eCacheRoot = path.resolve('.cache/e2e')
   await fs.mkdir(e2eCacheRoot, { recursive: true })
   const portraitsDir = await fs.mkdtemp(path.join(e2eCacheRoot, 'portraits-'))
+  const backupsDir = await fs.mkdtemp(path.join(e2eCacheRoot, 'backups-'))
+  const backupKey = generateBackupKey()
 
   const postgres = await createPostgresFixture()
   let mockOllama: { url: string; close: () => Promise<void> } | null = null
@@ -163,6 +166,8 @@ export default async function globalSetup() {
       BETTER_AUTH_SECRET: E2E_AUTH_SECRET,
       STORAGE_DRIVER: 'local',
       LOCAL_PORTRAITS_DIR: portraitsDir,
+      BACKUP_DIR: backupsDir,
+      BACKUP_ENCRYPTION_KEY: backupKey,
       HOSTED_REQUIRE_2FA: 'false',
       OLLAMA_BASE_URL: mockOllama.url,
       NEXT_TELEMETRY_DISABLED: '1',
@@ -229,6 +234,7 @@ export default async function globalSetup() {
       await closeServerPools()
       await postgres.close()
       await fs.rm(portraitsDir, { recursive: true, force: true })
+      await fs.rm(backupsDir, { recursive: true, force: true })
       await fs.rm(E2E_STATE_FILE, { force: true })
     }
   } catch (error) {
@@ -237,6 +243,7 @@ export default async function globalSetup() {
     await closeServerPools()
     await postgres.close()
     await fs.rm(portraitsDir, { recursive: true, force: true })
+    await fs.rm(backupsDir, { recursive: true, force: true })
     await fs.rm(E2E_STATE_FILE, { force: true })
     throw error
   }

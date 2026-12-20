@@ -287,17 +287,24 @@ async function releaseSpendInClient(
 }
 
 export const SettingsRepo = {
-  async getSettings(db: DbExecutor, ownerId: string): Promise<ProviderSettingsRecord> {
+  async getSettings(
+    db: DbExecutor,
+    ownerId: string,
+    options?: { defaultOllamaBaseUrl?: string },
+  ): Promise<ProviderSettingsRecord> {
     const parsedOwnerId = parseInput(IdSchema, ownerId)
     let result = await db.query<SettingsRow>(
       `SELECT ${SETTINGS_COLUMNS} FROM provider_settings WHERE owner_id = $1`,
       [parsedOwnerId],
     )
     if (!result.rows[0]) {
+      const initialOllamaUrl = options?.defaultOllamaBaseUrl?.trim() || 'http://127.0.0.1:11434'
       try {
         await db.query(
-          `INSERT INTO provider_settings (owner_id) VALUES ($1) ON CONFLICT (owner_id) DO NOTHING`,
-          [parsedOwnerId],
+          `INSERT INTO provider_settings (owner_id, ollama_base_url)
+           VALUES ($1, $2)
+           ON CONFLICT (owner_id) DO NOTHING`,
+          [parsedOwnerId, initialOllamaUrl],
         )
       } catch (error) {
         const pgErr = getPgError(error)
